@@ -1,0 +1,33 @@
+id,title,role,session,type,effort,depends,labels,file
+A-01,[A-01] Document schemas v0 (Zod) + demo-room fixture,A,1,codex,high,none,"role:A,build-1,session-1,type:codex,effort:high",A-01.md
+B-01,[B-01] Spike: walls as boxes from JSON in R3F with orbit camera,B,1,spike,medium,none,"role:B,build-1,session-1,type:spike,effort:medium",B-01.md
+C-01,"[C-01] Set up GitHub: org, repo, Pages, branch protection, Codex access",C,1,human,—,none,"role:C,build-1,session-1,type:human",C-01.md
+D-01,[D-01] Spike: Dexie save/load of a project document,D,1,spike,medium,none,"role:D,build-1,session-1,type:spike,effort:medium",D-01.md
+A-02,"[A-02] Geometry: rectangular room → nodes and walls, lengths, area",A,2,codex,high,A-01,"role:A,build-1,session-2,type:codex,effort:high",A-02.md
+B-02,"[B-02] 3D: pure scene model from the document (walls, floor)",B,2,codex,high,"A-01, A-02","role:B,build-1,session-2,type:codex,effort:high",B-02.md
+B-03,"[B-03] 3D: R3F viewport component, lazy chunk, WebGL fallback",B,2,codex,medium,B-02,"role:B,build-1,session-2,type:codex,effort:medium",B-03.md
+C-02,"[C-02] Editor shell: toolbar, 2D/3D split, properties panel slot, design tokens",C,2,codex,medium,none (uses placeholders for 2D/3D until A-03/B-03),"role:C,build-1,session-2,type:codex,effort:medium",C-02.md
+D-02,"[D-02] Store: Zustand + Immer patches, command infrastructure, undo/redo",D,2,codex,high,A-01,"role:D,build-1,session-2,type:codex,effort:high",D-02.md
+D-03,"[D-03] Commands: addRoom, addFurniture, moveFurniture, updateFurniture, deleteFurniture",D,2,codex,medium,"D-02, A-02","role:D,build-1,session-2,type:codex,effort:medium",D-03.md
+D-04,"[D-04] Transient store: selection, hover, active tool, drag preview",D,2,codex,medium,D-02,"role:D,build-1,session-2,type:codex,effort:medium",D-04.md
+A-03,"[A-03] 2D: render the document with Konva (stage, layers, world↔screen)",A,3,codex,medium,"A-01, A-02; D-02 for live data","role:A,build-1,session-3,type:codex,effort:medium",A-03.md
+A-04,"[A-04] 2D: pan/zoom, grid and snap-to-grid",A,3,codex,medium,A-03,"role:A,build-1,session-3,type:codex,effort:medium",A-04.md
+A-05,[A-05] 2D tool: draw a rectangular room,A,3,codex,medium,"A-02, A-04, D-03","role:A,build-1,session-3,type:codex,effort:medium",A-05.md
+B-04,"[B-04] 3D: subscribe to the store, furniture boxes with real sizes, incremental updates",B,3,codex,high,"B-03, D-02","role:B,build-1,session-3,type:codex,effort:high",B-04.md
+B-05,"[B-05] 3D: camera presets (top, perspective) and fit to room",B,3,codex,medium,B-03,"role:B,build-1,session-3,type:codex,effort:medium",B-05.md
+C-03,"[C-03] Properties panel bound to selection (width, depth, height, rotation)",C,3,codex,medium,"C-02, D-03, D-04","role:C,build-1,session-3,type:codex,effort:medium",C-03.md
+C-04,"[C-04] Hotkeys: Delete, Ctrl+Z / Ctrl+Shift+Z (Cmd on macOS), Esc",C,3,codex,medium,"C-02, D-03","role:C,build-1,session-3,type:codex,effort:medium",C-04.md
+D-05,"[D-05] Persistence: Dexie repository, autosave, restore on start",D,3,codex,high,"D-02, D-01","role:D,build-1,session-3,type:codex,effort:high",D-05.md
+D-06,[D-06] Import/export JSON with schemaVersion and validation,D,3,codex,medium,A-01,"role:D,build-1,session-3,type:codex,effort:medium",D-06.md
+A-06,"[A-06] 2D: drag and rotate furniture (transient, one commit)",A,4,codex,high,"A-03, D-03, D-04","role:A,build-1,session-4,type:codex,effort:high",A-06.md
+A-07,[A-07] Basic collisions (AABB of rotated footprints) + red highlight,A,4,codex,high,"A-02, A-03","role:A,build-1,session-4,type:codex,effort:high",A-07.md
+B-06,"[B-06] 3D: selection synced with 2D, simple materials",B,4,codex,medium,"B-04, D-04","role:B,build-1,session-4,type:codex,effort:medium",B-06.md
+B-07,[B-07] Spike: wall with an opening as segments (for build 2),B,4,spike,high,B-02,"role:B,build-1,session-4,type:spike,effort:high",B-07.md
+C-05,[C-05] Furniture library panel: 5 primitives,C,4,codex,medium,"C-02, D-03","role:C,build-1,session-4,type:codex,effort:medium",C-05.md
+C-06,"[C-06] Integration day: merge all branches before lunch, wire the shell",C,4,human,—,all day 2–3 issues,"role:C,build-1,session-4,type:human",C-06.md
+D-07,"[D-07] Budget: per-item price, total in kopecks, unknown prices",D,4,codex,medium,D-02,"role:D,build-1,session-4,type:codex,effort:medium",D-07.md
+D-08,"[D-08] Catalog v0: product schema, catalog.json with 3–5 products, add as snapshot",D,4,codex,medium,"A-01, D-03","role:D,build-1,session-4,type:codex,effort:medium",D-08.md
+A-08,[A-08] Geometry edge-case tests,A,5,codex,high,"A-02, A-07","role:A,build-1,session-5,type:codex,effort:high",A-08.md
+B-08,"[B-08] 3D: performance pass on 20+ items, dispose audit",B,5,codex,medium,"B-04, B-06","role:B,build-1,session-5,type:codex,effort:medium",B-08.md
+C-07,[C-07] Playwright e2e: full build-1 slice,C,5,codex,medium,C-06,"role:C,build-1,session-5,type:codex,effort:medium",C-07.md
+D-09,"[D-09] README architecture, ADRs 3/4/11/12, persistence tests",D,5,codex,medium,C-06,"role:D,build-1,session-5,type:codex,effort:medium",D-09.md

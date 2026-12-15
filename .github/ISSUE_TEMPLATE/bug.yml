@@ -1,0 +1,22 @@
+name: Bug
+description: Something works differently from what the plan or an ADR says.
+title: '[bug] '
+labels: ['bug']
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start from an empty project or a fixture from /fixtures.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Build (shown in the app) and browser
