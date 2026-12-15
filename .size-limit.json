@@ -1,0 +1,8 @@
+[
+  {
+    "name": "Initial JS without the 3D chunk (ADR budget: 250 kB gzip)",
+    "path": "dist/assets/index-*.js",
+    "limit": "250 kB",
+    "gzip": true
+  }
+]

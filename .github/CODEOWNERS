@@ -1,0 +1,16 @@
+# Replace the placeholders with GitHub logins once roles are confirmed, then uncomment.
+# With "Require review from Code Owners" on main, the owner must approve changes to their module.
+#
+# /src/domain/      @ROLE_A @ROLE_D
+# /src/geometry/    @ROLE_A
+# /src/editor2d/    @ROLE_A
+# /src/scene3d/     @ROLE_B
+# /src/app/         @ROLE_C
+# /src/ui/          @ROLE_C
+# /.github/         @ROLE_C
+# /AGENTS.md        @ROLE_C
+# /src/state/       @ROLE_D
+# /src/persistence/ @ROLE_D
+# /src/io/          @ROLE_D
+# /src/catalog/     @ROLE_D
+# /src/budget/      @ROLE_D

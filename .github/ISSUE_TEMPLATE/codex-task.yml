@@ -1,0 +1,61 @@
+name: Codex task
+description: A small task that is also a ready prompt for Codex (≤ ~200 lines diff, one module).
+title: '[A|B|C|D] '
+labels: ['codex']
+body:
+  - type: dropdown
+    id: role
+    attributes:
+      label: Role
+      options: ['A — Geometry & 2D', 'B — 3D', 'C — Frontend, UX, infra', 'D — Data & App']
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: One or two sentences. What the user or another module gets.
+    validations:
+      required: true
+  - type: textarea
+    id: state
+    attributes:
+      label: Current state and dependencies
+      description: What already exists (files, exports) and which issues must be merged first.
+  - type: textarea
+    id: files
+    attributes:
+      label: Allowed files
+      description: Exact paths or folders Codex may change. Everything else is read-only.
+    validations:
+      required: true
+  - type: textarea
+    id: contracts
+    attributes:
+      label: Contracts to keep
+      description: Types, exports and ADRs that must not change.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checkable statements. Each one becomes a test.
+    validations:
+      required: true
+  - type: textarea
+    id: out
+    attributes:
+      label: Out of scope
+  - type: textarea
+    id: edges
+    attributes:
+      label: Edge cases
+  - type: textarea
+    id: tests
+    attributes:
+      label: Required tests
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        Codex: follow AGENTS.md. Write tests first. Finish with the report format from AGENTS.md.
