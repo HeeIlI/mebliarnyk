@@ -15,3 +15,6 @@ blob-report
 !.vscode/extensions.json
 !.vscode/settings.json
 .idea
+desktop/bin/
+desktop/obj/
+dist-win/

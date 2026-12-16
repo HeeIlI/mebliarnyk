@@ -53,3 +53,35 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+
+  windows:
+    name: Windows x64 · publish and reopen
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Verify production assets
+        shell: pwsh
+        run: |
+          if (Select-String -Path dist/assets/*.js -Pattern '__mebliarnyk|__sceneStats' -Quiet) {
+            throw 'Test-only hook in production'
+          }
+      - run: dotnet publish desktop -c Release -o publish
+      - name: Test the single executable in an empty directory
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path portable
+          Copy-Item publish/Mebliarnyk.exe portable/
+          ./desktop/verify.ps1 -Executable ./portable/Mebliarnyk.exe
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Mebliarnyk-win-x64
+          path: portable/
+          if-no-files-found: error
+          retention-days: 14
