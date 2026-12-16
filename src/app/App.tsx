@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Editor2D } from '@/editor2d';
 import { useEffect, useState, type ReactNode } from 'react';
 import { initPersistence } from '@/persistence';
@@ -138,6 +139,16 @@ export function Shell({
     </div>
   );
 }
+const Viewport3D = lazy(() => import('@/scene3d'));
 export function App() {
-  return <Shell plan={<Editor2D />} />;
+  return (
+    <Shell
+      plan={<Editor2D />}
+      scene={
+        <Suspense fallback={<div className="problem">Завантажую 3D…</div>}>
+          <Viewport3D />
+        </Suspense>
+      }
+    />
+  );
 }

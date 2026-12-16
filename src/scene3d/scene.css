@@ -1,0 +1,64 @@
+.scene-view {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(var(--paper), var(--surface));
+}
+.scene-view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.scene-view canvas:active {
+  cursor: grabbing;
+}
+.scene-presets {
+  display: flex;
+  gap: 3px;
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 3px;
+  border-radius: 10px;
+}
+.scene-presets button {
+  border: 0;
+  padding: 6px 9px;
+  color: var(--ink);
+  font-size: 12px;
+  background: transparent;
+}
+.scene-presets button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--surface);
+  border-radius: 7px;
+}
+.scene-error {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  height: 100%;
+  padding: 12px;
+}
+.scene-presets button[aria-pressed='true']:hover:enabled {
+  background: var(--deep);
+}
+.scene-error button {
+  border: 1px solid var(--line);
+  white-space: normal;
+}
+.scene-view {
+  container-type: inline-size;
+}
+@container (width < 195px) {
+  .scene-presets {
+    flex-direction: column;
+  }
+}
