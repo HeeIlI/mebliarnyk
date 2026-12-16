@@ -1,0 +1,327 @@
+import { memo, useMemo, useState } from 'react';
+import { computeBudget } from '@/budget';
+import { Catalog } from '@/catalog';
+import { formatAreaM2, formatLengthM, formatMoney, mmToCm, type Furniture } from '@/domain';
+import { polygonAreaMm2, roomBounds, roomInnerPolygon, selectWarnings } from '@/geometry';
+import {
+  addFurniture,
+  commandMessages,
+  deleteFurniture,
+  deleteRoom,
+  duplicateFurniture,
+  getDocument,
+  renameRoom,
+  updateFurniture,
+  useDocumentStore,
+  useTransientStore,
+  type CommandResult,
+} from '@/state';
+import { Boundary, Button, Field, Icon, NumberField, Panel } from '@/ui';
+import { FurnitureArt } from './FurnitureArt';
+import { report } from './hotkeys/hotkeys';
+import { parseAngle, parseCm, presets } from './inputs';
+import './panels.css';
+
+const ui = useTransientStore.getState;
+function add(input: Omit<Furniture, 'id' | 'position' | 'rotationDeg'>) {
+  const { selection, viewCenter } = ui(),
+    [active] = selection;
+  const doc = getDocument();
+  const roomId = active && doc.rooms[active] ? active : Object.keys(doc.rooms)[0];
+  const box = roomId ? roomBounds(doc, roomId) : null;
+  const { x, y } = box
+    ? { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 }
+    : viewCenter;
+  const result = addFurniture({
+    ...input,
+    rotationDeg: 0,
+    position: { x: Math.round(x), y: Math.round(y) },
+  });
+  if (result.ok) ui().setTool('select');
+  report(result);
+}
+const dimensions = (item: Pick<Furniture, 'widthMm' | 'depthMm' | 'heightMm'>) =>
+  [item.widthMm, item.depthMm, item.heightMm]
+    .map((n) => mmToCm(n).toLocaleString('uk-UA'))
+    .join('×') + ' см';
+
+function Library() {
+  const [catalog, setCatalog] = useState(false);
+  return (
+    <section className="panel library" aria-label="Меблі">
+      <div className="tabs">
+        <Button aria-pressed={!catalog} onClick={() => setCatalog(false)}>
+          Бібліотека
+        </Button>
+        <Button aria-pressed={catalog} onClick={() => setCatalog(true)}>
+          Каталог
+        </Button>
+      </div>
+      <div data-selection="">
+        {catalog ? (
+          <Catalog add={add} />
+        ) : (
+          <div className="presets">
+            {presets.map((p) => (
+              <Button key={p.kind} aria-label={p.name} title={dimensions(p)} onClick={() => add(p)}>
+                <FurnitureArt kind={p.kind} />
+                <strong>{p.name}</strong>
+                <small>{dimensions(p)}</small>
+              </Button>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+const ObjectRow = memo(function ObjectRow({
+  id,
+  name,
+  size,
+  room,
+}: {
+  id: string;
+  name: string;
+  size: string;
+  room?: boolean;
+}) {
+  const selected = useTransientStore((s) => s.selection[0] === id);
+  const warning = useDocumentStore((s) => {
+    const w = selectWarnings(s.doc);
+    return w.collisions.has(id) ? 'Перетин' : w.outside.has(id) ? 'Поза кімнатою' : '';
+  });
+  return (
+    <Button
+      className="object"
+      icon={room ? 'room' : 'cube'}
+      aria-pressed={selected}
+      onClick={() => {
+        ui().select([id]);
+        ui().setTool('select');
+      }}
+    >
+      <span>
+        {name}
+        <small>{size}</small>
+      </span>
+      {warning && (
+        <span className="warning" aria-label={warning} title={warning}>
+          <Icon name="warn" />
+        </span>
+      )}
+    </Button>
+  );
+});
+
+function Objects() {
+  const rooms = useDocumentStore((s) => s.doc.rooms);
+  const furniture = useDocumentStore((s) => s.doc.furniture);
+  const rows = useMemo(
+    () =>
+      Object.values(rooms).map((room) => {
+        const b = roomBounds(getDocument(), room.id);
+        return (
+          <ObjectRow
+            key={room.id}
+            id={room.id}
+            name={room.name}
+            size={formatLengthM(b.maxX - b.minX) + ' × ' + formatLengthM(b.maxY - b.minY)}
+            room
+          />
+        );
+      }),
+    [rooms],
+  );
+  const items = Object.values(furniture);
+  return (
+    <Panel title="Об’єкти на плані" icon="list">
+      {!rows.length && !items.length ? (
+        <p className="hint">Тут з’являться кімнати й меблі.</p>
+      ) : (
+        <div data-selection="">
+          {rows}
+          {items.map((f) => (
+            <ObjectRow key={f.id} id={f.id} name={f.name} size={dimensions(f)} />
+          ))}
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+const error = (r: CommandResult) => (r.ok ? undefined : commandMessages[r.reason]);
+const fields = [
+  ['widthMm', 'Ширина, см'],
+  ['depthMm', 'Глибина, см'],
+  ['heightMm', 'Висота, см'],
+  ['rotationDeg', 'Поворот, °'],
+] as const;
+function FurnitureEditor({ item }: { item: Furniture }) {
+  const { id, product } = item;
+  const warnings = useDocumentStore((s) => selectWarnings(s.doc));
+  return (
+    <>
+      <Field
+        label="Назва предмета"
+        value={item.name}
+        key={item.name}
+        commit={(name) => error(updateFurniture(id, { name }, { mergeKey: 'name:' + id }))}
+      />
+      <div className="measurements">
+        {fields.map(([key, label]) => {
+          const angle = key === 'rotationDeg';
+          const value = angle ? item.rotationDeg : mmToCm(item[key]);
+          return (
+            <NumberField
+              key={key + value}
+              label={label}
+              value={String(value).replace('.', ',')}
+              commit={(text) => {
+                const n = angle ? parseAngle(text) : parseCm(text);
+                if (n === undefined)
+                  return angle ? 'Введіть кут у градусах.' : 'Ціле число від 1 до 2 000 см.';
+                return error(updateFurniture(id, { [key]: n }, { mergeKey: key + ':' + id }));
+              }}
+            />
+          );
+        })}
+      </div>
+      {product?.sourceUrl && (
+        <a href={product.sourceUrl} target="_blank" rel="noopener noreferrer">
+          {product.name} ↗
+        </a>
+      )}
+      {warnings.collisions.has(id) && <p className="overlap">Перетин з меблями або стіною</p>}
+      {warnings.outside.has(id) && <p className="warning">Поза кімнатою</p>}
+      <div className="item-actions">
+        <Button icon="copy" onClick={() => report(duplicateFurniture(id))}>
+          Дублювати
+        </Button>
+        <Button className="remove" icon="trash" onClick={() => report(deleteFurniture(id))}>
+          Видалити
+        </Button>
+      </div>
+    </>
+  );
+}
+function Properties() {
+  const id = useTransientStore((s) => s.selection[0]);
+  const item = useDocumentStore((s) => (id ? s.doc.furniture[id] : undefined));
+  const room = useDocumentStore((s) => (id ? s.doc.rooms[id] : undefined));
+  const epoch = useDocumentStore((s) => s.epoch);
+  const area = useMemo(
+    () => (room ? formatAreaM2(polygonAreaMm2(roomInnerPolygon(getDocument(), room.id))) : null),
+    [room],
+  );
+  return (
+    <Panel title="Властивості" icon="edit">
+      {item ? (
+        <FurnitureEditor key={epoch + ':' + item.id} item={item} />
+      ) : room ? (
+        <>
+          <Field
+            key={epoch + ':' + room.id + ':' + room.name}
+            label="Назва кімнати"
+            value={room.name}
+            commit={(name) => error(renameRoom(room.id, name))}
+          />
+          <div className="pair">
+            Площа підлоги <strong>{area}</strong>
+          </div>
+          <Button icon="trash" className="remove" onClick={() => report(deleteRoom(room.id))}>
+            Видалити кімнату
+          </Button>
+        </>
+      ) : (
+        <p className="hint">Виберіть кімнату або предмет на плані чи у списку об’єктів.</p>
+      )}
+    </Panel>
+  );
+}
+
+function useBudget() {
+  const furniture = useDocumentStore((s) => s.doc.furniture);
+  return useMemo(() => {
+    const budget = computeBudget({ furniture });
+    const totals = Object.entries(budget.totalsByCurrency).map(([code, n]) => formatMoney(n, code));
+    return { ...budget, furniture, totals };
+  }, [furniture]);
+}
+export function BudgetTotal() {
+  const { totals, unknownPriceIds } = useBudget();
+  return (
+    <span className="status-budget" title={totals.join(' + ')}>
+      <Icon name="budget" />
+      <span>
+        {totals.length ? totals.join(' + ') + (unknownPriceIds.length ? ' (частково)' : '') : '—'}
+      </span>
+    </span>
+  );
+}
+function Budget() {
+  const { lines, totals, unknownPriceIds: ids, furniture } = useBudget();
+  return (
+    <Panel title="Кошторис" icon="budget">
+      {!lines.length && !ids.length ? (
+        <p className="hint">Поки що порожньо</p>
+      ) : (
+        <>
+          {lines.map((l) => (
+            <div className="pair money" key={l.id}>
+              <span>
+                {l.name}
+                {l.quantity > 1 && ' × ' + l.quantity}
+              </span>
+              <strong>{formatMoney(l.totalMinor, l.currency)}</strong>
+            </div>
+          ))}
+          {totals.length > 0 && (
+            <>
+              <div className="pair sum">
+                Разом <strong>{totals.join(' + ')}</strong>
+              </div>
+              <small className="hint">Ціни тестового каталогу умовні.</small>
+            </>
+          )}
+          {!!ids.length && (
+            <>
+              <h3>Ціна невідома</h3>
+              <ul className="unknown">
+                {ids.map((id) => (
+                  <li key={id}>{furniture[id]?.name}</li>
+                ))}
+              </ul>
+              <p className="warning">Сума неповна. Без ціни — {ids.length}.</p>
+            </>
+          )}
+        </>
+      )}
+    </Panel>
+  );
+}
+export function LeftPanels() {
+  return (
+    <>
+      <Boundary>
+        <Library />
+      </Boundary>
+      <Boundary>
+        <Objects />
+      </Boundary>
+    </>
+  );
+}
+export function RightPanels() {
+  return (
+    <>
+      <Boundary>
+        <Properties />
+      </Boundary>
+      <Boundary>
+        <Budget />
+      </Boundary>
+    </>
+  );
+}

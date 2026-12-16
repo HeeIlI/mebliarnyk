@@ -111,7 +111,7 @@ const RoomFloor = memo(function RoomFloor({ v, id }: Entity) {
           <Text
             {...label}
             x={x + 4}
-            y={y + h / 2 - 18}
+            y={y + Math.min(h / 2, 38) - 18}
             width={w - 8}
             fontStyle="bold"
             fontSize={14}
@@ -120,7 +120,7 @@ const RoomFloor = memo(function RoomFloor({ v, id }: Entity) {
           <Text
             {...label}
             x={x + 4}
-            y={y + h / 2 + 3}
+            y={y + Math.min(h / 2, 38) + 3}
             width={w - 8}
             fill={c.secondary}
             text={formatAreaM2(polygonAreaMm2(roomInnerPolygon(doc, id)))}
