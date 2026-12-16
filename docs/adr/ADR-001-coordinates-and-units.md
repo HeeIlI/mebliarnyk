@@ -1,6 +1,6 @@
 # ADR-001: Coordinates and units
 
-- Status: Proposed (A confirms or edits on day 1, then marks Accepted)
+- Status: Accepted (2026-12-16, accepted by Astra for build 1, review by A)
 - Owner: A
 - Date: 2026-12-15
 
@@ -20,6 +20,7 @@ If they disagree about units, axes or pivots, bugs show up only at integration o
 - 3D mapping: plan X → world X, plan Y → world Z, height → world Y; `rotation.y = -rotationDeg · π/180`.
 - Wall length is measured along its axis (centre line) between node positions; thickness is symmetric
   around the axis.
+- Room nodes sit on wall axes. Clear width = `widthMm - thicknessMm` for equal opposing walls, likewise for depth.
 - Room area uses the inner contour (wall faces), via shoelace on a valid simple polygon.
 - Tolerances: touch/overlap 1 mm; snapping and contour closing tolerances are named constants in
   `src/geometry`.
