@@ -69,3 +69,18 @@
 .plan-controls button:hover {
   background: var(--paper);
 }
+.plan-start button:hover:enabled {
+  background: var(--deep);
+}
+.plan-editor {
+  container-type: inline-size;
+}
+@container (width < 260px) {
+  .plan-start {
+    padding: 12px;
+  }
+  .plan-start button {
+    white-space: normal;
+    padding: 8px;
+  }
+}
