@@ -1,3 +1,15 @@
-// Public API of src/state. Owner: D — Zustand + Immer store, commands, undo/redo, transient state (ADR-4, ADR-5).
-// Export only what other modules need; keep internals unexported.
-export {};
+export {
+  useDocumentStore,
+  getDocument,
+  execute,
+  undo,
+  redo,
+  onCommit,
+  replaceDocument,
+  commandMessages,
+  type CommandResult,
+  type CommandOptions,
+} from './store';
+export { useTransientStore, type SaveStatus } from './transient';
+export * from './commands/rooms';
+export * from './commands/furniture';
