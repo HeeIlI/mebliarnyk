@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 0,
+  "id": "empty",
+  "name": "Новий проєкт",
+  "unit": "mm",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "nodes": {},
+  "walls": {},
+  "rooms": {},
+  "openings": {},
+  "furniture": {}
+}
