@@ -1,3 +1,4 @@
+import { Editor2D } from '@/editor2d';
 import { useEffect, useState, type ReactNode } from 'react';
 import { initPersistence } from '@/persistence';
 import { getDocument, onCommit, replaceDocument, useTransientStore } from '@/state';
@@ -138,5 +139,5 @@ export function Shell({
   );
 }
 export function App() {
-  return <Shell />;
+  return <Shell plan={<Editor2D />} />;
 }

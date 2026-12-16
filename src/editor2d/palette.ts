@@ -1,0 +1,26 @@
+// Canvas drawing tokens. Canvas2D does not resolve CSS variables.
+export const palette = {
+  major: '#c6d5cf',
+  minor: '#e3e9e5',
+  wall: '#445750',
+  floor: '#fffdf9e6',
+  selected: '#f3faf5ea',
+  accent: '#166756',
+  text: '#263933',
+  secondary: '#415e55',
+  white: '#fff',
+  danger: '#bb3432',
+  warning: '#f6c042',
+  seam: '#415e5570',
+  shine: '#ffffff70',
+  shade: '#314b4114',
+  label: '#ffffffdb',
+  fabric: {
+    sofa: '#b5d9cd',
+    bed: '#c7d8e9',
+    chair: '#e7c2ab',
+    wardrobe: '#ddcbb0',
+    table: '#eddbbb',
+    custom: '#d7dcd8',
+  },
+};
