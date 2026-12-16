@@ -1,8 +1,14 @@
 [
   {
-    "name": "Initial JS without the 3D chunk (ADR budget: 250 kB gzip)",
+    "name": "Initial JS without the 3D chunk",
     "path": "dist/assets/index-*.js",
     "limit": "250 kB",
+    "gzip": true
+  },
+  {
+    "name": "Lazy 3D viewport",
+    "path": "dist/assets/scene3d-*.js",
+    "limit": "300 kB",
     "gzip": true
   }
 ]
