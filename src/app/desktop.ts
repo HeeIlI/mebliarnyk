@@ -18,6 +18,7 @@ export function desktopExport(file: { name: string; text: string }) {
 export function onDesktopClose(flush: () => Promise<boolean>) {
   const listener = (e: Event) => {
     if ((e as MessageEvent<unknown>).data !== 'close') return;
+    if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
     void flush().then(
       (saved) => bridge?.postMessage({ type: 'close', saved }),
       () => bridge?.postMessage({ type: 'close', saved: false }),

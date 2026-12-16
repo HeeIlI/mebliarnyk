@@ -3,3 +3,6 @@ coverage
 pnpm-lock.yaml
 playwright-report
 test-results
+desktop/bin
+desktop/obj
+dist-win

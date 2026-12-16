@@ -1,0 +1,2054 @@
+{
+  "schemaVersion": 0,
+  "id": "perf",
+  "name": "Зала",
+  "unit": "mm",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "nodes": {
+    "n0": { "id": "n0", "position": { "x": 0, "y": 0 } },
+    "n1": { "id": "n1", "position": { "x": 16000, "y": 0 } },
+    "n2": { "id": "n2", "position": { "x": 16000, "y": 8000 } },
+    "n3": { "id": "n3", "position": { "x": 0, "y": 8000 } }
+  },
+  "walls": {
+    "w0": {
+      "id": "w0",
+      "startNodeId": "n0",
+      "endNodeId": "n1",
+      "heightMm": 2700,
+      "thicknessMm": 100,
+      "role": "unknown"
+    },
+    "w1": {
+      "id": "w1",
+      "startNodeId": "n1",
+      "endNodeId": "n2",
+      "heightMm": 2700,
+      "thicknessMm": 100,
+      "role": "unknown"
+    },
+    "w2": {
+      "id": "w2",
+      "startNodeId": "n2",
+      "endNodeId": "n3",
+      "heightMm": 2700,
+      "thicknessMm": 100,
+      "role": "unknown"
+    },
+    "w3": {
+      "id": "w3",
+      "startNodeId": "n3",
+      "endNodeId": "n0",
+      "heightMm": 2700,
+      "thicknessMm": 100,
+      "role": "unknown"
+    }
+  },
+  "rooms": {
+    "living": { "id": "living", "name": "Вітальня", "nodeIds": ["n0", "n1", "n2", "n3"] }
+  },
+  "openings": {},
+  "furniture": {
+    "chair-0": {
+      "id": "chair-0",
+      "kind": "chair",
+      "name": "Стілець 1",
+      "position": { "x": 400, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-1": {
+      "id": "chair-1",
+      "kind": "chair",
+      "name": "Стілець 2",
+      "position": { "x": 1200, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-2": {
+      "id": "chair-2",
+      "kind": "chair",
+      "name": "Стілець 3",
+      "position": { "x": 2000, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-3": {
+      "id": "chair-3",
+      "kind": "chair",
+      "name": "Стілець 4",
+      "position": { "x": 2800, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-4": {
+      "id": "chair-4",
+      "kind": "chair",
+      "name": "Стілець 5",
+      "position": { "x": 3600, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-5": {
+      "id": "chair-5",
+      "kind": "chair",
+      "name": "Стілець 6",
+      "position": { "x": 4400, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-6": {
+      "id": "chair-6",
+      "kind": "chair",
+      "name": "Стілець 7",
+      "position": { "x": 5200, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-7": {
+      "id": "chair-7",
+      "kind": "chair",
+      "name": "Стілець 8",
+      "position": { "x": 6000, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-8": {
+      "id": "chair-8",
+      "kind": "chair",
+      "name": "Стілець 9",
+      "position": { "x": 6800, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-9": {
+      "id": "chair-9",
+      "kind": "chair",
+      "name": "Стілець 10",
+      "position": { "x": 7600, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-10": {
+      "id": "chair-10",
+      "kind": "chair",
+      "name": "Стілець 11",
+      "position": { "x": 8400, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-11": {
+      "id": "chair-11",
+      "kind": "chair",
+      "name": "Стілець 12",
+      "position": { "x": 9200, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-12": {
+      "id": "chair-12",
+      "kind": "chair",
+      "name": "Стілець 13",
+      "position": { "x": 10000, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-13": {
+      "id": "chair-13",
+      "kind": "chair",
+      "name": "Стілець 14",
+      "position": { "x": 10800, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-14": {
+      "id": "chair-14",
+      "kind": "chair",
+      "name": "Стілець 15",
+      "position": { "x": 11600, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-15": {
+      "id": "chair-15",
+      "kind": "chair",
+      "name": "Стілець 16",
+      "position": { "x": 12400, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-16": {
+      "id": "chair-16",
+      "kind": "chair",
+      "name": "Стілець 17",
+      "position": { "x": 13200, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-17": {
+      "id": "chair-17",
+      "kind": "chair",
+      "name": "Стілець 18",
+      "position": { "x": 14000, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-18": {
+      "id": "chair-18",
+      "kind": "chair",
+      "name": "Стілець 19",
+      "position": { "x": 14800, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-19": {
+      "id": "chair-19",
+      "kind": "chair",
+      "name": "Стілець 20",
+      "position": { "x": 15600, "y": 400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-20": {
+      "id": "chair-20",
+      "kind": "chair",
+      "name": "Стілець 21",
+      "position": { "x": 400, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-21": {
+      "id": "chair-21",
+      "kind": "chair",
+      "name": "Стілець 22",
+      "position": { "x": 1200, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-22": {
+      "id": "chair-22",
+      "kind": "chair",
+      "name": "Стілець 23",
+      "position": { "x": 2000, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-23": {
+      "id": "chair-23",
+      "kind": "chair",
+      "name": "Стілець 24",
+      "position": { "x": 2800, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-24": {
+      "id": "chair-24",
+      "kind": "chair",
+      "name": "Стілець 25",
+      "position": { "x": 3600, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-25": {
+      "id": "chair-25",
+      "kind": "chair",
+      "name": "Стілець 26",
+      "position": { "x": 4400, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-26": {
+      "id": "chair-26",
+      "kind": "chair",
+      "name": "Стілець 27",
+      "position": { "x": 5200, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-27": {
+      "id": "chair-27",
+      "kind": "chair",
+      "name": "Стілець 28",
+      "position": { "x": 6000, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-28": {
+      "id": "chair-28",
+      "kind": "chair",
+      "name": "Стілець 29",
+      "position": { "x": 6800, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-29": {
+      "id": "chair-29",
+      "kind": "chair",
+      "name": "Стілець 30",
+      "position": { "x": 7600, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-30": {
+      "id": "chair-30",
+      "kind": "chair",
+      "name": "Стілець 31",
+      "position": { "x": 8400, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-31": {
+      "id": "chair-31",
+      "kind": "chair",
+      "name": "Стілець 32",
+      "position": { "x": 9200, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-32": {
+      "id": "chair-32",
+      "kind": "chair",
+      "name": "Стілець 33",
+      "position": { "x": 10000, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-33": {
+      "id": "chair-33",
+      "kind": "chair",
+      "name": "Стілець 34",
+      "position": { "x": 10800, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-34": {
+      "id": "chair-34",
+      "kind": "chair",
+      "name": "Стілець 35",
+      "position": { "x": 11600, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-35": {
+      "id": "chair-35",
+      "kind": "chair",
+      "name": "Стілець 36",
+      "position": { "x": 12400, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-36": {
+      "id": "chair-36",
+      "kind": "chair",
+      "name": "Стілець 37",
+      "position": { "x": 13200, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-37": {
+      "id": "chair-37",
+      "kind": "chair",
+      "name": "Стілець 38",
+      "position": { "x": 14000, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-38": {
+      "id": "chair-38",
+      "kind": "chair",
+      "name": "Стілець 39",
+      "position": { "x": 14800, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-39": {
+      "id": "chair-39",
+      "kind": "chair",
+      "name": "Стілець 40",
+      "position": { "x": 15600, "y": 1200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-40": {
+      "id": "chair-40",
+      "kind": "chair",
+      "name": "Стілець 41",
+      "position": { "x": 400, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-41": {
+      "id": "chair-41",
+      "kind": "chair",
+      "name": "Стілець 42",
+      "position": { "x": 1200, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-42": {
+      "id": "chair-42",
+      "kind": "chair",
+      "name": "Стілець 43",
+      "position": { "x": 2000, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-43": {
+      "id": "chair-43",
+      "kind": "chair",
+      "name": "Стілець 44",
+      "position": { "x": 2800, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-44": {
+      "id": "chair-44",
+      "kind": "chair",
+      "name": "Стілець 45",
+      "position": { "x": 3600, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-45": {
+      "id": "chair-45",
+      "kind": "chair",
+      "name": "Стілець 46",
+      "position": { "x": 4400, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-46": {
+      "id": "chair-46",
+      "kind": "chair",
+      "name": "Стілець 47",
+      "position": { "x": 5200, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-47": {
+      "id": "chair-47",
+      "kind": "chair",
+      "name": "Стілець 48",
+      "position": { "x": 6000, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-48": {
+      "id": "chair-48",
+      "kind": "chair",
+      "name": "Стілець 49",
+      "position": { "x": 6800, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-49": {
+      "id": "chair-49",
+      "kind": "chair",
+      "name": "Стілець 50",
+      "position": { "x": 7600, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-50": {
+      "id": "chair-50",
+      "kind": "chair",
+      "name": "Стілець 51",
+      "position": { "x": 8400, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-51": {
+      "id": "chair-51",
+      "kind": "chair",
+      "name": "Стілець 52",
+      "position": { "x": 9200, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-52": {
+      "id": "chair-52",
+      "kind": "chair",
+      "name": "Стілець 53",
+      "position": { "x": 10000, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-53": {
+      "id": "chair-53",
+      "kind": "chair",
+      "name": "Стілець 54",
+      "position": { "x": 10800, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-54": {
+      "id": "chair-54",
+      "kind": "chair",
+      "name": "Стілець 55",
+      "position": { "x": 11600, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-55": {
+      "id": "chair-55",
+      "kind": "chair",
+      "name": "Стілець 56",
+      "position": { "x": 12400, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-56": {
+      "id": "chair-56",
+      "kind": "chair",
+      "name": "Стілець 57",
+      "position": { "x": 13200, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-57": {
+      "id": "chair-57",
+      "kind": "chair",
+      "name": "Стілець 58",
+      "position": { "x": 14000, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-58": {
+      "id": "chair-58",
+      "kind": "chair",
+      "name": "Стілець 59",
+      "position": { "x": 14800, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-59": {
+      "id": "chair-59",
+      "kind": "chair",
+      "name": "Стілець 60",
+      "position": { "x": 15600, "y": 2000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-60": {
+      "id": "chair-60",
+      "kind": "chair",
+      "name": "Стілець 61",
+      "position": { "x": 400, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-61": {
+      "id": "chair-61",
+      "kind": "chair",
+      "name": "Стілець 62",
+      "position": { "x": 1200, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-62": {
+      "id": "chair-62",
+      "kind": "chair",
+      "name": "Стілець 63",
+      "position": { "x": 2000, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-63": {
+      "id": "chair-63",
+      "kind": "chair",
+      "name": "Стілець 64",
+      "position": { "x": 2800, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-64": {
+      "id": "chair-64",
+      "kind": "chair",
+      "name": "Стілець 65",
+      "position": { "x": 3600, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-65": {
+      "id": "chair-65",
+      "kind": "chair",
+      "name": "Стілець 66",
+      "position": { "x": 4400, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-66": {
+      "id": "chair-66",
+      "kind": "chair",
+      "name": "Стілець 67",
+      "position": { "x": 5200, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-67": {
+      "id": "chair-67",
+      "kind": "chair",
+      "name": "Стілець 68",
+      "position": { "x": 6000, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-68": {
+      "id": "chair-68",
+      "kind": "chair",
+      "name": "Стілець 69",
+      "position": { "x": 6800, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-69": {
+      "id": "chair-69",
+      "kind": "chair",
+      "name": "Стілець 70",
+      "position": { "x": 7600, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-70": {
+      "id": "chair-70",
+      "kind": "chair",
+      "name": "Стілець 71",
+      "position": { "x": 8400, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-71": {
+      "id": "chair-71",
+      "kind": "chair",
+      "name": "Стілець 72",
+      "position": { "x": 9200, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-72": {
+      "id": "chair-72",
+      "kind": "chair",
+      "name": "Стілець 73",
+      "position": { "x": 10000, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-73": {
+      "id": "chair-73",
+      "kind": "chair",
+      "name": "Стілець 74",
+      "position": { "x": 10800, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-74": {
+      "id": "chair-74",
+      "kind": "chair",
+      "name": "Стілець 75",
+      "position": { "x": 11600, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-75": {
+      "id": "chair-75",
+      "kind": "chair",
+      "name": "Стілець 76",
+      "position": { "x": 12400, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-76": {
+      "id": "chair-76",
+      "kind": "chair",
+      "name": "Стілець 77",
+      "position": { "x": 13200, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-77": {
+      "id": "chair-77",
+      "kind": "chair",
+      "name": "Стілець 78",
+      "position": { "x": 14000, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-78": {
+      "id": "chair-78",
+      "kind": "chair",
+      "name": "Стілець 79",
+      "position": { "x": 14800, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-79": {
+      "id": "chair-79",
+      "kind": "chair",
+      "name": "Стілець 80",
+      "position": { "x": 15600, "y": 2800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-80": {
+      "id": "chair-80",
+      "kind": "chair",
+      "name": "Стілець 81",
+      "position": { "x": 400, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-81": {
+      "id": "chair-81",
+      "kind": "chair",
+      "name": "Стілець 82",
+      "position": { "x": 1200, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-82": {
+      "id": "chair-82",
+      "kind": "chair",
+      "name": "Стілець 83",
+      "position": { "x": 2000, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-83": {
+      "id": "chair-83",
+      "kind": "chair",
+      "name": "Стілець 84",
+      "position": { "x": 2800, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-84": {
+      "id": "chair-84",
+      "kind": "chair",
+      "name": "Стілець 85",
+      "position": { "x": 3600, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-85": {
+      "id": "chair-85",
+      "kind": "chair",
+      "name": "Стілець 86",
+      "position": { "x": 4400, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-86": {
+      "id": "chair-86",
+      "kind": "chair",
+      "name": "Стілець 87",
+      "position": { "x": 5200, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-87": {
+      "id": "chair-87",
+      "kind": "chair",
+      "name": "Стілець 88",
+      "position": { "x": 6000, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-88": {
+      "id": "chair-88",
+      "kind": "chair",
+      "name": "Стілець 89",
+      "position": { "x": 6800, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-89": {
+      "id": "chair-89",
+      "kind": "chair",
+      "name": "Стілець 90",
+      "position": { "x": 7600, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-90": {
+      "id": "chair-90",
+      "kind": "chair",
+      "name": "Стілець 91",
+      "position": { "x": 8400, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-91": {
+      "id": "chair-91",
+      "kind": "chair",
+      "name": "Стілець 92",
+      "position": { "x": 9200, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-92": {
+      "id": "chair-92",
+      "kind": "chair",
+      "name": "Стілець 93",
+      "position": { "x": 10000, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-93": {
+      "id": "chair-93",
+      "kind": "chair",
+      "name": "Стілець 94",
+      "position": { "x": 10800, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-94": {
+      "id": "chair-94",
+      "kind": "chair",
+      "name": "Стілець 95",
+      "position": { "x": 11600, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-95": {
+      "id": "chair-95",
+      "kind": "chair",
+      "name": "Стілець 96",
+      "position": { "x": 12400, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-96": {
+      "id": "chair-96",
+      "kind": "chair",
+      "name": "Стілець 97",
+      "position": { "x": 13200, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-97": {
+      "id": "chair-97",
+      "kind": "chair",
+      "name": "Стілець 98",
+      "position": { "x": 14000, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-98": {
+      "id": "chair-98",
+      "kind": "chair",
+      "name": "Стілець 99",
+      "position": { "x": 14800, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-99": {
+      "id": "chair-99",
+      "kind": "chair",
+      "name": "Стілець 100",
+      "position": { "x": 15600, "y": 3600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-100": {
+      "id": "chair-100",
+      "kind": "chair",
+      "name": "Стілець 101",
+      "position": { "x": 400, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-101": {
+      "id": "chair-101",
+      "kind": "chair",
+      "name": "Стілець 102",
+      "position": { "x": 1200, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-102": {
+      "id": "chair-102",
+      "kind": "chair",
+      "name": "Стілець 103",
+      "position": { "x": 2000, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-103": {
+      "id": "chair-103",
+      "kind": "chair",
+      "name": "Стілець 104",
+      "position": { "x": 2800, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-104": {
+      "id": "chair-104",
+      "kind": "chair",
+      "name": "Стілець 105",
+      "position": { "x": 3600, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-105": {
+      "id": "chair-105",
+      "kind": "chair",
+      "name": "Стілець 106",
+      "position": { "x": 4400, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-106": {
+      "id": "chair-106",
+      "kind": "chair",
+      "name": "Стілець 107",
+      "position": { "x": 5200, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-107": {
+      "id": "chair-107",
+      "kind": "chair",
+      "name": "Стілець 108",
+      "position": { "x": 6000, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-108": {
+      "id": "chair-108",
+      "kind": "chair",
+      "name": "Стілець 109",
+      "position": { "x": 6800, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-109": {
+      "id": "chair-109",
+      "kind": "chair",
+      "name": "Стілець 110",
+      "position": { "x": 7600, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-110": {
+      "id": "chair-110",
+      "kind": "chair",
+      "name": "Стілець 111",
+      "position": { "x": 8400, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-111": {
+      "id": "chair-111",
+      "kind": "chair",
+      "name": "Стілець 112",
+      "position": { "x": 9200, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-112": {
+      "id": "chair-112",
+      "kind": "chair",
+      "name": "Стілець 113",
+      "position": { "x": 10000, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-113": {
+      "id": "chair-113",
+      "kind": "chair",
+      "name": "Стілець 114",
+      "position": { "x": 10800, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-114": {
+      "id": "chair-114",
+      "kind": "chair",
+      "name": "Стілець 115",
+      "position": { "x": 11600, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-115": {
+      "id": "chair-115",
+      "kind": "chair",
+      "name": "Стілець 116",
+      "position": { "x": 12400, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-116": {
+      "id": "chair-116",
+      "kind": "chair",
+      "name": "Стілець 117",
+      "position": { "x": 13200, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-117": {
+      "id": "chair-117",
+      "kind": "chair",
+      "name": "Стілець 118",
+      "position": { "x": 14000, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-118": {
+      "id": "chair-118",
+      "kind": "chair",
+      "name": "Стілець 119",
+      "position": { "x": 14800, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-119": {
+      "id": "chair-119",
+      "kind": "chair",
+      "name": "Стілець 120",
+      "position": { "x": 15600, "y": 4400 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-120": {
+      "id": "chair-120",
+      "kind": "chair",
+      "name": "Стілець 121",
+      "position": { "x": 400, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-121": {
+      "id": "chair-121",
+      "kind": "chair",
+      "name": "Стілець 122",
+      "position": { "x": 1200, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-122": {
+      "id": "chair-122",
+      "kind": "chair",
+      "name": "Стілець 123",
+      "position": { "x": 2000, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-123": {
+      "id": "chair-123",
+      "kind": "chair",
+      "name": "Стілець 124",
+      "position": { "x": 2800, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-124": {
+      "id": "chair-124",
+      "kind": "chair",
+      "name": "Стілець 125",
+      "position": { "x": 3600, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-125": {
+      "id": "chair-125",
+      "kind": "chair",
+      "name": "Стілець 126",
+      "position": { "x": 4400, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-126": {
+      "id": "chair-126",
+      "kind": "chair",
+      "name": "Стілець 127",
+      "position": { "x": 5200, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-127": {
+      "id": "chair-127",
+      "kind": "chair",
+      "name": "Стілець 128",
+      "position": { "x": 6000, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-128": {
+      "id": "chair-128",
+      "kind": "chair",
+      "name": "Стілець 129",
+      "position": { "x": 6800, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-129": {
+      "id": "chair-129",
+      "kind": "chair",
+      "name": "Стілець 130",
+      "position": { "x": 7600, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-130": {
+      "id": "chair-130",
+      "kind": "chair",
+      "name": "Стілець 131",
+      "position": { "x": 8400, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-131": {
+      "id": "chair-131",
+      "kind": "chair",
+      "name": "Стілець 132",
+      "position": { "x": 9200, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-132": {
+      "id": "chair-132",
+      "kind": "chair",
+      "name": "Стілець 133",
+      "position": { "x": 10000, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-133": {
+      "id": "chair-133",
+      "kind": "chair",
+      "name": "Стілець 134",
+      "position": { "x": 10800, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-134": {
+      "id": "chair-134",
+      "kind": "chair",
+      "name": "Стілець 135",
+      "position": { "x": 11600, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-135": {
+      "id": "chair-135",
+      "kind": "chair",
+      "name": "Стілець 136",
+      "position": { "x": 12400, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-136": {
+      "id": "chair-136",
+      "kind": "chair",
+      "name": "Стілець 137",
+      "position": { "x": 13200, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-137": {
+      "id": "chair-137",
+      "kind": "chair",
+      "name": "Стілець 138",
+      "position": { "x": 14000, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-138": {
+      "id": "chair-138",
+      "kind": "chair",
+      "name": "Стілець 139",
+      "position": { "x": 14800, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-139": {
+      "id": "chair-139",
+      "kind": "chair",
+      "name": "Стілець 140",
+      "position": { "x": 15600, "y": 5200 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-140": {
+      "id": "chair-140",
+      "kind": "chair",
+      "name": "Стілець 141",
+      "position": { "x": 400, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-141": {
+      "id": "chair-141",
+      "kind": "chair",
+      "name": "Стілець 142",
+      "position": { "x": 1200, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-142": {
+      "id": "chair-142",
+      "kind": "chair",
+      "name": "Стілець 143",
+      "position": { "x": 2000, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-143": {
+      "id": "chair-143",
+      "kind": "chair",
+      "name": "Стілець 144",
+      "position": { "x": 2800, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-144": {
+      "id": "chair-144",
+      "kind": "chair",
+      "name": "Стілець 145",
+      "position": { "x": 3600, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-145": {
+      "id": "chair-145",
+      "kind": "chair",
+      "name": "Стілець 146",
+      "position": { "x": 4400, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-146": {
+      "id": "chair-146",
+      "kind": "chair",
+      "name": "Стілець 147",
+      "position": { "x": 5200, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-147": {
+      "id": "chair-147",
+      "kind": "chair",
+      "name": "Стілець 148",
+      "position": { "x": 6000, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-148": {
+      "id": "chair-148",
+      "kind": "chair",
+      "name": "Стілець 149",
+      "position": { "x": 6800, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-149": {
+      "id": "chair-149",
+      "kind": "chair",
+      "name": "Стілець 150",
+      "position": { "x": 7600, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-150": {
+      "id": "chair-150",
+      "kind": "chair",
+      "name": "Стілець 151",
+      "position": { "x": 8400, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-151": {
+      "id": "chair-151",
+      "kind": "chair",
+      "name": "Стілець 152",
+      "position": { "x": 9200, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-152": {
+      "id": "chair-152",
+      "kind": "chair",
+      "name": "Стілець 153",
+      "position": { "x": 10000, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-153": {
+      "id": "chair-153",
+      "kind": "chair",
+      "name": "Стілець 154",
+      "position": { "x": 10800, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-154": {
+      "id": "chair-154",
+      "kind": "chair",
+      "name": "Стілець 155",
+      "position": { "x": 11600, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-155": {
+      "id": "chair-155",
+      "kind": "chair",
+      "name": "Стілець 156",
+      "position": { "x": 12400, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-156": {
+      "id": "chair-156",
+      "kind": "chair",
+      "name": "Стілець 157",
+      "position": { "x": 13200, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-157": {
+      "id": "chair-157",
+      "kind": "chair",
+      "name": "Стілець 158",
+      "position": { "x": 14000, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-158": {
+      "id": "chair-158",
+      "kind": "chair",
+      "name": "Стілець 159",
+      "position": { "x": 14800, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-159": {
+      "id": "chair-159",
+      "kind": "chair",
+      "name": "Стілець 160",
+      "position": { "x": 15600, "y": 6000 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-160": {
+      "id": "chair-160",
+      "kind": "chair",
+      "name": "Стілець 161",
+      "position": { "x": 400, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-161": {
+      "id": "chair-161",
+      "kind": "chair",
+      "name": "Стілець 162",
+      "position": { "x": 1200, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-162": {
+      "id": "chair-162",
+      "kind": "chair",
+      "name": "Стілець 163",
+      "position": { "x": 2000, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-163": {
+      "id": "chair-163",
+      "kind": "chair",
+      "name": "Стілець 164",
+      "position": { "x": 2800, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-164": {
+      "id": "chair-164",
+      "kind": "chair",
+      "name": "Стілець 165",
+      "position": { "x": 3600, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-165": {
+      "id": "chair-165",
+      "kind": "chair",
+      "name": "Стілець 166",
+      "position": { "x": 4400, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-166": {
+      "id": "chair-166",
+      "kind": "chair",
+      "name": "Стілець 167",
+      "position": { "x": 5200, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-167": {
+      "id": "chair-167",
+      "kind": "chair",
+      "name": "Стілець 168",
+      "position": { "x": 6000, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-168": {
+      "id": "chair-168",
+      "kind": "chair",
+      "name": "Стілець 169",
+      "position": { "x": 6800, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-169": {
+      "id": "chair-169",
+      "kind": "chair",
+      "name": "Стілець 170",
+      "position": { "x": 7600, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-170": {
+      "id": "chair-170",
+      "kind": "chair",
+      "name": "Стілець 171",
+      "position": { "x": 8400, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-171": {
+      "id": "chair-171",
+      "kind": "chair",
+      "name": "Стілець 172",
+      "position": { "x": 9200, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-172": {
+      "id": "chair-172",
+      "kind": "chair",
+      "name": "Стілець 173",
+      "position": { "x": 10000, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-173": {
+      "id": "chair-173",
+      "kind": "chair",
+      "name": "Стілець 174",
+      "position": { "x": 10800, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-174": {
+      "id": "chair-174",
+      "kind": "chair",
+      "name": "Стілець 175",
+      "position": { "x": 11600, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-175": {
+      "id": "chair-175",
+      "kind": "chair",
+      "name": "Стілець 176",
+      "position": { "x": 12400, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-176": {
+      "id": "chair-176",
+      "kind": "chair",
+      "name": "Стілець 177",
+      "position": { "x": 13200, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-177": {
+      "id": "chair-177",
+      "kind": "chair",
+      "name": "Стілець 178",
+      "position": { "x": 14000, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-178": {
+      "id": "chair-178",
+      "kind": "chair",
+      "name": "Стілець 179",
+      "position": { "x": 14800, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-179": {
+      "id": "chair-179",
+      "kind": "chair",
+      "name": "Стілець 180",
+      "position": { "x": 15600, "y": 6800 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-180": {
+      "id": "chair-180",
+      "kind": "chair",
+      "name": "Стілець 181",
+      "position": { "x": 400, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-181": {
+      "id": "chair-181",
+      "kind": "chair",
+      "name": "Стілець 182",
+      "position": { "x": 1200, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-182": {
+      "id": "chair-182",
+      "kind": "chair",
+      "name": "Стілець 183",
+      "position": { "x": 2000, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-183": {
+      "id": "chair-183",
+      "kind": "chair",
+      "name": "Стілець 184",
+      "position": { "x": 2800, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-184": {
+      "id": "chair-184",
+      "kind": "chair",
+      "name": "Стілець 185",
+      "position": { "x": 3600, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-185": {
+      "id": "chair-185",
+      "kind": "chair",
+      "name": "Стілець 186",
+      "position": { "x": 4400, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-186": {
+      "id": "chair-186",
+      "kind": "chair",
+      "name": "Стілець 187",
+      "position": { "x": 5200, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-187": {
+      "id": "chair-187",
+      "kind": "chair",
+      "name": "Стілець 188",
+      "position": { "x": 6000, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-188": {
+      "id": "chair-188",
+      "kind": "chair",
+      "name": "Стілець 189",
+      "position": { "x": 6800, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-189": {
+      "id": "chair-189",
+      "kind": "chair",
+      "name": "Стілець 190",
+      "position": { "x": 7600, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-190": {
+      "id": "chair-190",
+      "kind": "chair",
+      "name": "Стілець 191",
+      "position": { "x": 8400, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-191": {
+      "id": "chair-191",
+      "kind": "chair",
+      "name": "Стілець 192",
+      "position": { "x": 9200, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-192": {
+      "id": "chair-192",
+      "kind": "chair",
+      "name": "Стілець 193",
+      "position": { "x": 10000, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-193": {
+      "id": "chair-193",
+      "kind": "chair",
+      "name": "Стілець 194",
+      "position": { "x": 10800, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-194": {
+      "id": "chair-194",
+      "kind": "chair",
+      "name": "Стілець 195",
+      "position": { "x": 11600, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-195": {
+      "id": "chair-195",
+      "kind": "chair",
+      "name": "Стілець 196",
+      "position": { "x": 12400, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-196": {
+      "id": "chair-196",
+      "kind": "chair",
+      "name": "Стілець 197",
+      "position": { "x": 13200, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-197": {
+      "id": "chair-197",
+      "kind": "chair",
+      "name": "Стілець 198",
+      "position": { "x": 14000, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-198": {
+      "id": "chair-198",
+      "kind": "chair",
+      "name": "Стілець 199",
+      "position": { "x": 14800, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "chair-199": {
+      "id": "chair-199",
+      "kind": "chair",
+      "name": "Стілець 200",
+      "position": { "x": 15600, "y": 7600 },
+      "rotationDeg": 0,
+      "widthMm": 450,
+      "depthMm": 500,
+      "heightMm": 900
+    }
+  }
+}
