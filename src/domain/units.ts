@@ -33,3 +33,17 @@ function assertFinite(value: number, name: string): void {
   if (!Number.isFinite(value))
     throw new RangeError(`${name} must be a finite number, got ${value}`);
 }
+
+export function cmToMm(cm: number) {
+  assertFinite(cm, 'cm');
+  return Math.round(cm * 10);
+}
+export function mmToCm(mm: number) {
+  assertFinite(mm, 'mm');
+  return mm / 10;
+}
+
+export function minorToMajor(minor: number) {
+  assertFinite(minor, 'minor');
+  return minor / 100;
+}
