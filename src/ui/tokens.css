@@ -1,0 +1,240 @@
+:root {
+  --ink: #202f30;
+  --muted: #596b6b;
+  --accent: #146654;
+  --deep: #104e42;
+  --surface: #fff;
+  --line: #dce3e0;
+  --paper: #f6f8f6;
+  --soft: #e3f2ec;
+  --danger: #af3529;
+  --warn: #854300;
+  --sand: #fff1d5;
+  --shadow: 0 4px 20px #142d2520;
+  --focus: #0c63ba;
+  --veil: #0e25265c;
+  --radius: 8px;
+  --pad: 16px;
+  --gap: 8px;
+  --small: 12px;
+  --normal: 14px;
+  --wood: #c88e59;
+  --wood-light: #f0c08c;
+  --wood-dark: #885738;
+  --cloth: #76afa1;
+  --cloth-deep: #3d8077;
+  --cloth-light: #badacf;
+  --linen: #fbf5e9;
+  --blue: #7894b5;
+  --blue-light: #c8d9ed;
+  font:
+    var(--normal)/1.45 'Segoe UI',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 10px;
+  min-height: 34px;
+  font-weight: 550;
+  cursor: pointer;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+button:hover:enabled {
+  background: var(--paper);
+}
+button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+button.primary {
+  background: var(--accent);
+  color: var(--surface);
+}
+button.primary:hover:enabled {
+  background: var(--deep);
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+input {
+  border-color: var(--line);
+  background: var(--paper);
+  width: 100%;
+  padding: 8px 10px;
+  min-width: 0;
+  font-weight: 550;
+}
+input:focus {
+  background: var(--surface);
+}
+input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+[role='alert'] {
+  color: var(--danger);
+  font-size: var(--small);
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+svg {
+  flex: none;
+}
+h2 {
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  font-weight: 650;
+}
+h2 svg {
+  color: var(--accent);
+}
+h3 {
+  font-size: var(--normal);
+}
+.panel {
+  display: grid;
+  gap: 13px;
+  align-content: start;
+  padding: 18px var(--pad);
+  border-bottom: 1px solid var(--line);
+}
+.field {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  min-width: 0;
+}
+.field > span {
+  color: var(--muted);
+}
+.compact {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-width: 80px;
+  max-width: 270px;
+  flex: 1;
+  color: var(--muted);
+}
+.compact input {
+  background: none;
+  border-color: transparent;
+  color: var(--ink);
+  padding-right: 28px;
+}
+.compact input:hover {
+  border-color: var(--line);
+}
+.compact svg {
+  position: absolute;
+  right: 7px;
+  width: 14px;
+  pointer-events: none;
+}
+.compact small {
+  position: absolute;
+  top: 100%;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  padding: 8px;
+}
+dialog {
+  color: var(--ink);
+  border: 0;
+  border-radius: 16px;
+  max-width: min(500px, 95vw);
+  width: 100%;
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+dialog::backdrop {
+  background: var(--veil);
+}
+dialog header,
+dialog footer,
+.pair {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+dialog h2 {
+  font-size: 19px;
+}
+dialog p {
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+dialog footer {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+kbd {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 3px 6px;
+  border-radius: 5px;
+  font: inherit;
+  font-size: var(--small);
+}
+.toast,
+.problem,
+.conflict {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 16px;
+  overflow-wrap: anywhere;
+}
+.toast {
+  position: fixed;
+  bottom: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow: var(--shadow);
+  border-radius: 12px;
+  max-width: 600px;
+  z-index: 5;
+}
+.toast button:hover:enabled {
+  background: var(--muted);
+}
+.conflict {
+  background: var(--sand);
+  color: var(--warn);
+  padding: 3px;
+}

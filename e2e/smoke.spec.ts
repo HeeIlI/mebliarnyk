@@ -10,5 +10,7 @@ test('app shell loads without console errors', async ({ page }) => {
   await page.goto('/');
 
   await expect(page.getByRole('heading', { level: 1, name: 'Меблярник' })).toBeVisible();
+  await expect(page.getByRole('toolbar')).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('Збережено');
   expect(errors).toEqual([]);
 });
