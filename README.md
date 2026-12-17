@@ -83,6 +83,8 @@ dotnet publish desktop -c Release -o dist-win
 
 `dist-win` лежить окремо від `dist`, тому збірка вебінтерфейсу не перезаписується. Публікація містить .NET runtime, але WebView2 Runtime встановлюється окремо. У PowerShell команда `./desktop/verify.ps1 -Executable ./dist-win/Mebliarnyk.exe` перевіряє два запуски програми в окремому профілі. Див. [звіт і обмеження перевірки](docs/build-1-report.md).
 
+Перед публікацією нового стабільного релізу оновіть `<Version>` у `desktop/Mebliarnyk.csproj` до номера майбутнього тегу без `v`. CI перевіряє версію зібраного `Mebliarnyk.exe` і зупиняє публікацію артефакту, якщо ця версія нижча за останній стабільний реліз GitHub.
+
 ## Структура проєкту
 
 ```text

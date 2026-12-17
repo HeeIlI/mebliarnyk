@@ -74,6 +74,23 @@ jobs:
             throw 'Test-only hook in production'
           }
       - run: dotnet publish desktop -c Release -o publish
+      - name: Check Windows version against the latest release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = gh api repos/HeeIlI/mebliarnyk/releases/latest --jq '.tag_name'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read the latest stable release.' }
+          if ($tag -cnotmatch '^v([0-9]+\.[0-9]+\.[0-9]+)(?:-[a-z][a-z0-9]*(?:-[a-z0-9]+)*)?$') {
+            throw "Invalid Windows release tag: $tag"
+          }
+          $latest = [version]$Matches[1]
+          $file = (Get-Item -LiteralPath ./publish/Mebliarnyk.exe).VersionInfo
+          $built = [version]::new($file.FileMajorPart, $file.FileMinorPart, $file.FileBuildPart)
+          if ($built -lt $latest) {
+            throw "Mebliarnyk.exe version $built is older than $tag. Update Version in desktop/Mebliarnyk.csproj."
+          }
+          Write-Output "Mebliarnyk.exe version $built is current for $tag."
       - name: Test the single executable in an empty directory
         shell: pwsh
         run: |
