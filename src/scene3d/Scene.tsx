@@ -1,6 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useMemo } from 'react';
 import { extend, useThree } from '@react-three/fiber';
-import { BoxGeometry, GridHelper, Mesh, MeshStandardMaterial, Vector2 } from 'three';
+import { BoxGeometry, GridHelper, Mesh, type MeshStandardMaterial, Vector2 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { metersToMm, type ProjectDocument } from '@/domain';
 import { DEFAULT_WALL_HEIGHT_MM, documentBounds } from '@/geometry';
@@ -10,34 +10,30 @@ import { Lighting } from './Lighting';
 import { WallMeshes } from './WallMeshes';
 import { furnitureHitId } from './model/furnitureMeshes';
 import type { RenderQuality } from './model/lighting';
-import { configureShadowFilter } from './model/lighting';
+import { materialFor } from './model/materials';
 import type { WallDisplay } from './model/wallDisplay';
 import { fitCamera, type Preset } from './model/camera';
 import { mapFloor, mapFurniture, mapWall } from './model/scene';
 import { sceneLevelDocument, sceneLevelId } from './model/sceneLevel';
-import { disposeAll, fabric, isClick, palette } from './model/resources';
+import { disposeAll, isClick, palette } from './model/resources';
 
 extend({ Mesh, GridHelper });
 
 function createAssets() {
   const cube = new BoxGeometry();
-  const finish = (color: string, emissive = '#000000') =>
-    configureShadowFilter(new MeshStandardMaterial({ color, roughness: 0.85, emissive }));
-  const materials = {
-    floor: finish(palette.floor),
-    wall: finish(palette.wall),
-    selected: finish(palette.selected, palette.glow),
-    bed: finish(fabric.bed),
-    sofa: finish(fabric.sofa),
-    table: finish(fabric.table),
-    chair: finish(fabric.chair),
-    wardrobe: finish(fabric.wardrobe),
-    custom: finish(fabric.custom),
-  };
+  const cache = new Map<string, MeshStandardMaterial>();
+  function finish(id: string) {
+    const previous = cache.get(id);
+    if (previous) return previous;
+    const material = materialFor(id);
+    cache.set(id, material);
+    return material;
+  }
   return {
     cube,
-    materials,
-    dispose: () => disposeAll([cube, ...Object.values(materials)]),
+    finish,
+    materials: { floor: finish('floor'), wall: finish('wall') },
+    dispose: () => disposeAll([cube, ...cache.values()]),
   };
 }
 type Entity = { id: string; assets: ReturnType<typeof createAssets> };

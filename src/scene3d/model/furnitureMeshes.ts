@@ -1,89 +1,70 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { InstancedMesh, Object3D } from 'three';
-import { mmToMeters, type Furniture } from '@/domain';
-import { mapFurniture, type FurnitureBox } from './scene';
+import { getParametricGenerator, mmToMeters as m, type Furniture } from '@/domain';
+import { mapFurniture } from './scene';
+import { partsFor, shapeKey } from '../models/generators';
+import type { Part } from '../models/parts';
 
-// Unit-local composition: the complete assembly fits in one [-.5, .5] box.
-// [x,y,z,width,height,depth] expressed as fractions of the actual dimensions.
-type Part = [number, number, number, number, number, number];
-const legs: Part[] = [-0.4, 0.4].flatMap((x) =>
-  [-0.4, 0.4].map((z): Part => [x, -0.06, z, 0.085, 0.88, 0.085]),
-);
-const parts: Record<FurnitureBox['kind'], Part[]> = {
-  sofa: [
-    [0, -0.26, 0, 1, 0.48, 1],
-    [0, 0.24, -0.39, 1, 0.52, 0.22],
-    [-0.45, 0.105, 0.11, 0.1, 0.25, 0.78],
-    [0.45, 0.105, 0.11, 0.1, 0.25, 0.78],
-    [-0.2, 0.03, 0.11, 0.39, 0.1, 0.78],
-    [0.2, 0.03, 0.11, 0.39, 0.1, 0.78],
-  ],
-  table: [...legs, [0, 0.44, 0, 1, 0.12, 1]],
-  chair: [
-    ...legs.map(([x, , z, w, , d]): Part => [x, -0.3, z, w, 0.4, d]),
-    [0, -0.04, 0, 1, 0.12, 1],
-    [0, 0.26, -0.44, 1, 0.48, 0.12],
-  ],
-  wardrobe: [
-    [-0.251, 0, 0, 0.498, 1, 1],
-    [0.251, 0, 0, 0.498, 1, 1],
-  ],
-  bed: [
-    [0, -0.23, 0, 1, 0.54, 1],
-    [0, 0.27, -0.46, 1, 0.46, 0.08],
-    [-0.24, 0.13, -0.28, 0.42, 0.18, 0.2],
-    [0.24, 0.13, -0.28, 0.42, 0.18, 0.2],
-    [0, 0.1, 0.18, 0.98, 0.12, 0.64],
-  ],
-  custom: [[0, 0, 0, 1, 1, 1]],
+type Instance = { id: string; matrix: Matrix4; castShadow: boolean; part: Part; material: string };
+export type Batch = {
+  key: string;
+  part: Part;
+  material: string;
+  castShadow: boolean;
+  instances: Instance[];
 };
-
-type Instance = { id: string; matrix: Matrix4; castShadow: boolean };
-type MaterialKey = FurnitureBox['kind'] | 'selected';
-export type Batch = { material: MaterialKey; castShadow: boolean; instances: Instance[] };
-
-const transforms = new WeakMap<Furniture, { kind: FurnitureBox['kind']; instances: Instance[] }>();
+const transforms = new WeakMap<Furniture, Instance[]>();
 const meshInstances = new WeakMap<Object3D, readonly Instance[]>();
 const upright = new Vector3(0, 1, 0);
-const minimumCasterSize = mmToMeters(30);
 
-function furnitureInstances(item: Furniture) {
-  const previous = transforms.get(item);
-  if (previous) return previous;
-  const { position, size, yaw, kind } = mapFurniture(item);
-  const origin = new Vector3(...position);
-  const scale = new Vector3(...size);
+export function furnitureInstances(item: Furniture) {
+  const cached = transforms.get(item);
+  if (cached) return cached;
+  const { position, yaw, kind } = mapFurniture(item);
+  const origin = new Vector3(position[0], m(item.elevationMm), position[2]);
   const rotation = new Quaternion().setFromAxisAngle(upright, yaw);
-  const instances = parts[kind].map(([x, y, z, w, h, d]) => {
-    const center = new Vector3(x, y, z).multiply(scale).applyQuaternion(rotation).add(origin);
-    const dimensions = new Vector3(w, h, d).multiply(scale);
+  const slots = getParametricGenerator(item.categoryId)?.materialSlots;
+  const instances = partsFor(item).map((part) => {
+    const [x, y, z] = part.center;
+    const center = new Vector3(m(item.mirrored ? -x : x), m(y), m(z))
+      .applyQuaternion(rotation)
+      .add(origin);
+    const scale = new Vector3(...part.size.map(m));
+    const fallback =
+      slots && Object.entries(slots).find(([id]) => id === part.slot)?.[1].defaultMaterialId;
+    const base =
+      kind === 'chair' || (kind === 'sofa' && part.slot === 'upholstery') ? kind : fallback;
     return {
       id: item.id,
-      matrix: new Matrix4().compose(center, rotation, dimensions),
-      castShadow: Math.min(dimensions.x, dimensions.y, dimensions.z) >= minimumCasterSize,
+      part,
+      matrix: new Matrix4().compose(center, rotation, scale),
+      castShadow: Math.min(...part.size) >= 30,
+      material: item.materials?.[part.slot] ?? part.finish ?? base ?? kind,
     };
   });
-  const result = { kind, instances };
-  transforms.set(item, result);
-  return result;
+  transforms.set(item, instances);
+  return instances;
 }
 
-export function buildFurnitureBatches(furniture: Record<string, Furniture>, selected?: string) {
+export function buildFurnitureBatches(
+  furniture: Record<string, Furniture>,
+  selected?: string | readonly string[],
+) {
   const batches = new Map<string, Batch>();
+  const selection = new Set(typeof selected === 'string' ? [selected] : selected);
   for (const item of Object.values(furniture)) {
-    const { kind, instances } = furnitureInstances(item);
-    const material = item.id === selected ? 'selected' : kind;
-    for (const instance of instances) {
-      const { castShadow } = instance;
-      const key = material + ':' + castShadow;
-      const batch = batches.get(key) ?? { material, castShadow, instances: [] };
+    if (item.hidden) continue;
+    for (const instance of furnitureInstances(item)) {
+      const { castShadow, part } = instance;
+      const material = selection.has(item.id) ? 'selected' : instance.material;
+      const key = shapeKey(part) + ':' + material + ':' + castShadow;
+      const batch = batches.get(key) ?? { key, part, material, castShadow, instances: [] };
       batch.instances.push(instance);
       batches.set(key, batch);
     }
   }
   return [...batches.values()];
 }
-
 export function updateFurnitureBatch(mesh: InstancedMesh, instances: readonly Instance[]) {
   const previous = meshInstances.get(mesh);
   let changed = mesh.count !== instances.length;
