@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { track } from './model/ready';
 import { Mesh } from 'three';
 import { useThree } from '@react-three/fiber';
 import { mmToMeters, type Furniture } from '@/domain';
@@ -30,6 +31,7 @@ export function ModelMesh({
       return;
     }
     const handle = acquireModel(url);
+    track(get().scene, handle.pending);
     let active = true;
     void handle.pending.then(
       (value) => {
@@ -47,7 +49,7 @@ export function ModelMesh({
       handle.release();
       ready(item.id, false);
     };
-  }, [url, item.id, ready]);
+  }, [url, item.id, ready, get]);
   const model = useMemo(() => {
     const clone = source?.scene.clone();
     clone?.traverse((node) => {

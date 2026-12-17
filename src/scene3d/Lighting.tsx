@@ -11,10 +11,14 @@ export function Lighting({
   bounds,
   heightMm,
   quality,
+  elevation,
+  evening,
 }: {
   bounds: Bounds;
   heightMm: number;
   quality: RenderQuality;
+  elevation: number;
+  evening: boolean;
 }) {
   const sun = useRef<DirectionalLight>(null);
   const get = useThree((state) => state.get);
@@ -41,14 +45,20 @@ export function Lighting({
   useLayoutEffect(() => {
     const { gl, scene, invalidate } = get();
     gl.toneMappingExposure = preset.exposure;
-    scene.environmentIntensity = preset.environment;
+    scene.environmentIntensity = evening ? 0.18 : preset.environment;
     const light = sun.current;
     if (!light) return;
     const { target, position, radius } = fitSunShadow(bounds, heightMm);
+    position[1] += elevation;
+    target[1] += elevation;
     light.position.set(...position);
     light.target.position.set(...target);
     light.target.updateMatrixWorld();
     const { shadow } = light;
+    if (shadow.map && shadow.mapSize.x !== preset.shadowSize) {
+      shadow.map.dispose();
+      shadow.map = null;
+    }
     shadow.mapSize.setScalar(preset.shadowSize);
     shadow.normalBias = 0.015;
     shadow.bias = -0.0002;
@@ -61,7 +71,14 @@ export function Lighting({
     camera.updateProjectionMatrix();
     gl.shadowMap.needsUpdate = true;
     invalidate();
-  }, [bounds, heightMm, get, preset]);
+  }, [bounds, heightMm, get, preset, elevation, evening]);
 
-  return <directionalLight ref={sun} castShadow intensity={2.6} />;
+  return (
+    <directionalLight
+      ref={sun}
+      castShadow
+      intensity={evening ? 0.3 : 2.6}
+      color={evening ? '#ffc58d' : '#ffffff'}
+    />
+  );
 }
