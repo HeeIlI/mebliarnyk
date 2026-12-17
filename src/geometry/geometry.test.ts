@@ -26,7 +26,10 @@ function layout(x = -100, y = 0, widthMm = 2300, depthMm = 3300): ProjectDocumen
 
 const sofa: Furniture = {
   id: 'A',
-  kind: 'sofa',
+  levelId: 'L1',
+  mount: 'floor',
+  elevationMm: 0,
+  categoryId: 'sofa',
   name: 'A',
   position: { x: 450, y: 350 },
   widthMm: 1000,

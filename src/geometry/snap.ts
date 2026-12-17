@@ -2,7 +2,7 @@ import type { Point } from '@/domain';
 
 export const DEFAULT_SNAP_MM = 50;
 export const MIN_ROOM_SIZE_MM = 500;
-export const TOUCH_TOLERANCE_MM = 1;
+export { TOUCH_TOLERANCE_MM } from './tolerances';
 export function normalizeDeg(deg: number) {
   const value = deg % 360;
   return value < 0 ? (value + 360) % 360 : value === 0 ? 0 : value;

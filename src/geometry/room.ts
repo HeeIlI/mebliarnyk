@@ -1,4 +1,12 @@
-import { mm2ToM2, newId, type Point, type ProjectDocument, type Room } from '@/domain';
+import { insidePolygon, insetContour } from './faces';
+import {
+  isSimplePolygon,
+  mm2ToM2,
+  newId,
+  type Point,
+  type ProjectDocument,
+  type Room,
+} from '@/domain';
 import { polygonAreaMm2 } from './polygon';
 
 export const DEFAULT_WALL_THICKNESS_MM = 100;
@@ -6,6 +14,7 @@ export const DEFAULT_WALL_HEIGHT_MM = 2700;
 type RoomInput = Point & {
   widthMm: number;
   depthMm: number;
+  levelId?: string;
   name: string;
   thicknessMm?: number;
   heightMm?: number;
@@ -17,6 +26,7 @@ export function rectRoom({
   y,
   widthMm,
   depthMm,
+  levelId = 'L1',
   name,
   thicknessMm = DEFAULT_WALL_THICKNESS_MM,
   heightMm = DEFAULT_WALL_HEIGHT_MM,
@@ -40,16 +50,25 @@ export function rectRoom({
     { x, y: y + depthMm },
   ].map((position) => {
     const id = newId();
-    nodes[id] = { id, position };
+    nodes[id] = { id, levelId, position };
     return id;
   });
   nodeIds.forEach((startNodeId, i) => {
     const id = newId(),
       endNodeId = nodeIds[(i + 1) % nodeIds.length];
     if (endNodeId)
-      walls[id] = { id, startNodeId, endNodeId, thicknessMm, heightMm, role: 'unknown' };
+      walls[id] = {
+        id,
+        levelId,
+        kind: 'wall',
+        startNodeId,
+        endNodeId,
+        thicknessMm,
+        heightMm,
+        role: 'unknown',
+      };
   });
-  const room: Room = { id: newId(), name, nodeIds };
+  const room: Room = { id: newId(), levelId, name, nodeIds };
   return { nodes, walls, room };
 }
 
@@ -76,28 +95,45 @@ export function roomPolygon(doc: ProjectDocument, id: string) {
   });
 }
 
-/** Independent rectangular rooms only. Inset each axis by its own half-thickness. */
-export function roomInnerPolygon(doc: ProjectDocument, id: string): Point[] {
-  const points = roomPolygon(doc, id);
-  const keys = new Set(doc.rooms[id]?.nodeIds);
-  const centre = points.reduce(
-    (sum, p) => ({ x: sum.x + p.x / points.length, y: sum.y + p.y / points.length }),
-    { x: 0, y: 0 },
+export function roomInnerPolygon(doc: ProjectDocument, id: string) {
+  const points = roomPolygon(doc, id),
+    ids = doc.rooms[id]?.nodeIds ?? [];
+  const keys = new Set(ids);
+  const widths = new Map<string, number>();
+  const edge = (a: string, b: string) => JSON.stringify(a < b ? [a, b] : [b, a]);
+  for (const w of Object.values(doc.walls))
+    if (keys.has(w.startNodeId) && keys.has(w.endNodeId))
+      widths.set(edge(w.startNodeId, w.endNodeId), w.kind === 'separator' ? 0 : w.thicknessMm);
+  return insetContour(
+    points,
+    ids.map((a, i) => widths.get(edge(a, ids[(i + 1) % ids.length] ?? a)) ?? 0),
   );
-  const insets = new Map<number, number>(),
-    depths = new Map<number, number>();
-  for (const w of Object.values(doc.walls)) {
-    if (!keys.has(w.startNodeId) || !keys.has(w.endNodeId)) continue;
-    const [a, b] = wallAxis(doc, w.id);
-    if (a.x === b.x) insets.set(a.x, w.thicknessMm / 2);
-    else depths.set(a.y, w.thicknessMm / 2);
-  }
-  return points.map(({ x, y }) => ({
-    x: x + Math.sign(centre.x - x) * (insets.get(x) ?? 0),
-    y: y + Math.sign(centre.y - y) * (depths.get(y) ?? 0),
-  }));
 }
-
+export const roomFloorPolygon = roomInnerPolygon;
+export function roomAt(doc: ProjectDocument, levelId: string, point: Point) {
+  return Object.values(doc.rooms).find(
+    (r) => r.levelId === levelId && insidePolygon(roomInnerPolygon(doc, r.id), point),
+  )?.id;
+}
+export function roomCeilingHeightMm(doc: ProjectDocument, id: string) {
+  const r = doc.rooms[id];
+  if (!r) throw RangeError('Missing room');
+  return r.ceilingHeightMm ?? doc.levels[r.levelId]?.heightMm ?? DEFAULT_WALL_HEIGHT_MM;
+}
+export function resolvedWallHeightMm(doc: ProjectDocument, id: string) {
+  const w = doc.walls[id];
+  if (!w) throw RangeError('Missing wall');
+  return w.heightMm ?? doc.levels[w.levelId]?.heightMm ?? DEFAULT_WALL_HEIGHT_MM;
+}
+export function levelElevationMm(doc: ProjectDocument, id: string) {
+  const level = doc.levels[id];
+  if (!level) throw RangeError('Missing level');
+  return level.elevationMm;
+}
 export function roomAreaM2(doc: ProjectDocument, id: string) {
-  return mm2ToM2(polygonAreaMm2(roomInnerPolygon(doc, id)));
+  return mm2ToM2(roomAreaMm2(doc, id));
+}
+export function roomAreaMm2(doc: ProjectDocument, id: string) {
+  const points = roomInnerPolygon(doc, id);
+  return isSimplePolygon(points) ? polygonAreaMm2(points) : 0;
 }

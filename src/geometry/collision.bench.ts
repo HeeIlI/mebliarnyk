@@ -7,7 +7,10 @@ const doc = { ...createEmptyProject('Bench'), nodes, walls, rooms: { [room.id]: 
 for (let i = 0; i < 200; i++) {
   const id = String(i);
   doc.furniture[id] = {
-    kind: 'chair',
+    levelId: 'L1',
+    mount: 'floor',
+    elevationMm: 0,
+    categoryId: 'chair',
     name: 'Chair',
     id,
     widthMm: 700,

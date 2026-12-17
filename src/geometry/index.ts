@@ -3,3 +3,9 @@ export { findCollisions, isFootprintInsideRoom, selectWarnings } from './collisi
 export { isSimplePolygon, polygonAreaMm2 } from './polygon';
 export * from './room';
 export * from './snap';
+export * from './ceiling';
+export * from './snapping';
+export * from './openings';
+export * from './faces';
+export * from './tolerances';
+export { distanceMm, segmentsIntersect } from '@/domain';
