@@ -7,7 +7,7 @@ export const fabric = {
   chair: '#d4866d',
   wardrobe: '#b4a38c',
   custom: '#908aa7',
-} satisfies Record<Furniture['kind'], string>;
+} satisfies Record<Furniture['categoryId'], string>;
 export const palette = {
   floor: '#e3c398',
   wall: '#d7d4ce',

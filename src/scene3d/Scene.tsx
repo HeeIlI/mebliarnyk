@@ -150,7 +150,9 @@ function Camera({ view }: { view: View }) {
     const { camera, gl, invalidate } = get();
     const height = Math.max(
       DEFAULT_WALL_HEIGHT_MM,
-      ...Object.values(walls).map((w) => w.heightMm),
+      ...Object.values(walls).map(
+        (w) => w.heightMm ?? doc.levels[w.levelId]?.heightMm ?? DEFAULT_WALL_HEIGHT_MM,
+      ),
       ...Object.values(doc.furniture).map((f) => f.heightMm),
     );
     const fit = fitCamera(documentBounds(doc), 45, size.width / size.height, view.preset, height);

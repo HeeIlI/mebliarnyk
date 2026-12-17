@@ -77,11 +77,11 @@ const drawings = {
     </>
   ),
 };
-export function FurnitureArt({ kind }: { kind: Furniture['kind'] }) {
+export function FurnitureArt({ kind }: { kind: Furniture['categoryId'] }) {
   return (
     <svg className="furniture-art" viewBox="0 0 100 70" aria-hidden="true">
       <ellipse cx="51" cy="55" rx="35" ry="8" fill="var(--ink)" opacity=".065" />
-      {drawings[kind === 'custom' ? 'table' : kind]}
+      {drawings[Object.hasOwn(drawings, kind) ? (kind as keyof typeof drawings) : 'table']}
     </svg>
   );
 }

@@ -1,49 +1,124 @@
 import * as z from 'zod';
 import { EntityId, newId } from './ids';
+import { distanceMm, isSimplePolygon } from './measure';
 import {
+  MAX_CEILING_ZONES,
   MAX_COORDINATE_MM,
   MAX_FURNITURE_SIZE_MM,
   MAX_FURNITURE,
+  MAX_LEVELS,
   MAX_LINE_MINOR,
+  MAX_NODES,
+  MAX_OPENINGS,
+  MAX_ROOM_NODES,
   MAX_ROOMS,
+  MAX_UNDERLAYS,
   MAX_WALLS,
+  MAX_ZONE_NODES,
   SUPPORTED_SCHEMA_VERSION,
 } from './limits';
 
 export const Name = z.string().trim().min(1).max(80);
+export const Slug = z
+  .string()
+  .min(1)
+  .max(64)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+export type Slug = z.infer<typeof Slug>;
 export const Mm = z.number().int().min(-MAX_COORDINATE_MM).max(MAX_COORDINATE_MM);
 export type Mm = z.infer<typeof Mm>;
 export const PositiveMm = z.number().int().positive();
 export type PositiveMm = z.infer<typeof PositiveMm>;
+const nonnegativeInt = z.number().int().nonnegative();
+const rotation = z.number().min(0).lt(360);
 export const Point = z.strictObject({ x: Mm, y: Mm });
 export type Point = z.infer<typeof Point>;
-export const WallNode = z.strictObject({ id: EntityId, position: Point });
+
+export const Level = z.strictObject({
+  id: EntityId,
+  name: Name,
+  order: nonnegativeInt,
+  elevationMm: Mm,
+  heightMm: PositiveMm,
+  slabMm: PositiveMm,
+});
+export type Level = z.infer<typeof Level>;
+export const WallNode = z.strictObject({ id: EntityId, levelId: EntityId, position: Point });
 export type WallNode = z.infer<typeof WallNode>;
 export const Wall = z.strictObject({
   id: EntityId,
+  levelId: EntityId,
   startNodeId: EntityId,
   endNodeId: EntityId,
-  thicknessMm: PositiveMm.max(MAX_COORDINATE_MM),
-  heightMm: PositiveMm.max(MAX_COORDINATE_MM),
+  kind: z.enum(['wall', 'separator']),
+  thicknessMm: PositiveMm,
+  heightMm: PositiveMm.optional(),
   role: z.enum(['unknown', 'user-marked-bearing', 'user-marked-partition']),
+  finishPos: Slug.optional(),
+  finishNeg: Slug.optional(),
 });
 export type Wall = z.infer<typeof Wall>;
 export const Room = z.strictObject({
   id: EntityId,
+  levelId: EntityId,
   name: Name,
-  nodeIds: z.array(EntityId).min(3).max(4),
+  nodeIds: z.array(EntityId).min(3).max(MAX_ROOM_NODES),
+  type: z
+    .enum([
+      'living',
+      'bedroom',
+      'kitchen',
+      'bathroom',
+      'toilet',
+      'hall',
+      'corridor',
+      'balcony',
+      'storage',
+      'office',
+      'kids',
+      'other',
+    ])
+    .optional(),
+  floorMaterialId: Slug.optional(),
+  wallMaterialId: Slug.optional(),
+  ceilingHeightMm: PositiveMm.optional(),
+  ceilingMaterialId: Slug.optional(),
 });
 export type Room = z.infer<typeof Room>;
-export const Opening = z.strictObject({
-  id: EntityId,
-  wallId: EntityId,
-  kind: z.enum(['door', 'window']),
-  offsetMm: PositiveMm.or(z.literal(0)),
-  widthMm: PositiveMm,
-  heightMm: PositiveMm,
-  sillMm: PositiveMm.or(z.literal(0)),
-});
+export const Opening = z
+  .strictObject({
+    id: EntityId,
+    wallId: EntityId,
+    kind: z.enum(['door', 'window', 'passage']),
+    offsetMm: nonnegativeInt,
+    widthMm: PositiveMm,
+    heightMm: PositiveMm,
+    sillMm: nonnegativeInt,
+    door: z
+      .strictObject({
+        leaf: z.enum(['single', 'double', 'sliding', 'pocket']),
+        hinge: z.enum(['start', 'end']),
+        opensTo: z.enum(['pos', 'neg']),
+      })
+      .optional(),
+    window: z
+      .strictObject({
+        type: z.enum(['fixed', 'casement', 'tilt-turn', 'sliding', 'balcony']),
+        sections: z.number().int().min(1).max(6),
+      })
+      .optional(),
+    modelId: Slug.optional(),
+    frameMaterialId: Slug.optional(),
+  })
+  .refine((opening) => (opening.door !== undefined) === (opening.kind === 'door'), {
+    path: ['door'],
+  })
+  .refine((opening) => (opening.window !== undefined) === (opening.kind === 'window'), {
+    path: ['window'],
+  })
+  .refine((opening) => opening.kind === 'window' || opening.sillMm === 0, { path: ['sillMm'] });
 export type Opening = z.infer<typeof Opening>;
+
 export const ProductSnapshot = z
   .strictObject({
     productId: EntityId.optional(),
@@ -67,119 +142,224 @@ export const ProductSnapshot = z
     { path: ['unitPriceMinor'] },
   );
 export type ProductSnapshot = z.infer<typeof ProductSnapshot>;
-const size = PositiveMm.max(MAX_FURNITURE_SIZE_MM);
-export const Furniture = z.strictObject({
-  id: EntityId,
-  kind: z.enum(['bed', 'sofa', 'table', 'wardrobe', 'chair', 'custom']),
-  name: Name,
-  position: Point,
-  rotationDeg: z.number().min(0).lt(360),
-  widthMm: size,
-  depthMm: size,
-  heightMm: size,
-  product: ProductSnapshot.optional(),
-});
-export type Furniture = z.infer<typeof Furniture>;
 
-function collection<T extends z.ZodType>(schema: T, limit: number) {
+const size = PositiveMm.max(MAX_FURNITURE_SIZE_MM);
+function boundedRecord<K extends z.ZodString, V extends z.ZodType>(
+  key: K,
+  value: V,
+  limit: number,
+) {
   // Bound the record before Zod allocates nested objects and diagnostics.
   return z
     .unknown()
     .refine(
-      (value) => {
-        if (!value || typeof value !== 'object') return false;
-        const keys = Object.keys(value);
+      (input) => {
+        if (!input || typeof input !== 'object' || Array.isArray(input)) return false;
+        const keys = Object.keys(input);
         return keys.length <= limit && !keys.includes('__proto__');
       },
       { message: 'Неприпустима колекція або перевищено ліміт ' + limit },
     )
-    .pipe(z.record(EntityId, schema));
+    .pipe(z.record(key, value));
 }
-export const ProjectDocument = z
-  .strictObject({
-    schemaVersion: z.literal(SUPPORTED_SCHEMA_VERSION),
-    id: EntityId,
-    name: Name,
-    unit: z.literal('mm'),
-    createdAt: z.iso.datetime(),
-    updatedAt: z.iso.datetime(),
-    nodes: collection(WallNode, MAX_WALLS),
-    walls: collection(Wall, MAX_WALLS),
-    rooms: collection(Room, MAX_ROOMS),
-    openings: collection(Opening, MAX_WALLS),
-    furniture: collection(Furniture, MAX_FURNITURE),
-  })
-  .superRefine((doc, ctx) => {
-    const reject = (...path: (string | number)[]) =>
-      ctx.addIssue({ code: 'custom', path, message: 'Порушено цілісність проєкту' });
-    const ids = new Set<string>();
-    for (const table of ['nodes', 'walls', 'rooms', 'openings', 'furniture'] as const) {
-      for (const key of Object.keys(doc[table])) {
-        if (doc[table][key]?.id !== key || ids.has(key)) reject(table, key, 'id');
-        ids.add(key);
+
+export const Furniture = z.strictObject({
+  id: EntityId,
+  levelId: EntityId,
+  categoryId: Slug,
+  name: Name,
+  position: Point,
+  rotationDeg: rotation,
+  elevationMm: nonnegativeInt,
+  mount: z.enum(['floor', 'wall', 'ceiling']),
+  widthMm: size,
+  depthMm: size,
+  heightMm: size,
+  modelId: Slug.optional(),
+  params: boundedRecord(Slug, z.union([z.number(), z.boolean(), Slug]), 24).optional(),
+  materials: boundedRecord(Slug, Slug, 12).optional(),
+  mirrored: z.boolean().optional(),
+  locked: z.boolean().optional(),
+  hidden: z.boolean().optional(),
+  product: ProductSnapshot.optional(),
+});
+export type Furniture = z.infer<typeof Furniture>;
+
+export const CeilingZone = z.strictObject({
+  id: EntityId,
+  roomId: EntityId,
+  points: z.array(Point).min(3).max(MAX_ZONE_NODES),
+  dropMm: z.number().int().min(1).max(1500),
+  materialId: Slug.optional(),
+  lightStrip: z.boolean(),
+});
+export type CeilingZone = z.infer<typeof CeilingZone>;
+export const Underlay = z.strictObject({
+  id: EntityId,
+  levelId: EntityId,
+  blobId: EntityId,
+  name: Name,
+  mime: z.enum(['image/png', 'image/jpeg', 'image/webp']),
+  widthPx: PositiveMm,
+  heightPx: PositiveMm,
+  mmPerPx: z.number().positive(),
+  origin: Point,
+  rotationDeg: rotation,
+  opacity: z.number().min(0.05).max(1),
+  visible: z.boolean(),
+  locked: z.boolean(),
+});
+export type Underlay = z.infer<typeof Underlay>;
+
+const documentShape = z.strictObject({
+  schemaVersion: z.literal(SUPPORTED_SCHEMA_VERSION),
+  id: EntityId,
+  name: Name,
+  unit: z.literal('mm'),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  familyId: EntityId,
+  variantName: Name.optional(),
+  levels: boundedRecord(EntityId, Level, MAX_LEVELS),
+  nodes: boundedRecord(EntityId, WallNode, MAX_NODES),
+  walls: boundedRecord(EntityId, Wall, MAX_WALLS),
+  rooms: boundedRecord(EntityId, Room, MAX_ROOMS),
+  openings: boundedRecord(EntityId, Opening, MAX_OPENINGS),
+  furniture: boundedRecord(EntityId, Furniture, MAX_FURNITURE),
+  ceilingZones: boundedRecord(EntityId, CeilingZone, MAX_CEILING_ZONES),
+  underlays: boundedRecord(EntityId, Underlay, MAX_UNDERLAYS),
+});
+export type ProjectDocument = z.infer<typeof documentShape>;
+
+const edgeKey = (a: string, b: string) => JSON.stringify(a < b ? [a, b] : [b, a]);
+
+export const ProjectDocument = documentShape.superRefine((doc, ctx) => {
+  const reject = (...path: (string | number)[]) =>
+    ctx.addIssue({ code: 'custom', path, message: 'Порушено цілісність проєкту' });
+  const ids = new Set<string>();
+  const tables = [
+    'levels',
+    'nodes',
+    'walls',
+    'rooms',
+    'openings',
+    'furniture',
+    'ceilingZones',
+    'underlays',
+  ] as const;
+  for (const table of tables) {
+    const entities: Record<string, { id: string; levelId?: string }> = doc[table];
+    for (const [key, entity] of Object.entries(entities)) {
+      if (entity.id !== key || ids.has(entity.id)) reject(table, key, 'id');
+      ids.add(entity.id);
+      if (entity.levelId !== undefined && !Object.hasOwn(doc.levels, entity.levelId))
+        reject(table, key, 'levelId');
+    }
+  }
+
+  const orders = new Set<number>();
+  for (const [key, level] of Object.entries(doc.levels)) {
+    if (orders.has(level.order)) reject('levels', key, 'order');
+    orders.add(level.order);
+  }
+  if (orders.size === 0) reject('levels');
+
+  const edges = new Set<string>();
+  const wallLengths = new Map<string, number>();
+  for (const [key, wall] of Object.entries(doc.walls)) {
+    const { startNodeId, endNodeId, levelId } = wall;
+    const a = Object.hasOwn(doc.nodes, startNodeId) ? doc.nodes[startNodeId] : undefined;
+    const b = Object.hasOwn(doc.nodes, endNodeId) ? doc.nodes[endNodeId] : undefined;
+    if (a?.levelId !== levelId) reject('walls', key, 'startNodeId');
+    if (b?.levelId !== levelId) reject('walls', key, 'endNodeId');
+    if (!a || !b) continue;
+    const length = distanceMm(a.position, b.position);
+    const edge = edgeKey(startNodeId, endNodeId);
+    if (length === 0 || edges.has(edge)) reject('walls', key, 'endNodeId');
+    edges.add(edge);
+    wallLengths.set(key, length);
+  }
+
+  for (const [key, room] of Object.entries(doc.rooms)) {
+    const points = room.nodeIds.flatMap((id, i) => {
+      const node = doc.nodes[id];
+      if (node?.levelId !== room.levelId) {
+        reject('rooms', key, 'nodeIds', i);
+        return [];
       }
+      const next = room.nodeIds[(i + 1) % room.nodeIds.length];
+      if (next !== undefined && !edges.has(edgeKey(id, next))) reject('rooms', key, 'nodeIds', i);
+      return [node.position];
+    });
+    if (points.length === room.nodeIds.length && !isSimplePolygon(points))
+      reject('rooms', key, 'nodeIds');
+  }
+
+  const byWall = new Map<string, Array<[string, Opening]>>();
+  for (const [key, opening] of Object.entries(doc.openings)) {
+    const wall = Object.hasOwn(doc.walls, opening.wallId) ? doc.walls[opening.wallId] : undefined;
+    if (!wall || wall.kind === 'separator') {
+      reject('openings', key, 'wallId');
+      continue;
     }
-    const edges = new Map<string, number>();
-    const edgeKey = (a: string, b: string) => JSON.stringify([a, b].sort());
-    for (const wall of Object.values(doc.walls)) {
-      const { id, startNodeId: a, endNodeId: b } = wall;
-      if (!Object.hasOwn(doc.nodes, a)) reject('walls', id, 'startNodeId');
-      if (a === b || !Object.hasOwn(doc.nodes, b)) reject('walls', id, 'endNodeId');
-      edges.set(edgeKey(a, b), wall.thicknessMm);
+    const length = wallLengths.get(opening.wallId);
+    const height = wall.heightMm ?? doc.levels[wall.levelId]?.heightMm;
+    if (length !== undefined && opening.offsetMm + opening.widthMm > length)
+      reject('openings', key, 'widthMm');
+    if (height !== undefined && opening.sillMm + opening.heightMm > height)
+      reject('openings', key, 'heightMm');
+    const others = byWall.get(opening.wallId) ?? [];
+    others.push([key, opening]);
+    byWall.set(opening.wallId, others);
+  }
+  for (const openings of byWall.values()) {
+    let end = 0;
+    for (const [key, opening] of openings.sort(([, a], [, b]) => a.offsetMm - b.offsetMm)) {
+      if (opening.offsetMm < end) reject('openings', key, 'offsetMm');
+      end = Math.max(end, opening.offsetMm + opening.widthMm);
     }
-    for (const { id, wallId } of Object.values(doc.openings)) {
-      if (!Object.hasOwn(doc.walls, wallId)) reject('openings', id, 'wallId');
-    }
-    // v0 editors support only rectangular contours with four real wall axes.
-    for (const { id, nodeIds } of Object.values(doc.rooms)) {
-      const xs = new Set<number>(),
-        ys = new Set<number>();
-      const corners = new Set<string>();
-      let maxThickness = 0;
-      nodeIds.forEach((key, i) => {
-        const current = doc.nodes[key]?.position;
-        if (!current) {
-          reject('rooms', id, 'nodeIds', i);
-          return;
-        }
-        xs.add(current.x);
-        ys.add(current.y);
-        corners.add(current.x + ',' + current.y);
-        const nextId = nodeIds[(i + 1) % nodeIds.length];
-        if (nextId === undefined) return;
-        const next = doc.nodes[nextId]?.position;
-        const thickness = edges.get(edgeKey(key, nextId));
-        if (!next || !thickness || (next.x !== current.x && next.y !== current.y))
-          reject('rooms', id, 'nodeIds', i);
-        else maxThickness = Math.max(maxThickness, thickness);
-      });
-      if (
-        xs.size !== 2 ||
-        ys.size !== 2 ||
-        corners.size !== 4 ||
-        Math.max(...xs) - Math.min(...xs) <= maxThickness ||
-        Math.max(...ys) - Math.min(...ys) <= maxThickness
-      )
-        reject('rooms', id, 'nodeIds');
-    }
-  });
-export type ProjectDocument = z.infer<typeof ProjectDocument>;
+  }
+
+  for (const [key, zone] of Object.entries(doc.ceilingZones)) {
+    if (!Object.hasOwn(doc.rooms, zone.roomId)) reject('ceilingZones', key, 'roomId');
+    if (!isSimplePolygon(zone.points)) reject('ceilingZones', key, 'points');
+  }
+});
+
+export function defaultLevel(projectId: string, heightMm = 2700): Level {
+  return {
+    id: projectId + ':L1',
+    name: 'Поверх 1',
+    order: 0,
+    elevationMm: 0,
+    heightMm,
+    slabMm: 200,
+  };
+}
+
 export function createEmptyProject(name: string): ProjectDocument {
   const now = new Date().toISOString();
+  const id = newId();
+  const level = defaultLevel(id);
   return {
     schemaVersion: SUPPORTED_SCHEMA_VERSION,
-    id: newId(),
+    id,
     name: Name.parse(name),
     unit: 'mm',
     createdAt: now,
     updatedAt: now,
+    familyId: id,
+    levels: { [level.id]: level },
     nodes: {},
     walls: {},
     rooms: {},
     openings: {},
     furniture: {},
+    ceilingZones: {},
+    underlays: {},
   };
 }
+
 export function parseProjectDocument(
   input: unknown,
 ): { ok: true; value: ProjectDocument } | { ok: false; issues: z.core.$ZodIssue[] } {

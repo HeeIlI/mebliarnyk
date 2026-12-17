@@ -1,6 +1,7 @@
 # ADR-002: Validate project documents at every entry point
 
 - Status: Accepted (pending team review)
+- Rectangular room contours: Superseded by ADR-015 ([document v1](ADR-015-document-v1.md))
 - Owner: A, Domain
 - Date: 2026-12-16
 

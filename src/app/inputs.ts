@@ -13,13 +13,13 @@ export function parseCm(text: string) {
 }
 export const parseAngle = decimal;
 function preset(
-  kind: Furniture['kind'],
+  categoryId: Furniture['categoryId'],
   name: string,
   widthMm: number,
   depthMm: number,
   heightMm: number,
 ) {
-  return { kind, name, widthMm, depthMm, heightMm };
+  return { categoryId, name, widthMm, depthMm, heightMm };
 }
 export const presets = [
   preset('bed', 'Ліжко', 1600, 2000, 450),

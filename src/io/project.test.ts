@@ -6,7 +6,7 @@ const doc = createEmptyProject('Дім');
 const envelope = {
   document: doc,
   format: 'mebliarnyk',
-  schemaVersion: 0,
+  schemaVersion: 1,
   exportedAt: doc.updatedAt,
 };
 const file = (value: unknown) =>
@@ -14,7 +14,7 @@ const file = (value: unknown) =>
 it('preserves the original document across an export and import', async () => {
   const { name, text } = serializeProject(doc);
   expect(name).toMatch(/^Дім-\d{4}-\d{2}-\d{2}\.mebliarnyk\.json$/);
-  expect(JSON.parse(text)).toMatchObject({ format: 'mebliarnyk', schemaVersion: 0, document: doc });
+  expect(JSON.parse(text)).toMatchObject({ format: 'mebliarnyk', schemaVersion: 1, document: doc });
   expect(await importProject(file(text))).toEqual({ ok: true, value: doc });
   expect(migrate(doc)).toEqual({ ok: true, value: doc });
 });
@@ -29,12 +29,18 @@ const invalid: [unknown, RegExp][] = [
   ['{abc', /JSON/],
   [{}, /format/],
   [{ ...envelope, format: 'x' }, /format/],
-  [{ ...envelope, schemaVersion: 1 }, /новішою/],
+  [{ ...envelope, schemaVersion: 2 }, /новішою/],
   [{ ...envelope, extra: true }, /зайв/i],
   [{ ...envelope, document: { ...doc, schemaVersion: 2 } }, /новішою/],
   [{ ...envelope, document: { ...doc, unit: 'cm' } }, /document.unit/],
   [
-    { ...envelope, document: { ...doc, nodes: { n: { id: 'n', position: { x: 2.5, y: 0 } } } } },
+    {
+      ...envelope,
+      document: {
+        ...doc,
+        nodes: { n: { id: 'n', levelId: Object.keys(doc.levels)[0], position: { x: 2.5, y: 0 } } },
+      },
+    },
     /document.nodes.n.position.x: має бути цілим числом/,
   ],
   [

@@ -3,7 +3,11 @@ import { cmToMm, formatMoney, MAX_FURNITURE_SIZE_MM, mmToCm, type Furniture } fr
 import { Button, Dialog } from '@/ui';
 import { type CatalogProduct, loadCatalog, snapshot } from './index';
 
-type Props = { add: (input: Omit<Furniture, 'id' | 'position' | 'rotationDeg'>) => void };
+type Props = {
+  add: (
+    input: Omit<Furniture, 'id' | 'position' | 'rotationDeg' | 'levelId' | 'mount' | 'elevationMm'>,
+  ) => void;
+};
 type Result = Awaited<ReturnType<typeof loadCatalog>>;
 const dimensions = ['widthMm', 'depthMm', 'heightMm'] as const;
 const labels = { widthMm: 'ширину', depthMm: 'глибину', heightMm: 'висоту' };
@@ -24,7 +28,7 @@ function placement(item: CatalogProduct, data?: FormData) {
       widthMm,
       depthMm,
       heightMm,
-      kind: item.categoryId,
+      categoryId: item.categoryId,
       name: item.name,
       product: snapshot(item),
     };

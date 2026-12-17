@@ -1,0 +1,548 @@
+{
+  "schemaVersion": 1,
+  "id": "apartment",
+  "name": "Дворівнева квартира",
+  "unit": "mm",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "nodes": {
+    "apartment:L1-n0": {
+      "id": "apartment:L1-n0",
+      "levelId": "apartment:L1",
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "apartment:L1-n1": {
+      "id": "apartment:L1-n1",
+      "levelId": "apartment:L1",
+      "position": {
+        "x": 6500,
+        "y": 0
+      }
+    },
+    "apartment:L1-n2": {
+      "id": "apartment:L1-n2",
+      "levelId": "apartment:L1",
+      "position": {
+        "x": 6500,
+        "y": 3400
+      }
+    },
+    "apartment:L1-n3": {
+      "id": "apartment:L1-n3",
+      "levelId": "apartment:L1",
+      "position": {
+        "x": 4000,
+        "y": 3400
+      }
+    },
+    "apartment:L1-n4": {
+      "id": "apartment:L1-n4",
+      "levelId": "apartment:L1",
+      "position": {
+        "x": 4000,
+        "y": 5700
+      }
+    },
+    "apartment:L1-n5": {
+      "id": "apartment:L1-n5",
+      "levelId": "apartment:L1",
+      "position": {
+        "x": 0,
+        "y": 5700
+      }
+    },
+    "apartment:L2-n0": {
+      "id": "apartment:L2-n0",
+      "levelId": "apartment:L2",
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "apartment:L2-n1": {
+      "id": "apartment:L2-n1",
+      "levelId": "apartment:L2",
+      "position": {
+        "x": 5200,
+        "y": 0
+      }
+    },
+    "apartment:L2-n2": {
+      "id": "apartment:L2-n2",
+      "levelId": "apartment:L2",
+      "position": {
+        "x": 5200,
+        "y": 4000
+      }
+    },
+    "apartment:L2-n3": {
+      "id": "apartment:L2-n3",
+      "levelId": "apartment:L2",
+      "position": {
+        "x": 0,
+        "y": 4000
+      }
+    }
+  },
+  "walls": {
+    "apartment:L1-w0": {
+      "id": "apartment:L1-w0",
+      "levelId": "apartment:L1",
+      "startNodeId": "apartment:L1-n0",
+      "endNodeId": "apartment:L1-n1",
+      "kind": "wall",
+      "thicknessMm": 150,
+      "role": "unknown"
+    },
+    "apartment:L1-w1": {
+      "id": "apartment:L1-w1",
+      "levelId": "apartment:L1",
+      "startNodeId": "apartment:L1-n1",
+      "endNodeId": "apartment:L1-n2",
+      "kind": "wall",
+      "thicknessMm": 150,
+      "role": "unknown"
+    },
+    "apartment:L1-w2": {
+      "id": "apartment:L1-w2",
+      "levelId": "apartment:L1",
+      "startNodeId": "apartment:L1-n2",
+      "endNodeId": "apartment:L1-n3",
+      "kind": "wall",
+      "thicknessMm": 150,
+      "role": "unknown"
+    },
+    "apartment:L1-w3": {
+      "id": "apartment:L1-w3",
+      "levelId": "apartment:L1",
+      "startNodeId": "apartment:L1-n3",
+      "endNodeId": "apartment:L1-n4",
+      "kind": "wall",
+      "thicknessMm": 150,
+      "role": "unknown"
+    },
+    "apartment:L1-w4": {
+      "id": "apartment:L1-w4",
+      "levelId": "apartment:L1",
+      "startNodeId": "apartment:L1-n4",
+      "endNodeId": "apartment:L1-n5",
+      "kind": "wall",
+      "thicknessMm": 150,
+      "role": "unknown"
+    },
+    "apartment:L1-w5": {
+      "id": "apartment:L1-w5",
+      "levelId": "apartment:L1",
+      "startNodeId": "apartment:L1-n5",
+      "endNodeId": "apartment:L1-n0",
+      "kind": "wall",
+      "thicknessMm": 150,
+      "role": "unknown"
+    },
+    "apartment:L2-w0": {
+      "id": "apartment:L2-w0",
+      "levelId": "apartment:L2",
+      "startNodeId": "apartment:L2-n0",
+      "endNodeId": "apartment:L2-n1",
+      "kind": "wall",
+      "thicknessMm": 150,
+      "role": "unknown"
+    },
+    "apartment:L2-w1": {
+      "id": "apartment:L2-w1",
+      "levelId": "apartment:L2",
+      "startNodeId": "apartment:L2-n1",
+      "endNodeId": "apartment:L2-n2",
+      "kind": "wall",
+      "thicknessMm": 150,
+      "role": "unknown"
+    },
+    "apartment:L2-w2": {
+      "id": "apartment:L2-w2",
+      "levelId": "apartment:L2",
+      "startNodeId": "apartment:L2-n2",
+      "endNodeId": "apartment:L2-n3",
+      "kind": "wall",
+      "thicknessMm": 150,
+      "role": "unknown"
+    },
+    "apartment:L2-w3": {
+      "id": "apartment:L2-w3",
+      "levelId": "apartment:L2",
+      "startNodeId": "apartment:L2-n3",
+      "endNodeId": "apartment:L2-n0",
+      "kind": "wall",
+      "thicknessMm": 150,
+      "role": "unknown"
+    },
+    "partition": {
+      "id": "partition",
+      "levelId": "apartment:L1",
+      "startNodeId": "apartment:L1-n0",
+      "endNodeId": "apartment:L1-n3",
+      "kind": "separator",
+      "thicknessMm": 100,
+      "role": "unknown"
+    }
+  },
+  "rooms": {
+    "apartment:L1-room": {
+      "id": "apartment:L1-room",
+      "levelId": "apartment:L1",
+      "name": "Кухня-вітальня",
+      "nodeIds": [
+        "apartment:L1-n0",
+        "apartment:L1-n1",
+        "apartment:L1-n2",
+        "apartment:L1-n3",
+        "apartment:L1-n4",
+        "apartment:L1-n5"
+      ]
+    },
+    "apartment:L2-room": {
+      "id": "apartment:L2-room",
+      "levelId": "apartment:L2",
+      "name": "Спальня",
+      "nodeIds": ["apartment:L2-n0", "apartment:L2-n1", "apartment:L2-n2", "apartment:L2-n3"]
+    }
+  },
+  "openings": {
+    "door-1": {
+      "id": "door-1",
+      "kind": "door",
+      "wallId": "apartment:L1-w0",
+      "offsetMm": 350,
+      "widthMm": 900,
+      "heightMm": 2100,
+      "sillMm": 0,
+      "door": {
+        "leaf": "single",
+        "hinge": "start",
+        "opensTo": "pos"
+      }
+    },
+    "door-2": {
+      "id": "door-2",
+      "kind": "door",
+      "wallId": "apartment:L1-w5",
+      "offsetMm": 350,
+      "widthMm": 1400,
+      "heightMm": 2100,
+      "sillMm": 0,
+      "door": {
+        "leaf": "double",
+        "hinge": "start",
+        "opensTo": "pos"
+      }
+    },
+    "door-3": {
+      "id": "door-3",
+      "kind": "door",
+      "wallId": "apartment:L2-w2",
+      "offsetMm": 350,
+      "widthMm": 900,
+      "heightMm": 2100,
+      "sillMm": 0,
+      "door": {
+        "leaf": "pocket",
+        "hinge": "start",
+        "opensTo": "pos"
+      }
+    },
+    "window-1": {
+      "id": "window-1",
+      "kind": "window",
+      "wallId": "apartment:L1-w0",
+      "offsetMm": 1800,
+      "widthMm": 1200,
+      "heightMm": 1400,
+      "sillMm": 850,
+      "window": {
+        "type": "fixed",
+        "sections": 2
+      }
+    },
+    "window-2": {
+      "id": "window-2",
+      "kind": "window",
+      "wallId": "apartment:L1-w1",
+      "offsetMm": 1800,
+      "widthMm": 1200,
+      "heightMm": 1400,
+      "sillMm": 850,
+      "window": {
+        "type": "casement",
+        "sections": 2
+      }
+    },
+    "window-3": {
+      "id": "window-3",
+      "kind": "window",
+      "wallId": "apartment:L2-w0",
+      "offsetMm": 1800,
+      "widthMm": 1200,
+      "heightMm": 1400,
+      "sillMm": 850,
+      "window": {
+        "type": "tilt-turn",
+        "sections": 2
+      }
+    },
+    "window-4": {
+      "id": "window-4",
+      "kind": "window",
+      "wallId": "apartment:L2-w1",
+      "offsetMm": 1800,
+      "widthMm": 1200,
+      "heightMm": 1400,
+      "sillMm": 850,
+      "window": {
+        "type": "sliding",
+        "sections": 2
+      }
+    }
+  },
+  "furniture": {
+    "item-1": {
+      "id": "item-1",
+      "levelId": "apartment:L1",
+      "categoryId": "sofa",
+      "name": "Диван",
+      "position": {
+        "x": 1400,
+        "y": 3300
+      },
+      "rotationDeg": 0,
+      "elevationMm": 0,
+      "mount": "floor",
+      "widthMm": 2200,
+      "depthMm": 950,
+      "heightMm": 850
+    },
+    "item-2": {
+      "id": "item-2",
+      "levelId": "apartment:L1",
+      "categoryId": "table",
+      "name": "Стіл",
+      "position": {
+        "x": 2800,
+        "y": 1800
+      },
+      "rotationDeg": 0,
+      "elevationMm": 0,
+      "mount": "floor",
+      "widthMm": 1250,
+      "depthMm": 650,
+      "heightMm": 735
+    },
+    "item-3": {
+      "id": "item-3",
+      "levelId": "apartment:L1",
+      "categoryId": "chair",
+      "name": "Стілець",
+      "position": {
+        "x": 2700,
+        "y": 1200
+      },
+      "rotationDeg": 0,
+      "elevationMm": 0,
+      "mount": "floor",
+      "widthMm": 450,
+      "depthMm": 450,
+      "heightMm": 840
+    },
+    "item-4": {
+      "id": "item-4",
+      "levelId": "apartment:L1",
+      "categoryId": "chair",
+      "name": "Стілець",
+      "position": {
+        "x": 2700,
+        "y": 2300
+      },
+      "rotationDeg": 0,
+      "elevationMm": 0,
+      "mount": "floor",
+      "widthMm": 450,
+      "depthMm": 450,
+      "heightMm": 840
+    },
+    "item-5": {
+      "id": "item-5",
+      "levelId": "apartment:L1",
+      "categoryId": "lamp-chandelier",
+      "name": "Люстра",
+      "position": {
+        "x": 2800,
+        "y": 1800
+      },
+      "rotationDeg": 0,
+      "elevationMm": 2280,
+      "mount": "ceiling",
+      "widthMm": 500,
+      "depthMm": 500,
+      "heightMm": 270
+    },
+    "item-6": {
+      "id": "item-6",
+      "levelId": "apartment:L1",
+      "categoryId": "lamp-spot",
+      "name": "Спот",
+      "position": {
+        "x": 1600,
+        "y": 1500
+      },
+      "rotationDeg": 0,
+      "elevationMm": 2500,
+      "mount": "ceiling",
+      "widthMm": 100,
+      "depthMm": 100,
+      "heightMm": 50
+    },
+    "item-7": {
+      "id": "item-7",
+      "levelId": "apartment:L1",
+      "categoryId": "lamp-spot",
+      "name": "Спот",
+      "position": {
+        "x": 2250,
+        "y": 1500
+      },
+      "rotationDeg": 0,
+      "elevationMm": 2500,
+      "mount": "ceiling",
+      "widthMm": 100,
+      "depthMm": 100,
+      "heightMm": 50
+    },
+    "item-8": {
+      "id": "item-8",
+      "levelId": "apartment:L2",
+      "categoryId": "bed",
+      "name": "Ліжко",
+      "position": {
+        "x": 2600,
+        "y": 2200
+      },
+      "rotationDeg": 0,
+      "elevationMm": 0,
+      "mount": "floor",
+      "widthMm": 1900,
+      "depthMm": 2150,
+      "heightMm": 900
+    },
+    "item-9": {
+      "id": "item-9",
+      "levelId": "apartment:L2",
+      "categoryId": "wardrobe",
+      "name": "Шафа",
+      "position": {
+        "x": 4300,
+        "y": 420
+      },
+      "rotationDeg": 0,
+      "elevationMm": 0,
+      "mount": "floor",
+      "widthMm": 1200,
+      "depthMm": 550,
+      "heightMm": 2100
+    },
+    "item-10": {
+      "id": "item-10",
+      "levelId": "apartment:L2",
+      "categoryId": "table",
+      "name": "Письмовий стіл",
+      "position": {
+        "x": 1750,
+        "y": 500
+      },
+      "rotationDeg": 0,
+      "elevationMm": 0,
+      "mount": "floor",
+      "widthMm": 1200,
+      "depthMm": 650,
+      "heightMm": 750
+    },
+    "item-11": {
+      "id": "item-11",
+      "levelId": "apartment:L2",
+      "categoryId": "chair",
+      "name": "Стілець",
+      "position": {
+        "x": 1750,
+        "y": 1060
+      },
+      "rotationDeg": 0,
+      "elevationMm": 0,
+      "mount": "floor",
+      "widthMm": 500,
+      "depthMm": 500,
+      "heightMm": 900
+    },
+    "item-12": {
+      "id": "item-12",
+      "levelId": "apartment:L2",
+      "categoryId": "lamp-spot",
+      "name": "Спот",
+      "position": {
+        "x": 2400,
+        "y": 2400
+      },
+      "rotationDeg": 0,
+      "elevationMm": 2650,
+      "mount": "ceiling",
+      "widthMm": 100,
+      "depthMm": 100,
+      "heightMm": 50
+    }
+  },
+  "familyId": "apartment",
+  "levels": {
+    "apartment:L1": {
+      "id": "apartment:L1",
+      "name": "Поверх 1",
+      "order": 0,
+      "elevationMm": 0,
+      "heightMm": 2700,
+      "slabMm": 200
+    },
+    "apartment:L2": {
+      "id": "apartment:L2",
+      "name": "Поверх 2",
+      "order": 1,
+      "elevationMm": 2900,
+      "heightMm": 2700,
+      "slabMm": 200
+    }
+  },
+  "ceilingZones": {
+    "zone": {
+      "id": "zone",
+      "roomId": "apartment:L1-room",
+      "points": [
+        {
+          "x": 1000,
+          "y": 1000
+        },
+        {
+          "x": 3200,
+          "y": 1000
+        },
+        {
+          "x": 3200,
+          "y": 2400
+        },
+        {
+          "x": 1000,
+          "y": 2400
+        }
+      ],
+      "dropMm": 150,
+      "lightStrip": true
+    }
+  },
+  "underlays": {}
+}

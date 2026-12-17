@@ -10,7 +10,10 @@ it('uses negative yaw, centre pivots and metres', () => {
   const doc = { ...createEmptyProject('A'), nodes, walls, rooms: { [room.id]: room } };
   const sofa: Furniture = {
     id: 's',
-    kind: 'sofa',
+    levelId: Object.keys(doc.levels)[0] ?? '',
+    mount: 'floor',
+    elevationMm: 0,
+    categoryId: 'sofa',
     widthMm: 2000,
     depthMm: 950,
     heightMm: 850,

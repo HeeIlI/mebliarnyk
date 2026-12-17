@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "id": "recognized",
+  "name": "Розпізнаний план",
+  "unit": "mm",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "nodes": {
+    "recognized:L1-n0": {
+      "id": "recognized:L1-n0",
+      "levelId": "recognized:L1",
+      "position": {
+        "x": 400,
+        "y": 400
+      }
+    },
+    "recognized:L1-n1": {
+      "id": "recognized:L1-n1",
+      "levelId": "recognized:L1",
+      "position": {
+        "x": 4400,
+        "y": 400
+      }
+    },
+    "recognized:L1-n2": {
+      "id": "recognized:L1-n2",
+      "levelId": "recognized:L1",
+      "position": {
+        "x": 5200,
+        "y": 2000
+      }
+    },
+    "recognized:L1-n3": {
+      "id": "recognized:L1-n3",
+      "levelId": "recognized:L1",
+      "position": {
+        "x": 3800,
+        "y": 4200
+      }
+    },
+    "recognized:L1-n4": {
+      "id": "recognized:L1-n4",
+      "levelId": "recognized:L1",
+      "position": {
+        "x": 400,
+        "y": 4200
+      }
+    }
+  },
+  "walls": {
+    "recognized:L1-w0": {
+      "id": "recognized:L1-w0",
+      "levelId": "recognized:L1",
+      "startNodeId": "recognized:L1-n0",
+      "endNodeId": "recognized:L1-n1",
+      "kind": "wall",
+      "thicknessMm": 150,
+      "role": "unknown"
+    },
+    "recognized:L1-w1": {
+      "id": "recognized:L1-w1",
+      "levelId": "recognized:L1",
+      "startNodeId": "recognized:L1-n1",
+      "endNodeId": "recognized:L1-n2",
+      "kind": "wall",
+      "thicknessMm": 150,
+      "role": "unknown"
+    },
+    "recognized:L1-w2": {
+      "id": "recognized:L1-w2",
+      "levelId": "recognized:L1",
+      "startNodeId": "recognized:L1-n2",
+      "endNodeId": "recognized:L1-n3",
+      "kind": "wall",
+      "thicknessMm": 150,
+      "role": "unknown"
+    },
+    "recognized:L1-w3": {
+      "id": "recognized:L1-w3",
+      "levelId": "recognized:L1",
+      "startNodeId": "recognized:L1-n3",
+      "endNodeId": "recognized:L1-n4",
+      "kind": "wall",
+      "thicknessMm": 150,
+      "role": "unknown"
+    },
+    "recognized:L1-w4": {
+      "id": "recognized:L1-w4",
+      "levelId": "recognized:L1",
+      "startNodeId": "recognized:L1-n4",
+      "endNodeId": "recognized:L1-n0",
+      "kind": "wall",
+      "thicknessMm": 150,
+      "role": "unknown"
+    }
+  },
+  "rooms": {
+    "recognized:L1-room": {
+      "id": "recognized:L1-room",
+      "levelId": "recognized:L1",
+      "name": "Розпізнана кімната",
+      "nodeIds": [
+        "recognized:L1-n0",
+        "recognized:L1-n1",
+        "recognized:L1-n2",
+        "recognized:L1-n3",
+        "recognized:L1-n4"
+      ]
+    }
+  },
+  "openings": {},
+  "furniture": {},
+  "familyId": "recognized",
+  "levels": {
+    "recognized:L1": {
+      "id": "recognized:L1",
+      "name": "Поверх 1",
+      "order": 0,
+      "elevationMm": 0,
+      "heightMm": 2700,
+      "slabMm": 200
+    }
+  },
+  "ceilingZones": {},
+  "underlays": {
+    "plan": {
+      "id": "plan",
+      "levelId": "recognized:L1",
+      "blobId": "original-image",
+      "name": "План квартири",
+      "mime": "image/png",
+      "widthPx": 1200,
+      "heightPx": 900,
+      "mmPerPx": 5.2,
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "rotationDeg": 0,
+      "opacity": 0.6,
+      "visible": true,
+      "locked": true
+    }
+  }
+}

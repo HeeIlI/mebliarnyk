@@ -34,7 +34,7 @@ async function run(browser) {
     const path = await file.path();
     const data = JSON.parse(await readFile(path, 'utf8'));
     assert.equal(data.format, 'mebliarnyk');
-    assert.equal(data.schemaVersion, 0);
+    assert.equal(data.schemaVersion, 1);
     return { path, doc: data.document };
   }
   async function drag(from, to) {

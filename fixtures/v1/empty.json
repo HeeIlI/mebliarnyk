@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "empty",
+  "name": "Новий проєкт",
+  "unit": "mm",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "nodes": {},
+  "walls": {},
+  "rooms": {},
+  "openings": {},
+  "furniture": {},
+  "familyId": "empty",
+  "levels": {
+    "empty:L1": {
+      "id": "empty:L1",
+      "name": "Поверх 1",
+      "order": 0,
+      "elevationMm": 0,
+      "heightMm": 2700,
+      "slabMm": 200
+    }
+  },
+  "ceilingZones": {},
+  "underlays": {}
+}

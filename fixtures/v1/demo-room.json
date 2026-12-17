@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "id": "demo",
+  "name": "Вітальня",
+  "unit": "mm",
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "nodes": {
+    "n0": {
+      "id": "n0",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "levelId": "demo:L1"
+    },
+    "n1": {
+      "id": "n1",
+      "position": {
+        "x": 3600,
+        "y": 0
+      },
+      "levelId": "demo:L1"
+    },
+    "n2": {
+      "id": "n2",
+      "position": {
+        "x": 3600,
+        "y": 4200
+      },
+      "levelId": "demo:L1"
+    },
+    "n3": {
+      "id": "n3",
+      "position": {
+        "x": 0,
+        "y": 4200
+      },
+      "levelId": "demo:L1"
+    }
+  },
+  "walls": {
+    "w0": {
+      "id": "w0",
+      "startNodeId": "n0",
+      "endNodeId": "n1",
+      "heightMm": 2700,
+      "thicknessMm": 100,
+      "role": "unknown",
+      "levelId": "demo:L1",
+      "kind": "wall"
+    },
+    "w1": {
+      "id": "w1",
+      "startNodeId": "n1",
+      "endNodeId": "n2",
+      "heightMm": 2700,
+      "thicknessMm": 100,
+      "role": "unknown",
+      "levelId": "demo:L1",
+      "kind": "wall"
+    },
+    "w2": {
+      "id": "w2",
+      "startNodeId": "n2",
+      "endNodeId": "n3",
+      "heightMm": 2700,
+      "thicknessMm": 100,
+      "role": "unknown",
+      "levelId": "demo:L1",
+      "kind": "wall"
+    },
+    "w3": {
+      "id": "w3",
+      "startNodeId": "n3",
+      "endNodeId": "n0",
+      "heightMm": 2700,
+      "thicknessMm": 100,
+      "role": "unknown",
+      "levelId": "demo:L1",
+      "kind": "wall"
+    }
+  },
+  "rooms": {
+    "living": {
+      "id": "living",
+      "name": "Вітальня",
+      "nodeIds": ["n0", "n1", "n2", "n3"],
+      "levelId": "demo:L1"
+    }
+  },
+  "openings": {},
+  "furniture": {
+    "sofa": {
+      "id": "sofa",
+      "name": "Диван",
+      "position": {
+        "x": 1800,
+        "y": 2100
+      },
+      "rotationDeg": 0,
+      "widthMm": 2200,
+      "depthMm": 950,
+      "heightMm": 850,
+      "product": {
+        "name": "Диван",
+        "quantity": 1
+      },
+      "levelId": "demo:L1",
+      "categoryId": "sofa",
+      "elevationMm": 0,
+      "mount": "floor"
+    }
+  },
+  "familyId": "demo",
+  "levels": {
+    "demo:L1": {
+      "id": "demo:L1",
+      "name": "Поверх 1",
+      "order": 0,
+      "elevationMm": 0,
+      "heightMm": 2700,
+      "slabMm": 200
+    }
+  },
+  "ceilingZones": {},
+  "underlays": {}
+}

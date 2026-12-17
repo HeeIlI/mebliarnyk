@@ -11,5 +11,13 @@ it('checks cm before conversion', () => {
 it('contains five valid presets', () => {
   expect(presets).toHaveLength(5);
   for (const p of presets)
-    Furniture.parse({ ...p, id: 'x', position: { x: 0, y: 0 }, rotationDeg: 0 });
+    Furniture.parse({
+      ...p,
+      levelId: 'L1',
+      mount: 'floor',
+      elevationMm: 0,
+      id: 'x',
+      position: { x: 0, y: 0 },
+      rotationDeg: 0,
+    });
 });

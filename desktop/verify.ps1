@@ -17,7 +17,7 @@ $project = Get-Content (Join-Path $folder 'test.mebliarnyk.json') -Raw | Convert
 $items = @($project.document.furniture.psobject.Properties)
 $rooms = @($project.document.rooms.psobject.Properties)
 if ($project.format -ne 'mebliarnyk' -or $rooms.Count -ne 1 -or $items.Count -ne 1 -or
-    $items[0].Value.kind -ne 'sofa' -or $items[0].Value.widthMm -ne 2200) {
+    $items[0].Value.categoryId -ne 'sofa' -or $items[0].Value.widthMm -ne 2200) {
   throw 'Export did not contain one room and one measured sofa'
 }
 Copy-Item (Join-Path $folder 'window.png') (Join-Path (Split-Path $exe) 'window.png')

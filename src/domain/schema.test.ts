@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import demo from '../../fixtures/v0/demo-room.json';
-import empty from '../../fixtures/v0/empty.json';
+import demo from '../../fixtures/v1/demo-room.json';
+import empty from '../../fixtures/v1/empty.json';
 import {
   cmToMm,
   createEmptyProject,
@@ -14,7 +14,7 @@ import {
   Room,
 } from './index';
 
-describe('v0 contract', () => {
+describe('v1 contract', () => {
   it.each([demo, empty])('accepts immutable fixture $id', (doc) => {
     expect(parseProjectDocument(doc)).toEqual({ ok: true, value: doc });
   });
@@ -33,6 +33,7 @@ describe('v0 contract', () => {
     id: 'door',
     wallId: 'none',
     kind: 'door',
+    door: { leaf: 'single', hinge: 'start', opensTo: 'pos' },
     offsetMm: 0,
     sillMm: 0,
     heightMm: 2000,
@@ -40,7 +41,7 @@ describe('v0 contract', () => {
   };
   const cases: [string, object][] = [
     ['id', { id: '' }],
-    ['schemaVersion', { schemaVersion: 1 }],
+    ['schemaVersion', { schemaVersion: 0 }],
     ['name', { name: ' ' }],
     ['name', { name: 'x'.repeat(81) }],
     ['unit', { unit: 'm' }],
@@ -48,7 +49,7 @@ describe('v0 contract', () => {
     ['', { extra: 1 }],
     ['furniture.sofa.id', chair({ id: 'other' })],
     ['furniture.sofa.name', chair({ name: '' })],
-    ['furniture.sofa.kind', chair({ kind: 'desk' })],
+    ['furniture.sofa.categoryId', chair({ categoryId: 'Bad category' })],
     ['furniture.sofa.widthMm', chair({ widthMm: 1.2 })],
     ['furniture.sofa.depthMm', chair({ depthMm: 0 })],
     ['furniture.sofa.heightMm', chair({ heightMm: -1 })],
@@ -122,7 +123,9 @@ describe('v0 contract', () => {
         sourceUrl: 'https://example.org',
       }).success,
     ).toBe(true);
-    expect(Room.safeParse({ id: 'x', name: 'x', nodeIds: ['1', '2', '3'] }).success).toBe(true);
+    expect(
+      Room.safeParse({ id: 'x', levelId: 'l', name: 'x', nodeIds: ['1', '2', '3'] }).success,
+    ).toBe(true);
   });
   it('formats only at UI boundaries', () => {
     expect(cmToMm(12.5)).toBe(125);

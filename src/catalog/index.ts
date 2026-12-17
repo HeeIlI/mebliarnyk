@@ -7,7 +7,7 @@ export const CatalogProduct = z
     id: EntityId,
     sourceId: z.literal('manual-test'),
     name: Name,
-    categoryId: Furniture.shape.kind,
+    categoryId: Furniture.shape.categoryId,
     retailer: ProductSnapshot.shape.retailer.unwrap(),
     productUrl: ProductSnapshot.shape.sourceUrl.unwrap(),
     widthMm: Furniture.shape.widthMm.optional(),
