@@ -56,13 +56,13 @@ export const decor: Generator = (id, p, w, h, d, add) => {
       id === 'mirror' ? 'mirror' : 'artwork',
       0,
       ((1 - k) * h) / 2,
-      p.framed ? d * 0.45 : 0,
+      id === 'wall-art' ? (p.framed ? d * 0.42 : -d * 0.04) : p.framed ? d * 0.45 : 0,
       w * k,
       h * k,
-      p.framed ? d * 0.1 : d,
+      id === 'wall-art' ? (p.framed ? d * 0.05 : d * 0.92) : p.framed ? d * 0.1 : d,
       shape,
     );
     if (id === 'wall-art')
-      add('artwork', 0, h * 0.25, d * 0.48, w * 0.48, h * 0.56, d * 0.04, 'ball', 'leaf-sage');
+      add('artwork', 0, h * 0.25, d * 0.46, w * 0.48, h * 0.56, d * 0.08, 'ball', 'leaf-sage');
   }
 };

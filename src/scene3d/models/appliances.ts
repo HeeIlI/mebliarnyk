@@ -15,7 +15,10 @@ export const appliances: Generator = (id, p, w, h, d, add) => {
     if (t) add(body, 0, 0, 0, w, t, d, 12);
     const n = Number(p.panels);
     repeat(n, (f) => add('glass', f * w, t, d * 0.48, (w * 0.99) / n, h - t, d * 0.04));
-    for (const s of sides) add(metal, s * w * 0.48, t, 0, w * 0.04, h - t, d);
+    for (const s of sides) {
+      add('glass', s * w * 0.49, t, 0, w * 0.02, h - t, d);
+      for (const q of sides) add(metal, s * w * 0.49, t, q * d * 0.49, w * 0.02, h - t, d * 0.02);
+    }
     add(metal, 0, h * 0.43, d * 0.44, w * 0.04, h * 0.17, d * 0.06);
     return;
   }
@@ -44,7 +47,7 @@ export const appliances: Generator = (id, p, w, h, d, add) => {
     });
     return;
   }
-  add(body, 0, 0, -d * 0.05, w, h, d * 0.9, 8);
+  add(body, 0, 0, -d * 0.05, w, p.burners ? h * 0.985 : h, d * 0.9, 8);
   const doors = Number(p.doors ?? 1);
   repeat(doors, (_, i) => {
     const y = (h * i) / doors;
@@ -74,10 +77,10 @@ export const appliances: Generator = (id, p, w, h, d, add) => {
       add(
         'trim',
         ((i % 2) - 0.5) * w * 0.46,
-        h * 0.992,
+        h * 0.985,
         ((Math.floor(i / 2) + 0.5) * d) / Math.ceil(n / 2) - d / 2,
         w * 0.31,
-        h * 0.008,
+        h * 0.015,
         d * 0.25,
         'round',
       ),

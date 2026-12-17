@@ -1,0 +1,24 @@
+import { it, expect, vi } from 'vitest';
+import { BackSide, Texture } from 'three';
+import { createAssets } from './assets';
+it('reuses local PBR maps, warns once for missing materials and disposes every texture', async () => {
+  const load = vi.fn(() => Promise.resolve(new Texture()));
+  const warn = vi.fn();
+  const assets = createAssets(load);
+  const material = assets.finish('herringbone-parquet');
+  expect(assets.finish('herringbone-parquet')).toBe(material);
+  const ceiling = assets.finish('ceiling:herringbone-parquet');
+  expect(ceiling.side).toBe(BackSide);
+  expect(assets.finish('missing-oak').color.getHexString()).toBe('ababab');
+  await assets.prepare(16, warn);
+  await assets.prepare(16, warn);
+  expect(warn).toHaveBeenCalledTimes(1);
+  expect(ceiling.normalMap).toBe(material.normalMap);
+  expect(material.aoMap).toBe(material.roughnessMap);
+  expect(material.map?.anisotropy).toBe(8);
+  expect(load).toHaveBeenCalledTimes(3);
+  const dispose = vi.spyOn(material.map!, 'dispose');
+  assets.dispose();
+  await Promise.resolve();
+  expect(dispose).toHaveBeenCalledOnce();
+});

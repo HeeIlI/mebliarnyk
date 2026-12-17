@@ -1,9 +1,11 @@
-import { MeshStandardMaterial } from 'three';
+import { MeshStandardMaterial, MeshPhysicalMaterial, BackSide } from 'three';
 import { fabric, palette } from './resources';
 import { configureShadowFilter } from './lighting';
 
 export const colors: Record<string, string> = {
   ...fabric,
+  slab: '#c8bca9',
+  ghost: '#8f9ba8',
   ...palette,
   'fabric-neutral': '#88a69b',
   'fabric-white': '#faf2e4',
@@ -19,7 +21,21 @@ export const colors: Record<string, string> = {
   'leaf-sage': '#92aa78',
   'light-warm': '#fff2dd',
 };
-export function materialFor(id: string) {
+export function materialFor(id: string): MeshStandardMaterial {
+  if (id.startsWith('ceiling:')) {
+    const result = materialFor(id.slice(8));
+    result.side = BackSide;
+    return result;
+  }
+  if (id === 'glass-high')
+    return new MeshPhysicalMaterial({ transmission: 0.94, roughness: 0.06, thickness: 0.006 });
+  if (id === 'ghost')
+    return new MeshStandardMaterial({
+      color: colors.ghost,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.28,
+    });
   const metal = id.startsWith('metal-'),
     glass = id === 'glass-clear';
   return configureShadowFilter(
