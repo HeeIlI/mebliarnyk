@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="uk">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Меблярник · Галерея</title>
+  <style>
+    body {
+      margin: 4vw;
+      color: #283f3a;
+      background: #fcfbfa;
+      font: 16px system-ui;
+    }
+    h1 {
+      font-size: clamp(24px, 4vw, 48px);
+      letter-spacing: -0.04em;
+      margin-bottom: 10px;
+    }
+    button {
+      padding: 10px 18px;
+      background: #215847;
+      color: white;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      margin: 0 6px 18px 0;
+    }
+    button[aria-pressed='false'] {
+      background: #e6ece9;
+      color: #215847;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 15px;
+    }
+    figure {
+      margin: 0;
+      background: #f4f3ef;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    img {
+      width: 100%;
+      display: block;
+    }
+    figcaption {
+      padding: 8px 15px 16px;
+      font-weight: 600;
+    }
+  </style>
+  <h1>Галерея меблів</h1>
+  <nav>
+    <button aria-pressed="true">Основні</button><button aria-pressed="false">Варіанти</button
+    ><button aria-pressed="false">Моделі glTF</button>
+  </nav>
+  <main></main>
+  <script type="module" src="./gallery.ts"></script>
+</html>
