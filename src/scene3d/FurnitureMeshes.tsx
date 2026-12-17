@@ -1,16 +1,12 @@
-import { useLayoutEffect, useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useState, useCallback } from 'react';
 import { useThree } from '@react-three/fiber';
 import { DynamicDrawUsage, InstancedMesh } from 'three';
-import type { BoxGeometry, MeshStandardMaterial } from 'three';
+import type { Assets } from './model/assets';
+import { ModelMesh } from './ModelMesh';
 import { geometryFor } from './models/generators';
 import type { ProjectDocument } from '@/domain';
 import { useTransientStore } from '@/state';
 import { buildFurnitureBatches, updateFurnitureBatch, type Batch } from './model/furnitureMeshes';
-
-type Assets = {
-  cube: BoxGeometry;
-  finish: (id: string) => MeshStandardMaterial;
-};
 
 function FurnitureBatch({ assets, batch }: { assets: Assets; batch: Batch }) {
   const { material, castShadow, instances } = batch;
@@ -51,6 +47,37 @@ export function FurnitureMeshes({
   furniture: ProjectDocument['furniture'];
 }) {
   const selected = useTransientStore((state) => state.selection);
-  const batches = useMemo(() => buildFurnitureBatches(furniture, selected), [furniture, selected]);
-  return batches.map((batch) => <FurnitureBatch key={batch.key} assets={assets} batch={batch} />);
+  const [loaded, setLoaded] = useState(() => new Set<string>());
+  const ready = useCallback(
+    (id: string, value: boolean) =>
+      setLoaded((previous) => {
+        const next = new Set(previous);
+        if (value) next.add(id);
+        else next.delete(id);
+        return next;
+      }),
+    [],
+  );
+  const batches = useMemo(
+    () =>
+      buildFurnitureBatches(
+        Object.fromEntries(
+          Object.entries(furniture).filter(([id, item]) => !item.modelId || !loaded.has(id)),
+        ),
+        selected,
+      ),
+    [furniture, selected, loaded],
+  );
+  return (
+    <>
+      {Object.values(furniture).map((item) =>
+        item.modelId && !item.hidden ? (
+          <ModelMesh key={item.id + ':' + item.modelId} item={item} assets={assets} ready={ready} />
+        ) : null,
+      )}
+      {batches.map((batch) => (
+        <FurnitureBatch key={batch.key} assets={assets} batch={batch} />
+      ))}
+    </>
+  );
 }
