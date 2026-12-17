@@ -1,27 +1,33 @@
 import type { ProjectDocument } from '@/domain';
 
-export function sceneLevelDocument(document: ProjectDocument, levelId: string | null) {
-  if (!levelId) return document;
-  const onLevel = <T extends object>(entities: Record<string, T>) =>
-    Object.fromEntries(
-      Object.entries(entities).filter(
-        ([, entity]) => !('levelId' in entity) || entity.levelId === levelId,
-      ),
-    );
-  const walls = Object.fromEntries(
-    Object.entries(onLevel(document.walls)).filter(
-      ([, wall]) => !('kind' in wall) || wall.kind !== 'separator',
+const cache = new WeakMap<object, Map<string, object>>();
+function scoped<T extends { levelId: string }>(
+  entities: Record<string, T>,
+  levelId: string,
+  filter?: (item: T) => boolean,
+) {
+  const levels = cache.get(entities) ?? new Map<string, object>();
+  const stored = levels.get(levelId);
+  if (stored) return stored as Record<string, T>;
+  const result = Object.fromEntries(
+    Object.entries(entities).filter(
+      ([, item]) => item.levelId === levelId && (!filter || filter(item)),
     ),
   );
+  levels.set(levelId, result);
+  cache.set(entities, levels);
+  return result;
+}
+export function sceneLevelDocument(document: ProjectDocument, levelId: string | null) {
+  if (!levelId) return document;
   return {
     ...document,
-    walls,
-    nodes: onLevel(document.nodes),
-    rooms: onLevel(document.rooms),
-    furniture: onLevel(document.furniture),
+    walls: scoped(document.walls, levelId, (w) => w.kind !== 'separator'),
+    nodes: scoped(document.nodes, levelId),
+    rooms: scoped(document.rooms, levelId),
+    furniture: scoped(document.furniture, levelId, (f) => !f.hidden),
   };
 }
-
 export function sceneLevelId(state: object) {
   return 'activeLevelId' in state && typeof state.activeLevelId === 'string'
     ? state.activeLevelId
