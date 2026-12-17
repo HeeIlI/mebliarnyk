@@ -1,0 +1,1462 @@
+{
+  "models": [
+    {
+      "id": "rockingchair-01",
+      "file": "models/rockingchair-01.glb",
+      "bboxMm": {
+        "w": 709,
+        "d": 837,
+        "h": 996
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 59864,
+      "license": "CC0-1.0",
+      "author": "Jorge Camacho",
+      "sourceUrl": "https://polyhaven.com/a/Rockingchair_01",
+      "modified": true
+    },
+    {
+      "id": "bar-chair-round-01",
+      "file": "models/bar-chair-round-01.glb",
+      "bboxMm": {
+        "w": 490,
+        "d": 491,
+        "h": 752
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 85424,
+      "license": "CC0-1.0",
+      "author": "Dairon Sanchez",
+      "sourceUrl": "https://polyhaven.com/a/bar_chair_round_01",
+      "modified": true
+    },
+    {
+      "id": "chinese-armchair",
+      "file": "models/chinese-armchair.glb",
+      "bboxMm": {
+        "w": 848,
+        "d": 789,
+        "h": 1587
+      },
+      "slots": ["body"],
+      "triangles": 2675,
+      "bytes": 47536,
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "sourceUrl": "https://polyhaven.com/a/chinese_armchair",
+      "modified": true
+    },
+    {
+      "id": "chinese-cabinet",
+      "file": "models/chinese-cabinet.glb",
+      "bboxMm": {
+        "w": 1257,
+        "d": 547,
+        "h": 2872
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 57652,
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "sourceUrl": "https://polyhaven.com/a/chinese_cabinet",
+      "modified": true
+    },
+    {
+      "id": "chinese-console-table",
+      "file": "models/chinese-console-table.glb",
+      "bboxMm": {
+        "w": 1720,
+        "d": 336,
+        "h": 665
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 69928,
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "sourceUrl": "https://polyhaven.com/a/chinese_console_table",
+      "modified": true
+    },
+    {
+      "id": "chinese-sofa",
+      "file": "models/chinese-sofa.glb",
+      "bboxMm": {
+        "w": 2285,
+        "d": 969,
+        "h": 860
+      },
+      "slots": ["body"],
+      "triangles": 704,
+      "bytes": 30148,
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "sourceUrl": "https://polyhaven.com/a/chinese_sofa",
+      "modified": true
+    },
+    {
+      "id": "chinese-stool",
+      "file": "models/chinese-stool.glb",
+      "bboxMm": {
+        "w": 599,
+        "d": 506,
+        "h": 631
+      },
+      "slots": ["body"],
+      "triangles": 1090,
+      "bytes": 29196,
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "sourceUrl": "https://polyhaven.com/a/chinese_stool",
+      "modified": true
+    },
+    {
+      "id": "chinese-tea-table",
+      "file": "models/chinese-tea-table.glb",
+      "bboxMm": {
+        "w": 841,
+        "d": 836,
+        "h": 499
+      },
+      "slots": ["body"],
+      "triangles": 2508,
+      "bytes": 40232,
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "sourceUrl": "https://polyhaven.com/a/chinese_tea_table",
+      "modified": true
+    },
+    {
+      "id": "coffee-table-round-01",
+      "file": "models/coffee-table-round-01.glb",
+      "bboxMm": {
+        "w": 1301,
+        "d": 1301,
+        "h": 491
+      },
+      "slots": ["body"],
+      "triangles": 2699,
+      "bytes": 44100,
+      "license": "CC0-1.0",
+      "author": "Ulan Cabanilla",
+      "sourceUrl": "https://polyhaven.com/a/coffee_table_round_01",
+      "modified": true
+    },
+    {
+      "id": "desk-lamp-arm-01",
+      "file": "models/desk-lamp-arm-01.glb",
+      "bboxMm": {
+        "w": 202,
+        "d": 616,
+        "h": 893
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 73304,
+      "license": "CC0-1.0",
+      "author": "Yann Kervran, Kuutti Siitonen",
+      "sourceUrl": "https://polyhaven.com/a/desk_lamp_arm_01",
+      "modified": true
+    },
+    {
+      "id": "dining-chair-02",
+      "file": "models/dining-chair-02.glb",
+      "bboxMm": {
+        "w": 433,
+        "d": 577,
+        "h": 974
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 40056,
+      "license": "CC0-1.0",
+      "author": "James Ray Cock",
+      "sourceUrl": "https://polyhaven.com/a/dining_chair_02",
+      "modified": true
+    },
+    {
+      "id": "dining-table",
+      "file": "models/dining-table.glb",
+      "bboxMm": {
+        "w": 2256,
+        "d": 1390,
+        "h": 877
+      },
+      "slots": ["body"],
+      "triangles": 1048,
+      "bytes": 43308,
+      "license": "CC0-1.0",
+      "author": "Aron Łyczek",
+      "sourceUrl": "https://polyhaven.com/a/dining_table",
+      "modified": true
+    },
+    {
+      "id": "drawer-cabinet",
+      "file": "models/drawer-cabinet.glb",
+      "bboxMm": {
+        "w": 1135,
+        "d": 490,
+        "h": 1878
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 59364,
+      "license": "CC0-1.0",
+      "author": "Ulan Cabanilla",
+      "sourceUrl": "https://polyhaven.com/a/drawer_cabinet",
+      "modified": true
+    },
+    {
+      "id": "folding-wooden-stool",
+      "file": "models/folding-wooden-stool.glb",
+      "bboxMm": {
+        "w": 527,
+        "d": 547,
+        "h": 442
+      },
+      "slots": ["body"],
+      "triangles": 2699,
+      "bytes": 59356,
+      "license": "CC0-1.0",
+      "author": "Ulan Cabanilla",
+      "sourceUrl": "https://polyhaven.com/a/folding_wooden_stool",
+      "modified": true
+    },
+    {
+      "id": "gallinera-chair",
+      "file": "models/gallinera-chair.glb",
+      "bboxMm": {
+        "w": 580,
+        "d": 602,
+        "h": 1034
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 57784,
+      "license": "CC0-1.0",
+      "author": "Ulan Cabanilla",
+      "sourceUrl": "https://polyhaven.com/a/gallinera_chair",
+      "modified": true
+    },
+    {
+      "id": "gallinera-table",
+      "file": "models/gallinera-table.glb",
+      "bboxMm": {
+        "w": 830,
+        "d": 518,
+        "h": 488
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 52728,
+      "license": "CC0-1.0",
+      "author": "Ulan Cabanilla",
+      "sourceUrl": "https://polyhaven.com/a/gallinera_table",
+      "modified": true
+    },
+    {
+      "id": "gothic-coffee-table",
+      "file": "models/gothic-coffee-table.glb",
+      "bboxMm": {
+        "w": 1440,
+        "d": 1440,
+        "h": 558
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 66752,
+      "license": "CC0-1.0",
+      "author": "Ulan Cabanilla",
+      "sourceUrl": "https://polyhaven.com/a/gothic_coffee_table",
+      "modified": true
+    },
+    {
+      "id": "hanging-industrial-lamp",
+      "file": "models/hanging-industrial-lamp.glb",
+      "bboxMm": {
+        "w": 554,
+        "d": 552,
+        "h": 1357
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 64752,
+      "license": "CC0-1.0",
+      "author": "Kuutti Siitonen",
+      "sourceUrl": "https://polyhaven.com/a/hanging_industrial_lamp",
+      "modified": true
+    },
+    {
+      "id": "industrial-coffee-table",
+      "file": "models/industrial-coffee-table.glb",
+      "bboxMm": {
+        "w": 773,
+        "d": 753,
+        "h": 638
+      },
+      "slots": ["body"],
+      "triangles": 2699,
+      "bytes": 73012,
+      "license": "CC0-1.0",
+      "author": "Ulan Cabanilla",
+      "sourceUrl": "https://polyhaven.com/a/industrial_coffee_table",
+      "modified": true
+    },
+    {
+      "id": "industrial-pipe-lamp",
+      "file": "models/industrial-pipe-lamp.glb",
+      "bboxMm": {
+        "w": 183,
+        "d": 262,
+        "h": 364
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 83380,
+      "license": "CC0-1.0",
+      "author": "Mateusz Sadek",
+      "sourceUrl": "https://polyhaven.com/a/industrial_pipe_lamp",
+      "modified": true
+    },
+    {
+      "id": "industrial-wall-lamp",
+      "file": "models/industrial-wall-lamp.glb",
+      "bboxMm": {
+        "w": 273,
+        "d": 140,
+        "h": 430
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 62576,
+      "license": "CC0-1.0",
+      "author": "Kuutti Siitonen",
+      "sourceUrl": "https://polyhaven.com/a/industrial_wall_lamp",
+      "modified": true
+    },
+    {
+      "id": "metal-office-desk",
+      "file": "models/metal-office-desk.glb",
+      "bboxMm": {
+        "w": 2000,
+        "d": 947,
+        "h": 788
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 48416,
+      "license": "CC0-1.0",
+      "author": "Ulan Cabanilla",
+      "sourceUrl": "https://polyhaven.com/a/metal_office_desk",
+      "modified": true
+    },
+    {
+      "id": "metal-stool-01",
+      "file": "models/metal-stool-01.glb",
+      "bboxMm": {
+        "w": 352,
+        "d": 355,
+        "h": 882
+      },
+      "slots": ["body"],
+      "triangles": 2699,
+      "bytes": 47904,
+      "license": "CC0-1.0",
+      "author": "Ulan Cabanilla",
+      "sourceUrl": "https://polyhaven.com/a/metal_stool_01",
+      "modified": true
+    },
+    {
+      "id": "metal-stool-02",
+      "file": "models/metal-stool-02.glb",
+      "bboxMm": {
+        "w": 448,
+        "d": 473,
+        "h": 458
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 55456,
+      "license": "CC0-1.0",
+      "author": "Ulan Cabanilla",
+      "sourceUrl": "https://polyhaven.com/a/metal_stool_02",
+      "modified": true
+    },
+    {
+      "id": "metal-stool-03",
+      "file": "models/metal-stool-03.glb",
+      "bboxMm": {
+        "w": 461,
+        "d": 471,
+        "h": 1023
+      },
+      "slots": ["body"],
+      "triangles": 2699,
+      "bytes": 59440,
+      "license": "CC0-1.0",
+      "author": "Flo Tasser",
+      "sourceUrl": "https://polyhaven.com/a/metal_stool_03",
+      "modified": true
+    },
+    {
+      "id": "mid-century-lounge-chair",
+      "file": "models/mid-century-lounge-chair.glb",
+      "bboxMm": {
+        "w": 1009,
+        "d": 1190,
+        "h": 1168
+      },
+      "slots": ["body"],
+      "triangles": 2699,
+      "bytes": 52216,
+      "license": "CC0-1.0",
+      "author": "Kuutti Siitonen",
+      "sourceUrl": "https://polyhaven.com/a/mid_century_lounge_chair",
+      "modified": true
+    },
+    {
+      "id": "modern-arm-chair-01",
+      "file": "models/modern-arm-chair-01.glb",
+      "bboxMm": {
+        "w": 820,
+        "d": 987,
+        "h": 1023
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 56128,
+      "license": "CC0-1.0",
+      "author": "Vibrant Nordic",
+      "sourceUrl": "https://polyhaven.com/a/modern_arm_chair_01",
+      "modified": true
+    },
+    {
+      "id": "modern-ceiling-lamp-01",
+      "file": "models/modern-ceiling-lamp-01.glb",
+      "bboxMm": {
+        "w": 432,
+        "d": 432,
+        "h": 952
+      },
+      "slots": ["body"],
+      "triangles": 2699,
+      "bytes": 39928,
+      "license": "CC0-1.0",
+      "author": "James Ray Cock",
+      "sourceUrl": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+      "modified": true
+    },
+    {
+      "id": "modern-coffee-table-01",
+      "file": "models/modern-coffee-table-01.glb",
+      "bboxMm": {
+        "w": 600,
+        "d": 1202,
+        "h": 390
+      },
+      "slots": ["body"],
+      "triangles": 2699,
+      "bytes": 42976,
+      "license": "CC0-1.0",
+      "author": "Amin",
+      "sourceUrl": "https://polyhaven.com/a/modern_coffee_table_01",
+      "modified": true
+    },
+    {
+      "id": "modern-coffee-table-02",
+      "file": "models/modern-coffee-table-02.glb",
+      "bboxMm": {
+        "w": 1200,
+        "d": 1200,
+        "h": 371
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 70632,
+      "license": "CC0-1.0",
+      "author": "Amin",
+      "sourceUrl": "https://polyhaven.com/a/modern_coffee_table_02",
+      "modified": true
+    },
+    {
+      "id": "modern-wooden-cabinet",
+      "file": "models/modern-wooden-cabinet.glb",
+      "bboxMm": {
+        "w": 2440,
+        "d": 520,
+        "h": 680
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 90716,
+      "license": "CC0-1.0",
+      "author": "Patrik Pangerl",
+      "sourceUrl": "https://polyhaven.com/a/modern_wooden_cabinet",
+      "modified": true
+    },
+    {
+      "id": "old-bed-frame",
+      "file": "models/old-bed-frame.glb",
+      "bboxMm": {
+        "w": 912,
+        "d": 2002,
+        "h": 1204
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 72332,
+      "license": "CC0-1.0",
+      "author": "Luca B",
+      "sourceUrl": "https://polyhaven.com/a/old_bed_frame",
+      "modified": true
+    },
+    {
+      "id": "ornate-mirror-01",
+      "file": "models/ornate-mirror-01.glb",
+      "bboxMm": {
+        "w": 486,
+        "d": 26,
+        "h": 744
+      },
+      "slots": ["body"],
+      "triangles": 2699,
+      "bytes": 47068,
+      "license": "CC0-1.0",
+      "author": "James Ray Cock",
+      "sourceUrl": "https://polyhaven.com/a/ornate_mirror_01",
+      "modified": true
+    },
+    {
+      "id": "painted-wooden-cabinet",
+      "file": "models/painted-wooden-cabinet.glb",
+      "bboxMm": {
+        "w": 1195,
+        "d": 617,
+        "h": 1182
+      },
+      "slots": ["body"],
+      "triangles": 2227,
+      "bytes": 53660,
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "sourceUrl": "https://polyhaven.com/a/painted_wooden_cabinet",
+      "modified": true
+    },
+    {
+      "id": "painted-wooden-cabinet-02",
+      "file": "models/painted-wooden-cabinet-02.glb",
+      "bboxMm": {
+        "w": 997,
+        "d": 722,
+        "h": 2569
+      },
+      "slots": ["body"],
+      "triangles": 966,
+      "bytes": 34296,
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "sourceUrl": "https://polyhaven.com/a/painted_wooden_cabinet_02",
+      "modified": true
+    },
+    {
+      "id": "painted-wooden-chair-01",
+      "file": "models/painted-wooden-chair-01.glb",
+      "bboxMm": {
+        "w": 432,
+        "d": 540,
+        "h": 956
+      },
+      "slots": ["body"],
+      "triangles": 724,
+      "bytes": 40596,
+      "license": "CC0-1.0",
+      "author": "Kuutti Siitonen",
+      "sourceUrl": "https://polyhaven.com/a/painted_wooden_chair_01",
+      "modified": true
+    },
+    {
+      "id": "painted-wooden-chair-02",
+      "file": "models/painted-wooden-chair-02.glb",
+      "bboxMm": {
+        "w": 639,
+        "d": 662,
+        "h": 1264
+      },
+      "slots": ["body"],
+      "triangles": 1246,
+      "bytes": 38340,
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "sourceUrl": "https://polyhaven.com/a/painted_wooden_chair_02",
+      "modified": true
+    },
+    {
+      "id": "painted-wooden-sofa",
+      "file": "models/painted-wooden-sofa.glb",
+      "bboxMm": {
+        "w": 2452,
+        "d": 787,
+        "h": 1281
+      },
+      "slots": ["body"],
+      "triangles": 2699,
+      "bytes": 56900,
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "sourceUrl": "https://polyhaven.com/a/painted_wooden_sofa",
+      "modified": true
+    },
+    {
+      "id": "painted-wooden-stool",
+      "file": "models/painted-wooden-stool.glb",
+      "bboxMm": {
+        "w": 385,
+        "d": 406,
+        "h": 579
+      },
+      "slots": ["body"],
+      "triangles": 676,
+      "bytes": 33804,
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "sourceUrl": "https://polyhaven.com/a/painted_wooden_stool",
+      "modified": true
+    },
+    {
+      "id": "painted-wooden-table",
+      "file": "models/painted-wooden-table.glb",
+      "bboxMm": {
+        "w": 2406,
+        "d": 1137,
+        "h": 959
+      },
+      "slots": ["body"],
+      "triangles": 600,
+      "bytes": 24028,
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "sourceUrl": "https://polyhaven.com/a/painted_wooden_table",
+      "modified": true
+    },
+    {
+      "id": "plastic-monobloc-chair-01",
+      "file": "models/plastic-monobloc-chair-01.glb",
+      "bboxMm": {
+        "w": 642,
+        "d": 628,
+        "h": 880
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 68192,
+      "license": "CC0-1.0",
+      "author": "Kuutti Siitonen",
+      "sourceUrl": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+      "modified": true
+    },
+    {
+      "id": "round-wooden-table-01",
+      "file": "models/round-wooden-table-01.glb",
+      "bboxMm": {
+        "w": 1399,
+        "d": 1399,
+        "h": 1005
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 45408,
+      "license": "CC0-1.0",
+      "author": "Ulan Cabanilla",
+      "sourceUrl": "https://polyhaven.com/a/round_wooden_table_01",
+      "modified": true
+    },
+    {
+      "id": "round-wooden-table-02",
+      "file": "models/round-wooden-table-02.glb",
+      "bboxMm": {
+        "w": 796,
+        "d": 796,
+        "h": 746
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 44460,
+      "license": "CC0-1.0",
+      "author": "Ulan Cabanilla",
+      "sourceUrl": "https://polyhaven.com/a/round_wooden_table_02",
+      "modified": true
+    },
+    {
+      "id": "side-table-01",
+      "file": "models/side-table-01.glb",
+      "bboxMm": {
+        "w": 550,
+        "d": 450,
+        "h": 551
+      },
+      "slots": ["body"],
+      "triangles": 2756,
+      "bytes": 56180,
+      "license": "CC0-1.0",
+      "author": "James Ray Cock",
+      "sourceUrl": "https://polyhaven.com/a/side_table_01",
+      "modified": true
+    },
+    {
+      "id": "side-table-tall-01",
+      "file": "models/side-table-tall-01.glb",
+      "bboxMm": {
+        "w": 385,
+        "d": 385,
+        "h": 761
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 42556,
+      "license": "CC0-1.0",
+      "author": "James Ray Cock",
+      "sourceUrl": "https://polyhaven.com/a/side_table_tall_01",
+      "modified": true
+    },
+    {
+      "id": "small-wooden-table-01",
+      "file": "models/small-wooden-table-01.glb",
+      "bboxMm": {
+        "w": 916,
+        "d": 440,
+        "h": 533
+      },
+      "slots": ["body"],
+      "triangles": 2699,
+      "bytes": 35788,
+      "license": "CC0-1.0",
+      "author": "Ulan Cabanilla",
+      "sourceUrl": "https://polyhaven.com/a/small_wooden_table_01",
+      "modified": true
+    },
+    {
+      "id": "sofa-02",
+      "file": "models/sofa-02.glb",
+      "bboxMm": {
+        "w": 1807,
+        "d": 818,
+        "h": 709
+      },
+      "slots": ["body"],
+      "triangles": 2728,
+      "bytes": 36492,
+      "license": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "sourceUrl": "https://polyhaven.com/a/sofa_02",
+      "modified": true
+    },
+    {
+      "id": "sofa-03",
+      "file": "models/sofa-03.glb",
+      "bboxMm": {
+        "w": 2729,
+        "d": 926,
+        "h": 1120
+      },
+      "slots": ["body"],
+      "triangles": 2700,
+      "bytes": 69656,
+      "license": "CC0-1.0",
+      "author": "Fran Calvente",
+      "sourceUrl": "https://polyhaven.com/a/sofa_03",
+      "modified": true
+    }
+  ],
+  "textures": [
+    {
+      "id": "american-walnut-veneer",
+      "files": {
+        "base": "textures/american-walnut-veneer/base.webp",
+        "normal": "textures/american-walnut-veneer/normal.webp",
+        "orm": "textures/american-walnut-veneer/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Jenelle van Heerden",
+      "sourceUrl": "https://polyhaven.com/a/american_walnut_veneer",
+      "modified": true,
+      "tileMm": {
+        "w": 1000,
+        "h": 1000
+      }
+    },
+    {
+      "id": "ash-veneer",
+      "files": {
+        "base": "textures/ash-veneer/base.webp",
+        "normal": "textures/ash-veneer/normal.webp",
+        "orm": "textures/ash-veneer/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Jenelle van Heerden",
+      "sourceUrl": "https://polyhaven.com/a/ash_veneer",
+      "modified": true,
+      "tileMm": {
+        "w": 1000,
+        "h": 1000
+      }
+    },
+    {
+      "id": "black-oak-veneer",
+      "files": {
+        "base": "textures/black-oak-veneer/base.webp",
+        "normal": "textures/black-oak-veneer/normal.webp",
+        "orm": "textures/black-oak-veneer/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Jenelle van Heerden",
+      "sourceUrl": "https://polyhaven.com/a/black_oak_veneer",
+      "modified": true,
+      "tileMm": {
+        "w": 1000,
+        "h": 1000
+      }
+    },
+    {
+      "id": "blue-floor-tiles-01",
+      "files": {
+        "base": "textures/blue-floor-tiles-01/base.webp",
+        "normal": "textures/blue-floor-tiles-01/normal.webp",
+        "orm": "textures/blue-floor-tiles-01/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "sourceUrl": "https://polyhaven.com/a/blue_floor_tiles_01",
+      "modified": true,
+      "tileMm": {
+        "w": 2000,
+        "h": 2000
+      }
+    },
+    {
+      "id": "blue-metal-plate",
+      "files": {
+        "base": "textures/blue-metal-plate/base.webp",
+        "normal": "textures/blue-metal-plate/normal.webp",
+        "orm": "textures/blue-metal-plate/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "sourceUrl": "https://polyhaven.com/a/blue_metal_plate",
+      "modified": true,
+      "tileMm": {
+        "w": 2500,
+        "h": 2500
+      }
+    },
+    {
+      "id": "brown-floor-tiles",
+      "files": {
+        "base": "textures/brown-floor-tiles/base.webp",
+        "normal": "textures/brown-floor-tiles/normal.webp",
+        "orm": "textures/brown-floor-tiles/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "sourceUrl": "https://polyhaven.com/a/brown_floor_tiles",
+      "modified": true,
+      "tileMm": {
+        "w": 1700,
+        "h": 1700
+      }
+    },
+    {
+      "id": "brushed-concrete",
+      "files": {
+        "base": "textures/brushed-concrete/base.webp",
+        "normal": "textures/brushed-concrete/normal.webp",
+        "orm": "textures/brushed-concrete/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Dario Barresi, Dimitrios Savva",
+      "sourceUrl": "https://polyhaven.com/a/brushed_concrete",
+      "modified": true,
+      "tileMm": {
+        "w": 2500,
+        "h": 2500
+      }
+    },
+    {
+      "id": "clay-plaster",
+      "files": {
+        "base": "textures/clay-plaster/base.webp",
+        "normal": "textures/clay-plaster/normal.webp",
+        "orm": "textures/clay-plaster/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Amal Kumar",
+      "sourceUrl": "https://polyhaven.com/a/clay_plaster",
+      "modified": true,
+      "tileMm": {
+        "w": 2000,
+        "h": 2000
+      }
+    },
+    {
+      "id": "concrete",
+      "files": {
+        "base": "textures/concrete/base.webp",
+        "normal": "textures/concrete/normal.webp",
+        "orm": "textures/concrete/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "sourceUrl": "https://polyhaven.com/a/concrete",
+      "modified": true,
+      "tileMm": {
+        "w": 4000,
+        "h": 4000
+      }
+    },
+    {
+      "id": "denim-fabric",
+      "files": {
+        "base": "textures/denim-fabric/base.webp",
+        "normal": "textures/denim-fabric/normal.webp",
+        "orm": "textures/denim-fabric/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "sourceUrl": "https://polyhaven.com/a/denim_fabric",
+      "modified": true,
+      "tileMm": {
+        "w": 100,
+        "h": 100
+      }
+    },
+    {
+      "id": "diagonal-parquet",
+      "files": {
+        "base": "textures/diagonal-parquet/base.webp",
+        "normal": "textures/diagonal-parquet/normal.webp",
+        "orm": "textures/diagonal-parquet/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Jenelle van Heerden, Sergej Majboroda",
+      "sourceUrl": "https://polyhaven.com/a/diagonal_parquet",
+      "modified": true,
+      "tileMm": {
+        "w": 2360,
+        "h": 2360
+      }
+    },
+    {
+      "id": "floor-tiles-02",
+      "files": {
+        "base": "textures/floor-tiles-02/base.webp",
+        "normal": "textures/floor-tiles-02/normal.webp",
+        "orm": "textures/floor-tiles-02/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "sourceUrl": "https://polyhaven.com/a/floor_tiles_02",
+      "modified": true,
+      "tileMm": {
+        "w": 4000,
+        "h": 4000
+      }
+    },
+    {
+      "id": "floor-tiles-04",
+      "files": {
+        "base": "textures/floor-tiles-04/base.webp",
+        "normal": "textures/floor-tiles-04/normal.webp",
+        "orm": "textures/floor-tiles-04/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "sourceUrl": "https://polyhaven.com/a/floor_tiles_04",
+      "modified": true,
+      "tileMm": {
+        "w": 4000,
+        "h": 4000
+      }
+    },
+    {
+      "id": "floor-tiles-06",
+      "files": {
+        "base": "textures/floor-tiles-06/base.webp",
+        "normal": "textures/floor-tiles-06/normal.webp",
+        "orm": "textures/floor-tiles-06/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "sourceUrl": "https://polyhaven.com/a/floor_tiles_06",
+      "modified": true,
+      "tileMm": {
+        "w": 3000,
+        "h": 3000
+      }
+    },
+    {
+      "id": "floor-tiles-08",
+      "files": {
+        "base": "textures/floor-tiles-08/base.webp",
+        "normal": "textures/floor-tiles-08/normal.webp",
+        "orm": "textures/floor-tiles-08/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "sourceUrl": "https://polyhaven.com/a/floor_tiles_08",
+      "modified": true,
+      "tileMm": {
+        "w": 1500,
+        "h": 1500
+      }
+    },
+    {
+      "id": "granite-tile",
+      "files": {
+        "base": "textures/granite-tile/base.webp",
+        "normal": "textures/granite-tile/normal.webp",
+        "orm": "textures/granite-tile/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Charlotte Baglioni",
+      "sourceUrl": "https://polyhaven.com/a/granite_tile",
+      "modified": true,
+      "tileMm": {
+        "w": 2300,
+        "h": 2300
+      }
+    },
+    {
+      "id": "granite-tile-02",
+      "files": {
+        "base": "textures/granite-tile-02/base.webp",
+        "normal": "textures/granite-tile-02/normal.webp",
+        "orm": "textures/granite-tile-02/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Charlotte Baglioni",
+      "sourceUrl": "https://polyhaven.com/a/granite_tile_02",
+      "modified": true,
+      "tileMm": {
+        "w": 1880,
+        "h": 1880
+      }
+    },
+    {
+      "id": "grey-tiles",
+      "files": {
+        "base": "textures/grey-tiles/base.webp",
+        "normal": "textures/grey-tiles/normal.webp",
+        "orm": "textures/grey-tiles/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Amal Kumar",
+      "sourceUrl": "https://polyhaven.com/a/grey_tiles",
+      "modified": true,
+      "tileMm": {
+        "w": 2200,
+        "h": 2200
+      }
+    },
+    {
+      "id": "herringbone-parquet",
+      "files": {
+        "base": "textures/herringbone-parquet/base.webp",
+        "normal": "textures/herringbone-parquet/normal.webp",
+        "orm": "textures/herringbone-parquet/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Jenelle van Heerden, Sergej Majboroda",
+      "sourceUrl": "https://polyhaven.com/a/herringbone_parquet",
+      "modified": true,
+      "tileMm": {
+        "w": 3400,
+        "h": 3400
+      }
+    },
+    {
+      "id": "hinoki-planks",
+      "files": {
+        "base": "textures/hinoki-planks/base.webp",
+        "normal": "textures/hinoki-planks/normal.webp",
+        "orm": "textures/hinoki-planks/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Charlotte Baglioni",
+      "sourceUrl": "https://polyhaven.com/a/hinoki_planks",
+      "modified": true,
+      "tileMm": {
+        "w": 1890,
+        "h": 1890
+      }
+    },
+    {
+      "id": "interior-tiles",
+      "files": {
+        "base": "textures/interior-tiles/base.webp",
+        "normal": "textures/interior-tiles/normal.webp",
+        "orm": "textures/interior-tiles/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Charlotte Baglioni",
+      "sourceUrl": "https://polyhaven.com/a/interior_tiles",
+      "modified": true,
+      "tileMm": {
+        "w": 1900,
+        "h": 1900
+      }
+    },
+    {
+      "id": "japanese-cedar-planks",
+      "files": {
+        "base": "textures/japanese-cedar-planks/base.webp",
+        "normal": "textures/japanese-cedar-planks/normal.webp",
+        "orm": "textures/japanese-cedar-planks/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Charlotte Baglioni, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/japanese_cedar_planks",
+      "modified": true,
+      "tileMm": {
+        "w": 1130,
+        "h": 1130
+      }
+    },
+    {
+      "id": "leather-white",
+      "files": {
+        "base": "textures/leather-white/base.webp",
+        "normal": "textures/leather-white/normal.webp",
+        "orm": "textures/leather-white/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "sourceUrl": "https://polyhaven.com/a/leather_white",
+      "modified": true,
+      "tileMm": {
+        "w": 300,
+        "h": 300
+      }
+    },
+    {
+      "id": "long-white-tiles",
+      "files": {
+        "base": "textures/long-white-tiles/base.webp",
+        "normal": "textures/long-white-tiles/normal.webp",
+        "orm": "textures/long-white-tiles/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Jenelle van Heerden, Sergej Majboroda",
+      "sourceUrl": "https://polyhaven.com/a/long_white_tiles",
+      "modified": true,
+      "tileMm": {
+        "w": 1270,
+        "h": 1270
+      }
+    },
+    {
+      "id": "marble-01",
+      "files": {
+        "base": "textures/marble-01/base.webp",
+        "normal": "textures/marble-01/normal.webp",
+        "orm": "textures/marble-01/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "sourceUrl": "https://polyhaven.com/a/marble_01",
+      "modified": true,
+      "tileMm": {
+        "w": 1500,
+        "h": 1500
+      }
+    },
+    {
+      "id": "marble-tiles",
+      "files": {
+        "base": "textures/marble-tiles/base.webp",
+        "normal": "textures/marble-tiles/normal.webp",
+        "orm": "textures/marble-tiles/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Charlotte Baglioni",
+      "sourceUrl": "https://polyhaven.com/a/marble_tiles",
+      "modified": true,
+      "tileMm": {
+        "w": 2000,
+        "h": 2000
+      }
+    },
+    {
+      "id": "metal-plate",
+      "files": {
+        "base": "textures/metal-plate/base.webp",
+        "normal": "textures/metal-plate/normal.webp",
+        "orm": "textures/metal-plate/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "sourceUrl": "https://polyhaven.com/a/metal_plate",
+      "modified": true,
+      "tileMm": {
+        "w": 500,
+        "h": 500
+      }
+    },
+    {
+      "id": "metal-plate-02",
+      "files": {
+        "base": "textures/metal-plate-02/base.webp",
+        "normal": "textures/metal-plate-02/normal.webp",
+        "orm": "textures/metal-plate-02/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "sourceUrl": "https://polyhaven.com/a/metal_plate_02",
+      "modified": true,
+      "tileMm": {
+        "w": 2000,
+        "h": 2000
+      }
+    },
+    {
+      "id": "oak-wood-planks",
+      "files": {
+        "base": "textures/oak-wood-planks/base.webp",
+        "normal": "textures/oak-wood-planks/normal.webp",
+        "orm": "textures/oak-wood-planks/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva",
+      "sourceUrl": "https://polyhaven.com/a/oak_wood_planks",
+      "modified": true,
+      "tileMm": {
+        "w": 1200,
+        "h": 1200
+      }
+    },
+    {
+      "id": "poly-wool-herringbone",
+      "files": {
+        "base": "textures/poly-wool-herringbone/base.webp",
+        "normal": "textures/poly-wool-herringbone/normal.webp",
+        "orm": "textures/poly-wool-herringbone/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "colormass, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/poly_wool_herringbone",
+      "modified": true,
+      "tileMm": {
+        "w": 270,
+        "h": 276
+      }
+    },
+    {
+      "id": "rectangular-parquet",
+      "files": {
+        "base": "textures/rectangular-parquet/base.webp",
+        "normal": "textures/rectangular-parquet/normal.webp",
+        "orm": "textures/rectangular-parquet/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Jenelle van Heerden, Sergej Majboroda",
+      "sourceUrl": "https://polyhaven.com/a/rectangular_parquet",
+      "modified": true,
+      "tileMm": {
+        "w": 2250,
+        "h": 2250
+      }
+    },
+    {
+      "id": "rough-linen",
+      "files": {
+        "base": "textures/rough-linen/base.webp",
+        "normal": "textures/rough-linen/normal.webp",
+        "orm": "textures/rough-linen/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "colormass, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/rough_linen",
+      "modified": true,
+      "tileMm": {
+        "w": 271,
+        "h": 271
+      }
+    },
+    {
+      "id": "square-tiles",
+      "files": {
+        "base": "textures/square-tiles/base.webp",
+        "normal": "textures/square-tiles/normal.webp",
+        "orm": "textures/square-tiles/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Charlotte Baglioni",
+      "sourceUrl": "https://polyhaven.com/a/square_tiles",
+      "modified": true,
+      "tileMm": {
+        "w": 2400,
+        "h": 2400
+      }
+    },
+    {
+      "id": "stone-tiles",
+      "files": {
+        "base": "textures/stone-tiles/base.webp",
+        "normal": "textures/stone-tiles/normal.webp",
+        "orm": "textures/stone-tiles/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Christopher Melani",
+      "sourceUrl": "https://polyhaven.com/a/stone_tiles",
+      "modified": true,
+      "tileMm": {
+        "w": 3170,
+        "h": 3170
+      }
+    },
+    {
+      "id": "terrazzo-tiles",
+      "files": {
+        "base": "textures/terrazzo-tiles/base.webp",
+        "normal": "textures/terrazzo-tiles/normal.webp",
+        "orm": "textures/terrazzo-tiles/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Amal Kumar",
+      "sourceUrl": "https://polyhaven.com/a/terrazzo_tiles",
+      "modified": true,
+      "tileMm": {
+        "w": 2000,
+        "h": 2000
+      }
+    },
+    {
+      "id": "velour-velvet",
+      "files": {
+        "base": "textures/velour-velvet/base.webp",
+        "normal": "textures/velour-velvet/normal.webp",
+        "orm": "textures/velour-velvet/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "colormass, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/velour_velvet",
+      "modified": true,
+      "tileMm": {
+        "w": 284,
+        "h": 273
+      }
+    },
+    {
+      "id": "walnut-veneer",
+      "files": {
+        "base": "textures/walnut-veneer/base.webp",
+        "normal": "textures/walnut-veneer/normal.webp",
+        "orm": "textures/walnut-veneer/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Jenelle van Heerden",
+      "sourceUrl": "https://polyhaven.com/a/walnut_veneer",
+      "modified": true,
+      "tileMm": {
+        "w": 1800,
+        "h": 1800
+      }
+    },
+    {
+      "id": "white-oak-veneer",
+      "files": {
+        "base": "textures/white-oak-veneer/base.webp",
+        "normal": "textures/white-oak-veneer/normal.webp",
+        "orm": "textures/white-oak-veneer/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Jenelle van Heerden",
+      "sourceUrl": "https://polyhaven.com/a/white_oak_veneer",
+      "modified": true,
+      "tileMm": {
+        "w": 500,
+        "h": 500
+      }
+    },
+    {
+      "id": "white-plaster-02",
+      "files": {
+        "base": "textures/white-plaster-02/base.webp",
+        "normal": "textures/white-plaster-02/normal.webp",
+        "orm": "textures/white-plaster-02/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "sourceUrl": "https://polyhaven.com/a/white_plaster_02",
+      "modified": true,
+      "tileMm": {
+        "w": 1000,
+        "h": 1000
+      }
+    },
+    {
+      "id": "wood-floor",
+      "files": {
+        "base": "textures/wood-floor/base.webp",
+        "normal": "textures/wood-floor/normal.webp",
+        "orm": "textures/wood-floor/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva",
+      "sourceUrl": "https://polyhaven.com/a/wood_floor",
+      "modified": true,
+      "tileMm": {
+        "w": 1700,
+        "h": 1700
+      }
+    },
+    {
+      "id": "wooden-floor-01",
+      "files": {
+        "base": "textures/wooden-floor-01/base.webp",
+        "normal": "textures/wooden-floor-01/normal.webp",
+        "orm": "textures/wooden-floor-01/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Charlotte Baglioni, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/wooden_floor_01",
+      "modified": true,
+      "tileMm": {
+        "w": 1988,
+        "h": 1988
+      }
+    },
+    {
+      "id": "wooden-floor-02",
+      "files": {
+        "base": "textures/wooden-floor-02/base.webp",
+        "normal": "textures/wooden-floor-02/normal.webp",
+        "orm": "textures/wooden-floor-02/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "Charlotte Baglioni, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/wooden_floor_02",
+      "modified": true,
+      "tileMm": {
+        "w": 1942,
+        "h": 1942
+      }
+    },
+    {
+      "id": "wool-boucle",
+      "files": {
+        "base": "textures/wool-boucle/base.webp",
+        "normal": "textures/wool-boucle/normal.webp",
+        "orm": "textures/wool-boucle/orm.webp"
+      },
+      "license": "CC0-1.0",
+      "author": "colormass, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/wool_boucle",
+      "modified": true,
+      "tileMm": {
+        "w": 315,
+        "h": 390
+      }
+    }
+  ]
+}
