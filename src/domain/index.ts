@@ -6,3 +6,4 @@ export * from './limits';
 export * from './format';
 export * from './schema';
 export * from './measure';
+export * from './parametric';
