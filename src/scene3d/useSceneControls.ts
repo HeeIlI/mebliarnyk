@@ -5,5 +5,16 @@ import type { WallDisplay } from './model/wallDisplay';
 export function useSceneControls() {
   const [wallDisplay, setWallDisplay] = useState<WallDisplay>('cutaway');
   const [renderQuality, setRenderQuality] = useState<RenderQuality>('draft');
-  return { wallDisplay, setWallDisplay, renderQuality, setRenderQuality };
+  const [doorsOpen, setDoorsOpen] = useState(false);
+  const [lightPreset, setLightPreset] = useState<'day' | 'evening'>('day');
+  return {
+    doorsOpen,
+    setDoorsOpen,
+    lightPreset,
+    setLightPreset,
+    wallDisplay,
+    setWallDisplay,
+    renderQuality,
+    setRenderQuality,
+  };
 }

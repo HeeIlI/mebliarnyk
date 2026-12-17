@@ -92,9 +92,13 @@ function Canvas({
 export function Viewport3D({
   renderQuality = 'draft',
   wallDisplay = 'cutaway',
+  doorsOpen = false,
+  lightPreset = 'day',
 }: {
   renderQuality?: RenderQuality;
   wallDisplay?: WallDisplay;
+  doorsOpen?: boolean;
+  lightPreset?: 'day' | 'evening';
 }) {
   const [active, setActive] = useState(() => canCreateWebGLContext());
   const [view, setView] = useState<{ preset: Preset; revision: number }>({
@@ -108,7 +112,13 @@ export function Viewport3D({
       {active ? (
         <>
           <Canvas onFailure={fail} quality={renderQuality}>
-            <Scene view={view} wallDisplay={wallDisplay} renderQuality={renderQuality} />
+            <Scene
+              doorsOpen={doorsOpen}
+              lightPreset={lightPreset}
+              view={view}
+              wallDisplay={wallDisplay}
+              renderQuality={renderQuality}
+            />
           </Canvas>
           <div className="scene-presets">
             <button
