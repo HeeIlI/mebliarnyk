@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 const root = new URL('../../public/assets/', import.meta.url);
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
@@ -68,9 +70,10 @@ assert(bytes / manifest.models.length <= 150000);
 let total = 0;
 for (const file of await readdir(root, { recursive: true, withFileTypes: true })) {
   if (!file.isFile()) continue;
-  const path = file.parentPath + '/' + file.name;
-  if (!['manifest.json', 'ATTRIBUTION.md'].includes(file.name))
-    assert(files.has(path.slice(root.pathname.length)), path);
+  const path = join(file.parentPath, file.name);
+  const key = relative(fileURLToPath(root), path).split(sep).join('/');
+  if (!['manifest.json', 'ATTRIBUTION.md'].includes(key))
+    assert(files.has(key), path);
   total += (await readFile(path)).length;
 }
 assert(total <= 90000000);

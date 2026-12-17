@@ -1,6 +1,6 @@
 # ADR-016: Lighting and rendering for the 3D editor
 
-- Status: Proposed
+- Status: Accepted for Build 2B
 - Owner: B
 - Date: 2026-12-17
 
@@ -14,7 +14,7 @@ its render target on teardown.
 Use a directional light with an orthographic shadow camera around the active scene bounds.
 Three r187 removed `PCFSoftShadowMap`. Use `PCFShadowMap` with radius 2 to filter the shadow
 edges. Draft caps the device pixel ratio at 1.5 and uses a 2048² shadow map. While orbit
-controls are active, draft renders at 60% of the idle resolution and uses one bilinearly
+controls are active, draft renders at 60% of the idle pixel ratio (48% with at least 100 items) and uses one bilinearly
 filtered depth comparison per pixel. Release restores the idle resolution and the
 five-sample PCF filter. High caps the ratio at 2 and uses a 4096² map. Regenerate the
 shadow map when geometry, light settings, or displayed wall heights change.
@@ -81,3 +81,22 @@ using the same viewport and orbit DPR as above, measured 48.3 FPS and 15,180 tri
 on the 200-chair apartment. The geometry count was 11 before adding 50 chairs, 11
 after adding them and 11 after undo. The evening 3840×2160 export took 30.1 seconds.
 These measurements cover the browser. The Windows host check above applies to B-1.
+
+## Windows integration and handoff
+
+The default viewport exposes wall, door, floor, light and quality controls and lazy PNG export.
+When C supplies controlled viewport props, the shell owns those controls and can use
+`useSceneControls`, `RenderDialog` and `renderStill`. The native host intercepts local PNG
+downloads and prompts for a destination. The desktop verification profile uses a temporary file.
+D can supply `loadMaterials` and regenerate previews with `scripts/assets/thumbs.mjs` when the
+catalog changes. The current three-item catalog uses the existing previews.
+
+Use the same eye point for wall cuts, room ceilings, upper floors and the visible light budget.
+Each level has one slab with shared internal side faces omitted. At most eight regular lights,
+one chandelier casting a shadow in the camera room and four LED area lights illuminate visible
+floors in high quality. The reference floor is excluded.
+
+On a Core Ultra 7 258V using Chromium 160 Headless Shell with SwiftShader, the 200-chair
+apartment orbit measured 24.7 FPS before the draft changes and 38.3 FPS afterwards at
+422 × 795 CSS pixels. Geometry counts remained 11 → 11 → 11 after 50 additions and undo.
+These timings are specific to software rendering and the measured viewport.

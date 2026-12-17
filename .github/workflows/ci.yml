@@ -32,6 +32,7 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm size
+      - run: node scripts/assets/check.mjs
 
   e2e:
     name: e2e (Playwright)

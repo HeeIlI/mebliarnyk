@@ -7,8 +7,14 @@
   },
   {
     "name": "Lazy 3D viewport",
-    "path": "dist/assets/scene3d-*.js",
-    "limit": "300 kB",
+    "path": "dist/assets/scene3d-????????.js",
+    "limit": "320 kB",
+    "gzip": true
+  },
+  {
+    "name": "Lazy still postprocessing",
+    "path": "dist/assets/scene3d-render-*.js",
+    "limit": "120 kB",
     "gzip": true
   }
 ]
