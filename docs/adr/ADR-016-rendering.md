@@ -55,3 +55,29 @@ Visual tests cover top and perspective views of the v0 demo room at rest. Window
 was published from the local B-1 branch and passed the
 two-process WebView2 run in `desktop/verify.ps1`, including native export, restored
 project contents and a live three.js view.
+
+## Build 2 integration
+
+The wall mesh clips the footprint from `wallSolids` into bands at the edges of
+openings. Each band keeps its end mitres and closes the jambs. Groups separate both
+finishes and exposed ends. Room contours provide adjoining slab sections. A room's
+inset polygon supplies its floor and ceiling. The lower reference level draws the
+same wall openings and procedural furniture with a translucent material, without
+picking, shadows or external model loads.
+
+Cache millimetre part layouts by dimensions and validated parameters. Instance keys
+include the shape, radius, material and shadow flag. Rounded geometry also uses the
+part dimensions to keep the radius independent of the instance transform. Optional
+Meshopt models share a reference-counted scene. While loading, or on failure, the
+procedural version remains visible. `Viewport3D` accepts the catalog's optional
+`loadMaterials` callback. Texture paths must match the bundled asset manifest.
+
+Still export clones the perspective camera, uses 16 jittered high-quality passes
+in a half-float target, then applies GTAO, SMAA and output color conversion once.
+The dialog delivers a PNG blob to the shell. The editor canvas keeps its size.
+
+Linux integration run on an i5-12450H with Chromium 160 Headless Shell and SwiftShader,
+using the same viewport and orbit DPR as above, measured 48.3 FPS and 15,180 triangles
+on the 200-chair apartment. The geometry count was 11 before adding 50 chairs, 11
+after adding them and 11 after undo. The evening 3840×2160 export took 30.1 seconds.
+These measurements cover the browser. The Windows host check above applies to B-1.

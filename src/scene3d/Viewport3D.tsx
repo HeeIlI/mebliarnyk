@@ -1,3 +1,4 @@
+import type { MaterialLoader } from './model/catalogMaterials';
 import {
   Component,
   useCallback,
@@ -90,11 +91,13 @@ function Canvas({
 }
 
 export function Viewport3D({
+  loadMaterials,
   renderQuality = 'draft',
   wallDisplay = 'cutaway',
   doorsOpen = false,
   lightPreset = 'day',
 }: {
+  loadMaterials?: MaterialLoader;
   renderQuality?: RenderQuality;
   wallDisplay?: WallDisplay;
   doorsOpen?: boolean;
@@ -113,6 +116,7 @@ export function Viewport3D({
         <>
           <Canvas onFailure={fail} quality={renderQuality}>
             <Scene
+              loadMaterials={loadMaterials}
               doorsOpen={doorsOpen}
               lightPreset={lightPreset}
               view={view}

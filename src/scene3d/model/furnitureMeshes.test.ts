@@ -47,3 +47,23 @@ it('resolves rotated furniture hits and drops removed instances from picking', (
   mesh.geometry.dispose();
   mesh.material.dispose();
 });
+
+it('keeps 2,000 items batched and reuses all neighbouring instances after a parameter change', () => {
+  const many = Object.fromEntries(
+    Array.from({ length: 2000 }, (_, index) => {
+      const id = 'chair-' + index;
+      return [id, { ...chair, id, position: { x: index * 400, y: 0 } }] as const;
+    }),
+  );
+  const before = buildFurnitureBatches(many);
+  expect(before).toHaveLength(2);
+  const old = before.flatMap((batch) => batch.instances);
+  expect(old).toHaveLength(12000);
+  const changed = { ...chair, id: 'chair-0', params: { 'seat-height-mm': 480 } };
+  const after = buildFurnitureBatches({ ...many, 'chair-0': changed }).flatMap(
+    (batch) => batch.instances,
+  );
+  expect(after).toHaveLength(old.length);
+  const retained = new Set(old);
+  expect(after.filter((part) => retained.has(part))).toHaveLength(1999 * 6);
+});

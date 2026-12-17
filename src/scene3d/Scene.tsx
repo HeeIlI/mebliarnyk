@@ -1,8 +1,9 @@
-import { memo, useEffect, useLayoutEffect, useMemo } from 'react';
-import { extend, useThree } from '@react-three/fiber';
-import { BoxGeometry, GridHelper, Mesh, type MeshStandardMaterial, Vector2 } from 'three';
+import type { MaterialLoader } from './model/catalogMaterials';
+import { useRef, useState, useEffect, useLayoutEffect, useMemo } from 'react';
+import { extend, useFrame, useThree } from '@react-three/fiber';
+import { GridHelper, Mesh, Vector2, type Group, type Object3D } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { metersToMm, type ProjectDocument } from '@/domain';
+import { metersToMm, mmToMeters as m, type ProjectDocument } from '@/domain';
 import { DEFAULT_WALL_HEIGHT_MM, documentBounds } from '@/geometry';
 import { getDocument, useDocumentStore, useTransientStore } from '@/state';
 import { FurnitureMeshes } from './FurnitureMeshes';
@@ -10,57 +11,34 @@ import { Lighting } from './Lighting';
 import { WallMeshes } from './WallMeshes';
 import { furnitureHitId } from './model/furnitureMeshes';
 import type { RenderQuality } from './model/lighting';
-import { materialFor } from './model/materials';
+import { createAssets } from './model/assets';
 import type { WallDisplay } from './model/wallDisplay';
 import { fitCamera, type Preset } from './model/camera';
-import { mapFloor, mapFurniture, mapWall } from './model/scene';
+import { mapFurniture, mapWall } from './model/scene';
 import { sceneLevelDocument, sceneLevelId } from './model/sceneLevel';
-import { disposeAll, isClick, palette } from './model/resources';
+import { isClick, palette } from './model/resources';
 
+import { Surfaces } from './Surfaces';
+import { visibleLevels } from './model/levels';
+import { track } from './model/ready';
+import { Fixtures } from './Fixtures';
+import { attachReview } from './review';
+import { bindRenderer, type CaptureSettings } from './renderStill';
 extend({ Mesh, GridHelper });
-
-function createAssets() {
-  const cube = new BoxGeometry();
-  const cache = new Map<string, MeshStandardMaterial>();
-  function finish(id: string) {
-    const previous = cache.get(id);
-    if (previous) return previous;
-    const material = materialFor(id);
-    cache.set(id, material);
-    return material;
-  }
-  return {
-    cube,
-    finish,
-    materials: { floor: finish('floor'), wall: finish('wall') },
-    dispose: () => disposeAll([cube, ...cache.values()]),
-  };
+function visible(node: Object3D): boolean {
+  return node.visible && !node.userData.ghost && (!node.parent || visible(node.parent));
 }
-type Entity = { id: string; assets: ReturnType<typeof createAssets> };
-
-const FloorMesh = memo(function FloorMesh({ assets, id }: Entity) {
-  const room = useDocumentStore((s) => s.doc.rooms[id]);
-  const nodes = useDocumentStore((s) => s.doc.nodes);
-  if (!room) return null;
-  const floor = mapFloor({ ...getDocument(), nodes }, id);
-  const xs = floor.points.map((p) => p[0]),
-    zs = floor.points.map((p) => p[1]);
-  const x = Math.min(...xs),
-    z = Math.min(...zs);
-  const width = Math.max(...xs) - x,
-    depth = Math.max(...zs) - z;
-  return (
-    <mesh
-      dispose={null}
-      position={[x + width / 2, -0.025, z + depth / 2]}
-      scale={[width, 0.05, depth]}
-      receiveShadow
-      geometry={assets.cube}
-      material={assets.materials.floor}
-    />
-  );
-});
-
+function Upper({ hideBelow, children }: { hideBelow: number; children: React.ReactNode }) {
+  const group = useRef<Group>(null);
+  useFrame(({ camera, gl }) => {
+    const show = camera.position.y >= hideBelow;
+    if (group.current && group.current.visible !== show) {
+      group.current.visible = show;
+      gl.shadowMap.needsUpdate = true;
+    }
+  });
+  return <group ref={group}>{children}</group>;
+}
 type View = { preset: Preset; revision: number };
 function sceneHeight(doc: ProjectDocument) {
   return Math.max(
@@ -77,18 +55,26 @@ function Camera({ view, quality }: { view: View; quality: RenderQuality }) {
   const get = useThree((s) => s.get);
   const size = useThree((s) => s.size);
   const walls = useDocumentStore((s) => s.doc.walls);
+  const levels = useDocumentStore((s) => s.doc.levels);
   const epoch = useDocumentStore((s) => s.epoch);
   const levelId = useTransientStore(sceneLevelId);
+  const all = useTransientStore((s) => s.levelDisplay === 'all');
   const origin = useDocumentStore(
     (s) => !Object.keys(s.doc.rooms).length && !Object.keys(s.doc.furniture).length,
   );
   useLayoutEffect(() => {
-    const doc = sceneLevelDocument({ ...getDocument(), walls }, levelId);
+    const doc = sceneLevelDocument({ ...getDocument(), walls }, all ? null : levelId);
     const { camera, gl, invalidate } = get();
-    const height = sceneHeight(doc);
+    const bottom = Math.min(...Object.values(levels).map((l) => l.elevationMm));
+    const height = all
+      ? Math.max(...Object.values(levels).map((l) => l.elevationMm + l.heightMm)) - bottom
+      : sceneHeight(doc);
     const fit = fitCamera(documentBounds(doc), 45, size.width / size.height, view.preset, height);
+    const offset = m(all ? bottom : (levels[levelId ?? '']?.elevationMm ?? 0));
+    fit.position[1] += offset;
+    fit.target[1] += offset;
     camera.position.set(...fit.position);
-    camera.near = Math.max(0.001, fit.distance / 5000);
+    camera.near = Math.max(0.001, fit.distance / 150);
     camera.far = Math.max(200, fit.distance * 20);
     camera.updateProjectionMatrix();
     const controls = new OrbitControls(camera, gl.domElement);
@@ -124,10 +110,11 @@ function Camera({ view, quality }: { view: View; quality: RenderQuality }) {
       restoreResolution();
       controls.dispose();
     };
-  }, [get, walls, view, quality, size.width, size.height, epoch, origin, levelId]);
+  }, [get, walls, view, quality, size.width, size.height, epoch, origin, levelId, levels, all]);
 
   useEffect(() => {
     const { camera, gl, scene, raycaster } = get();
+
     const canvas = gl.domElement;
     let start: [number, number] | null = null;
     function down(e: PointerEvent) {
@@ -149,27 +136,21 @@ function Camera({ view, quality }: { view: View; quality: RenderQuality }) {
       raycaster.setFromCamera(pointer, camera);
       const hit = raycaster
         .intersectObjects(scene.children, true)
-        .find((hit) => hit.object.userData.wall || furnitureHitId(hit));
-      const id = hit && furnitureHitId(hit);
+        .find(
+          (hit) => visible(hit.object) && (hit.object.userData.entityId || furnitureHitId(hit)),
+        );
+      const id: unknown = hit && (hit.object.userData.entityId ?? furnitureHitId(hit));
       const ui = useTransientStore.getState();
-      if (id) ui.select([id]);
+      if (typeof id === 'string') ui.select([id]);
       else ui.clearSelection();
     }
     canvas.addEventListener('pointerdown', down);
     canvas.addEventListener('pointermove', move);
     canvas.addEventListener('pointerup', up);
-    const target = window as Window & {
-      __sceneStats?: () => { frame: number; geometries: number; triangles: number };
-    };
-    if (import.meta.env.DEV || import.meta.env.VITE_E2E === '1') {
-      target.__sceneStats = () => ({
-        frame: gl.info.render.frame,
-        geometries: gl.info.memory.geometries,
-        triangles: gl.info.render.triangles,
-      });
-    }
+    const detach =
+      import.meta.env.DEV || import.meta.env.VITE_E2E === '1' ? attachReview(get) : undefined;
     return () => {
-      if (import.meta.env.DEV || import.meta.env.VITE_E2E === '1') delete target.__sceneStats;
+      detach?.();
       canvas.removeEventListener('pointerdown', down);
       canvas.removeEventListener('pointermove', move);
       canvas.removeEventListener('pointerup', up);
@@ -181,43 +162,132 @@ function Camera({ view, quality }: { view: View; quality: RenderQuality }) {
 const emptyBounds = { minX: -2500, minY: -2500, maxX: 2500, maxY: 2500 };
 
 export function Scene({
+  loadMaterials,
   view,
   wallDisplay,
   renderQuality,
+  doorsOpen,
+  lightPreset,
 }: {
+  loadMaterials?: MaterialLoader;
   view: View;
   wallDisplay: WallDisplay;
   renderQuality: RenderQuality;
+  doorsOpen: boolean;
+  lightPreset: 'day' | 'evening';
 }) {
-  const assets = useMemo(() => createAssets(), []);
+  const [capture, configure] = useState<CaptureSettings | null>(null);
+  const quality = capture?.quality ?? renderQuality;
+  const evening = (capture?.preset ?? lightPreset) === 'evening';
+  const assets = useMemo(() => createAssets(undefined, loadMaterials), [loadMaterials]);
+  useFrame(({ gl, scene, invalidate }) => {
+    const pending = assets.prepare(
+      gl.capabilities.getMaxAnisotropy(),
+      useTransientStore.getState().notify,
+    );
+    if (pending) {
+      track(scene, pending);
+      void pending.then(() => {
+        invalidate();
+      });
+    }
+  });
   const walls = useDocumentStore((s) => s.doc.walls);
   const nodes = useDocumentStore((s) => s.doc.nodes);
   const rooms = useDocumentStore((s) => s.doc.rooms);
   const furniture = useDocumentStore((s) => s.doc.furniture);
   const levelId = useTransientStore(sceneLevelId);
-  const doc = useMemo(
-    () => sceneLevelDocument({ ...getDocument(), walls, nodes, rooms, furniture }, levelId),
-    [walls, nodes, rooms, furniture, levelId],
+  const levels = useDocumentStore((s) => s.doc.levels);
+  const openings = useDocumentStore((s) => s.doc.openings);
+  const ceilingZones = useDocumentStore((s) => s.doc.ceilingZones);
+  const display = useTransientStore((s) => s.levelDisplay);
+  const full = useMemo(
+    () => ({ ...getDocument(), walls, nodes, rooms, furniture, levels, openings, ceilingZones }),
+    [walls, nodes, rooms, furniture, levels, openings, ceilingZones],
   );
-  const bounds = useMemo(() => documentBounds(doc) ?? emptyBounds, [doc]);
+  const doc = useMemo(() => sceneLevelDocument(full, levelId), [full, levelId]);
+  const shown = useMemo(() => visibleLevels(full, levelId, display), [full, levelId, display]);
+  const active = levels[levelId ?? ''];
+  const elevation = m(active?.elevationMm ?? 0);
+  const bounds = useMemo(
+    () => documentBounds(display === 'all' ? full : doc) ?? emptyBounds,
+    [display, full, doc],
+  );
   const height = useMemo(() => sceneHeight(doc), [doc]);
-  const get = useThree((state) => state.get);
+  const get = useThree((s) => s.get);
+  useEffect(() => bindRenderer({ ...get(), configure, lightPreset }), [get, lightPreset]);
+  useLayoutEffect(() => {
+    const { scene, invalidate } = get();
+    scene.userData.captureReady = false;
+    if (!capture) return;
+    const frame = requestAnimationFrame(() => {
+      scene.userData.captureReady = capture;
+      invalidate();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [capture, get]);
   useEffect(() => () => assets.dispose(), [assets]);
   useLayoutEffect(() => {
     const { gl, invalidate } = get();
     gl.shadowMap.needsUpdate = true;
     invalidate();
-  }, [doc, wallDisplay, get]);
+  }, [doc, wallDisplay, doorsOpen, display, get]);
+  const high = quality === 'high';
   return (
     <>
       <Camera view={view} quality={renderQuality} />
-      <Lighting bounds={bounds} heightMm={height} quality={renderQuality} />
-      <gridHelper args={[20, 40, palette.grid, palette.grid]} position={[0, -0.06, 0]} />
-      {Object.keys(doc.rooms).map((id) => (
-        <FloorMesh key={id} assets={assets} id={id} />
-      ))}
-      <WallMeshes assets={assets} mode={wallDisplay} document={doc} />
-      <FurnitureMeshes assets={assets} furniture={doc.furniture} />
+      <Lighting
+        bounds={bounds}
+        heightMm={height}
+        quality={quality}
+        elevation={elevation}
+        evening={evening}
+      />
+      {high && <Fixtures doc={doc} evening={evening} />}
+      <gridHelper
+        args={[20, 40, palette.grid, palette.grid]}
+        position={[
+          0,
+          Math.min(...shown.map((s) => m(s.level.elevationMm - s.level.slabMm))) - 0.01,
+          0,
+        ]}
+      />
+      {shown.map(({ level, ghost, upper }) => {
+        const floor = sceneLevelDocument(full, level.id);
+        return (
+          <Upper
+            key={level.id}
+            hideBelow={upper ? elevation + m(active?.heightMm ?? 0) : -Infinity}
+          >
+            <group
+              userData={{ ghost }}
+              name={'level:' + level.id}
+              position={[0, m(level.elevationMm), 0]}
+            >
+              {Object.keys(floor.rooms).map((id) => (
+                <Surfaces
+                  key={id}
+                  assets={assets}
+                  doc={floor}
+                  id={id}
+                  preset={view.preset}
+                  ghost={ghost}
+                />
+              ))}
+              <WallMeshes
+                ghost={ghost}
+                assets={assets}
+                mode={wallDisplay}
+                document={floor}
+                levelId={level.id}
+                open={doorsOpen}
+                high={high}
+              />
+              <FurnitureMeshes ghost={ghost} assets={assets} furniture={floor.furniture} />
+            </group>
+          </Upper>
+        );
+      })}
     </>
   );
 }

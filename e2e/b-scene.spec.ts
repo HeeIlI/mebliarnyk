@@ -44,6 +44,7 @@ for (const [preset, name] of [
     const frame = () => page.evaluate(() => window.__sceneStats?.().frame ?? 0);
     await expect(canvas).toBeVisible();
     await expect.poll(frame, { timeout: 15000 }).toBeGreaterThan(0);
+    await page.waitForFunction(() => window.__sceneReview?.inspect().ready);
     const before = await frame();
     await button(preset).click();
     await expect(button(preset)).toHaveAttribute('aria-pressed', 'true');
