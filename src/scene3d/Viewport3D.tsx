@@ -14,6 +14,8 @@ import { canCreateWebGLContext } from './model/resources';
 import type { Preset } from './model/camera';
 import { renderPresets, type RenderQuality } from './model/lighting';
 import type { WallDisplay } from './model/wallDisplay';
+import { SceneTools } from './SceneTools';
+import { useSceneControls } from './useSceneControls';
 import { Scene } from './Scene';
 import './scene.css';
 
@@ -90,19 +92,18 @@ function Canvas({
   return <canvas ref={canvas} aria-label="Тривимірний вигляд плану" />;
 }
 
-export function Viewport3D({
-  loadMaterials,
-  renderQuality = 'draft',
-  wallDisplay = 'cutaway',
-  doorsOpen = false,
-  lightPreset = 'day',
-}: {
+export function Viewport3D(props: {
   loadMaterials?: MaterialLoader;
   renderQuality?: RenderQuality;
   wallDisplay?: WallDisplay;
   doorsOpen?: boolean;
   lightPreset?: 'day' | 'evening';
 }) {
+  const controls = useSceneControls();
+  const { loadMaterials, renderQuality, wallDisplay, doorsOpen, lightPreset } = {
+    ...controls,
+    ...props,
+  };
   const [active, setActive] = useState(() => canCreateWebGLContext());
   const [view, setView] = useState<{ preset: Preset; revision: number }>({
     preset: 'perspective',
@@ -139,6 +140,10 @@ export function Viewport3D({
             >
               Перспектива
             </button>
+            {props.wallDisplay === undefined &&
+              props.renderQuality === undefined &&
+              props.doorsOpen === undefined &&
+              props.lightPreset === undefined && <SceneTools controls={controls} />}
           </div>
         </>
       ) : (

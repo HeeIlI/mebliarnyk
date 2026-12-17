@@ -13,7 +13,17 @@ export function RenderDialog({
   const [error, setError] = useState('');
   const controller = useRef<AbortController>(null);
   useEffect(() => () => controller.current?.abort(), []);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const modal = dialog.current;
+    modal?.showModal();
+    return () => modal?.close();
+  }, []);
   const busy = progress !== undefined;
+  function dismiss() {
+    if (controller.current) controller.current.abort();
+    else onClose();
+  }
   async function start() {
     const abort = new AbortController();
     controller.current = abort;
@@ -38,9 +48,18 @@ export function RenderDialog({
     }
   }
   return (
-    <dialog open aria-label="Рендер">
+    <dialog
+      ref={dialog}
+      className="still-dialog"
+      onCancel={(e) => {
+        e.preventDefault();
+        dismiss();
+      }}
+      aria-label="Рендер"
+    >
       <h2>Рендер</h2>
-      <label>
+      <p>Знімок поточного ракурсу у високій якості, формат 16∶9.</p>
+      <label className="field">
         Роздільність{' '}
         <select disabled={busy} value={size} onChange={(e) => setSize(Number(e.target.value))}>
           {[1280, 1920, 3840].map((w) => (
@@ -52,12 +71,14 @@ export function RenderDialog({
       </label>
       {busy && <progress aria-label="Створення знімка" max={1} value={progress} />}
       {error && <p role="alert">{error}</p>}
-      <button disabled={busy} onClick={() => void start()}>
-        Зберегти PNG
-      </button>
-      <button onClick={() => (busy ? controller.current?.abort() : onClose())}>
-        {busy ? 'Скасувати' : 'Закрити'}
-      </button>
+      <footer>
+        <button type="button" className="primary" disabled={busy} onClick={() => void start()}>
+          Зберегти PNG
+        </button>
+        <button type="button" onClick={dismiss}>
+          {busy ? 'Скасувати' : 'Закрити'}
+        </button>
+      </footer>
     </dialog>
   );
 }

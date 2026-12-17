@@ -43,6 +43,39 @@ internal sealed class WindowsCheck(CoreWebView2 web, string log)
             await Wait("document.querySelector('[data-testid=scene3d] canvas[data-engine]') || document.querySelector('.scene-error')", "Renderer or fallback");
             var scene = await web.ExecuteScriptAsync("document.querySelector('[data-testid=scene3d] canvas')?.dataset.engine ?? 'fallback'");
             File.AppendAllText(log, scene + Environment.NewLine);
+            if (scene != "\"fallback\"")
+            {
+                await web.ExecuteScriptAsync("""
+                    (async () => {
+                      const manifest = await (await fetch('/assets/manifest.json')).json();
+                      const model = await fetch('/assets/' + manifest.models[0].file);
+                      const texture = await fetch('/assets/' + manifest.textures[0].files.base);
+                      if (model.headers.get('Content-Type') !== 'model/gltf-binary' ||
+                          texture.headers.get('Content-Type') !== 'image/webp') return;
+                      const bytes = new Uint8Array(await model.arrayBuffer());
+                      const bitmap = await createImageBitmap(await texture.blob());
+                      const valid = String.fromCharCode(...bytes.slice(0,4)) === 'glTF' && bitmap.width >= 1024;
+                      bitmap.close();
+                      await WebAssembly.compile(new Uint8Array([0,97,115,109,1,0,0,0]));
+                      window.assetsVerified = valid;
+                    })()
+                    """);
+                await Wait("window.assetsVerified", "Embedded GLB, WebP and WebAssembly");
+                await Click("Рендер");
+                await Wait("document.querySelector('.still-dialog[open]')", "Render dialog");
+                await web.ExecuteScriptAsync("""
+                    const size = document.querySelector('.still-dialog select');
+                    size.value = '1280';
+                    size.dispatchEvent(new Event('change', { bubbles: true }));
+                    """);
+                await web.ExecuteScriptAsync("document.querySelector('.still-dialog button.primary').click()");
+                await Wait("!document.querySelector('.still-dialog')", "PNG export");
+                var image = Path.Combine(Path.GetDirectoryName(log)!, "render.png");
+                for (int i = 0; i < 100 && !File.Exists(image); i++) await Task.Delay(100);
+                using var png = System.Drawing.Image.FromFile(image);
+                if (png.Width != 1280 || png.Height != 720) throw new IOException("Wrong PNG dimensions");
+                File.AppendAllText(log, "PNG 1280x720 verified" + Environment.NewLine);
+            }
             await Task.Delay(500);
             using var capture = File.Create(Path.Combine(Path.GetDirectoryName(log)!, "window.png"));
             await web.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, capture);

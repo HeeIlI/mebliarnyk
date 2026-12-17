@@ -1,18 +1,51 @@
+import { viewPosition } from './renderStill';
 import { useLayoutEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { PointLight, SpotLight, Vector3, RectAreaLight, Group } from 'three';
-import { metersToMm, mmToMeters as m, type ProjectDocument } from '@/domain';
-import { roomCeilingHeightMm, roomAt } from '@/geometry';
+import { mmToMeters as m, type ProjectDocument } from '@/domain';
+import { ceilingZonePolygon, roomCeilingHeightMm, roomAt } from '@/geometry';
 import { useTransientStore } from '@/state';
+import { budgetFixtureLights, nearestFixtures } from './model/fixtureLights';
+import { cameraRoom, hideUpper, type visibleLevels } from './model/levels';
 import { track } from './model/ready';
 
-export function Fixtures({ doc, evening }: { doc: ProjectDocument; evening: boolean }) {
+function switchLamp(lamp: PointLight | SpotLight, enabled: boolean, visible: boolean) {
+  lamp.visible = visible;
+  if (lamp.castShadow === enabled) return;
+  if (!enabled) {
+    lamp.shadow.dispose();
+    lamp.shadow.map = null;
+    lamp.shadow.mapPass = null;
+  }
+  lamp.castShadow = enabled;
+}
+
+function switchStrip(group: Group, lamp: RectAreaLight, visible: boolean, ready: boolean) {
+  if (lamp.visible === visible) return;
+  lamp.visible = visible;
+  if (visible && ready) group.add(lamp);
+  else group.remove(lamp);
+}
+
+export function Fixtures({
+  doc,
+  levels,
+  activeLevelId,
+  evening,
+}: {
+  doc: ProjectDocument;
+  levels: ReturnType<typeof visibleLevels>;
+  activeLevelId: string | null;
+  evening: boolean;
+}) {
   const scene = useThree((s) => s.scene);
   const invalidate = useThree((s) => s.invalidate);
-  const { group, lights, strips, previous } = useMemo(() => {
+  const shown = useMemo(() => levels.filter((level) => !level.ghost), [levels]);
+  const { group, lights, strips, stripState, previous } = useMemo(() => {
     const group = new Group();
+    const eligible = new Set(shown.map(({ level }) => level.id));
     const lights = Object.values(doc.furniture)
-      .filter((f) => f.categoryId.startsWith('lamp-') && !f.hidden)
+      .filter((f) => eligible.has(f.levelId) && f.categoryId.startsWith('lamp-') && !f.hidden)
       .map((f) => {
         const spot = f.categoryId === 'lamp-spot' || f.categoryId === 'lamp-track';
         const lamp = spot ? new SpotLight() : new PointLight();
@@ -29,6 +62,7 @@ export function Fixtures({ doc, evening }: { doc: ProjectDocument; evening: bool
         lamp.color.set(evening ? '#ffb570' : '#fff1de');
         lamp.intensity = (evening ? 8 : 4) * (spot ? 3 : 1);
         lamp.distance = 6;
+        lamp.visible = false;
         if (lamp instanceof SpotLight) {
           lamp.angle = (Number(f.params?.['beam-angle'] ?? 36) * Math.PI) / 360;
           lamp.penumbra = 0.45;
@@ -36,20 +70,22 @@ export function Fixtures({ doc, evening }: { doc: ProjectDocument; evening: bool
           group.add(lamp.target);
         }
         group.add(lamp);
-        return { lamp, f, dist: 0 };
+        const roomId =
+          f.categoryId === 'lamp-chandelier' ? roomAt(doc, f.levelId, f.position) : undefined;
+        return { lamp, position: lamp.position, levelId: f.levelId, roomId };
       });
-    const strips: RectAreaLight[] = [];
+    const strips: { lamp: RectAreaLight; levelId: string; position: Vector3 }[] = [];
     for (const zone of Object.values(doc.ceilingZones)) {
       const room = doc.rooms[zone.roomId];
-      if (!room || !zone.lightStrip) continue;
+      if (!room || !zone.lightStrip || !eligible.has(room.levelId)) continue;
       const y = m(
         (doc.levels[room.levelId]?.elevationMm ?? 0) +
           roomCeilingHeightMm(doc, zone.roomId) -
           zone.dropMm,
       );
-      for (const [i, p] of zone.points.entries()) {
-        if (strips.length >= 4) break;
-        const q = zone.points[(i + 1) % zone.points.length] ?? p;
+      const points = ceilingZonePolygon(doc, zone.id);
+      for (const [i, p] of points.entries()) {
+        const q = points[(i + 1) % points.length] ?? p;
         const lamp = new RectAreaLight(
           '#ffd7a6',
           evening ? 65 : 28,
@@ -58,11 +94,18 @@ export function Fixtures({ doc, evening }: { doc: ProjectDocument; evening: bool
         );
         lamp.position.set(m(p.x + q.x) / 2, y - 0.01, m(p.y + q.y) / 2);
         lamp.rotation.set(-Math.PI / 2, -Math.atan2(q.y - p.y, q.x - p.x), 0, 'YXZ');
-        strips.push(lamp);
+        lamp.visible = false;
+        strips.push({ lamp, levelId: room.levelId, position: lamp.position });
       }
     }
-    return { group, lights, strips, previous: new Vector3(Infinity, 0, 0) };
-  }, [doc, evening]);
+    return {
+      group,
+      lights,
+      strips,
+      stripState: { ready: false },
+      previous: new Vector3(Infinity, 0, 0),
+    };
+  }, [doc, evening, shown]);
   useLayoutEffect(() => {
     let active = true;
     if (strips.length) {
@@ -70,7 +113,8 @@ export function Fixtures({ doc, evening }: { doc: ProjectDocument; evening: bool
         .then(({ RectAreaLightUniformsLib }) => {
           if (active) {
             RectAreaLightUniformsLib.init();
-            group.add(...strips);
+            stripState.ready = true;
+            for (const { lamp } of strips) if (lamp.visible) group.add(lamp);
             invalidate();
           }
         })
@@ -82,34 +126,37 @@ export function Fixtures({ doc, evening }: { doc: ProjectDocument; evening: bool
     }
     return () => {
       active = false;
+      stripState.ready = false;
       for (const { lamp } of lights) lamp.dispose();
-      for (const strip of strips) strip.dispose();
+      for (const { lamp } of strips) {
+        group.remove(lamp);
+        lamp.dispose();
+      }
     };
-  }, [group, lights, strips, invalidate, scene]);
-  useFrame(({ camera, gl }) => {
-    if (previous.distanceToSquared(camera.position) < 0.0025) return;
-    previous.copy(camera.position);
-    const nearest = lights
-      .map((light) => ({ ...light, dist: camera.position.distanceToSquared(light.lamp.position) }))
-      .sort((a, b) => a.dist - b.dist);
-    const chandelier = nearest.find(({ f }) => {
-      if (f.categoryId !== 'lamp-chandelier') return false;
-      const room = roomAt(doc, f.levelId, f.position);
-      return (
-        room &&
-        room ===
-          roomAt(doc, f.levelId, {
-            x: metersToMm(camera.position.x),
-            y: metersToMm(camera.position.z),
-          })
-      );
-    });
-    let count = 0;
-    for (const light of nearest) {
-      const shadow = light === chandelier;
-      if (shadow !== light.lamp.castShadow) gl.shadowMap.needsUpdate = true;
-      light.lamp.castShadow = shadow;
-      light.lamp.visible = shadow || count++ < 8;
+  }, [group, lights, strips, stripState, invalidate, scene]);
+  useFrame(({ camera, gl, scene: frameScene }) => {
+    const eye = viewPosition(frameScene, camera);
+    if (previous.equals(eye)) return;
+    previous.copy(eye);
+    const hide = hideUpper(doc, activeLevelId, eye);
+    const visible = new Set<string>();
+    let room: string | undefined;
+    for (const { level, upper } of shown) {
+      if (upper && hide) continue;
+      visible.add(level.id);
+      room = cameraRoom(doc, level.id, eye) ?? room;
+    }
+    const { regular, shadow } = budgetFixtureLights(lights, eye, visible, room);
+    const activeLamps = new Set(regular);
+    for (const light of lights) {
+      const castsShadow = light === shadow;
+      const { lamp } = light;
+      if (castsShadow !== lamp.castShadow) gl.shadowMap.needsUpdate = true;
+      switchLamp(lamp, castsShadow, castsShadow || activeLamps.has(light));
+    }
+    const activeStrips = new Set(nearestFixtures(strips, eye, visible).slice(0, 4));
+    for (const strip of strips) {
+      switchStrip(group, strip.lamp, activeStrips.has(strip), stripState.ready);
     }
   });
   return <primitive object={group} />;

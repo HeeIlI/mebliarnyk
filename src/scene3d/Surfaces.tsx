@@ -1,14 +1,51 @@
-import { memo, useRef } from 'react';
+import { viewPosition } from './renderStill';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { extend, useFrame } from '@react-three/fiber';
 import { ExtrudeGeometry, ShapeGeometry, type Group } from 'three';
 import { mmToMeters as m, type ProjectDocument } from '@/domain';
 import { roomFloorPolygon, roomPolygon, roomCeilingHeightMm, ceilingZonePolygon } from '@/geometry';
 import { contour } from './model/structure';
 import { showCeiling } from './model/levels';
+import { slabGeometry } from './model/slab';
 import type { Assets } from './model/assets';
 import type { Preset } from './model/camera';
 
 extend({ ShapeGeometry, ExtrudeGeometry });
+type SlabProps = { doc: ProjectDocument; assets: Assets; ghost: boolean };
+
+export const LevelSlab = memo(
+  function LevelSlab({ doc, assets, ghost }: SlabProps) {
+    const level = doc.levels[Object.values(doc.rooms)[0]?.levelId ?? ''];
+    const geometry = useMemo(
+      () =>
+        level
+          ? slabGeometry(
+              Object.keys(doc.rooms).map((id) => roomPolygon(doc, id)),
+              level.slabMm,
+            )
+          : null,
+      [doc, level],
+    );
+    useEffect(() => () => geometry?.dispose(), [geometry]);
+    if (!level || !geometry) return null;
+    return (
+      <mesh
+        geometry={geometry}
+        rotation={[-Math.PI / 2, 0, 0]}
+        material={assets.finish(ghost ? 'ghost' : 'slab')}
+        position={[0, -m(level.slabMm) - 0.002, 0]}
+        receiveShadow={!ghost}
+      />
+    );
+  },
+  (a, b) =>
+    a.assets === b.assets &&
+    a.ghost === b.ghost &&
+    a.doc.rooms === b.doc.rooms &&
+    a.doc.nodes === b.doc.nodes &&
+    a.doc.levels === b.doc.levels,
+);
+
 type Props = { doc: ProjectDocument; id: string; assets: Assets; preset: Preset; ghost: boolean };
 export const Surfaces = memo(
   function Surfaces({ doc, id, assets, preset, ghost }: Props) {
@@ -17,8 +54,9 @@ export const Surfaces = memo(
     const level = room && doc.levels[room.levelId];
     const height = roomCeilingHeightMm(doc, id);
     const elevation = m(level?.elevationMm ?? 0);
-    useFrame(({ camera, gl }) => {
-      const visible = showCeiling(camera.position.y, elevation, height, preset);
+    useFrame(({ camera, gl, scene: frameScene }) => {
+      const eye = viewPosition(frameScene, camera);
+      const visible = showCeiling(eye.y, elevation, height, preset);
       if (ceiling.current && visible !== ceiling.current.visible) {
         ceiling.current.visible = visible;
         gl.shadowMap.needsUpdate = true;
@@ -29,16 +67,6 @@ export const Surfaces = memo(
     const finish = (key: string) => assets.finish(ghost ? 'ghost' : key);
     return (
       <>
-        <mesh
-          rotation={[-Math.PI / 2, 0, 0]}
-          material={finish('slab')}
-          position={[0, -m(level.slabMm) - 0.002, 0]}
-          receiveShadow={!ghost}
-        >
-          <extrudeGeometry
-            args={[contour(roomPolygon(doc, id)), { depth: m(level.slabMm), bevelEnabled: false }]}
-          />
-        </mesh>
         <mesh
           rotation={[-Math.PI / 2, 0, 0]}
           material={finish(room.floorMaterialId ?? 'floor')}

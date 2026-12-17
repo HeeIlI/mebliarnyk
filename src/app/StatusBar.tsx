@@ -47,7 +47,7 @@ export function StatusBar({ total }: { total: ReactNode }) {
       </span>
       {total}
       <span className="scale">Масштаб {Math.round((scale / 0.1) * 100)}%</span>
-      <span className="version">Білд 2A · {__APP_VERSION__}</span>
+      <span className="version">Білд 2B · {__APP_VERSION__}</span>
     </footer>
   );
 }

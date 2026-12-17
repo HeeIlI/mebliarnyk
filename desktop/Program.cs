@@ -79,6 +79,7 @@ internal sealed class EditorWindow : Form
             web.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All, CoreWebView2WebResourceRequestSourceKinds.All);
             web.WebResourceRequested += Serve;
             web.WebMessageReceived += Receive;
+            web.DownloadStarting += SaveRender;
             var loaded = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             web.NavigationCompleted += (_, a) => loaded.TrySetResult(a.IsSuccess);
             web.Navigate(Home);
@@ -111,13 +112,46 @@ internal sealed class EditorWindow : Form
         {
             ".html" => "text/html; charset=utf-8", ".css" => "text/css; charset=utf-8",
             ".js" => "text/javascript; charset=utf-8", ".json" => "application/json",
+            ".glb" => "model/gltf-binary", ".webp" => "image/webp", ".png" => "image/png",
+            ".jpg" or ".jpeg" => "image/jpeg", ".ktx2" => "image/ktx2", ".wasm" => "application/wasm",
             ".svg" => "image/svg+xml", _ => "application/octet-stream"
         };
         var bytes = new MemoryStream();
         using (stream) stream.CopyTo(bytes);
         bytes.Position = 0;
         args.Response = env.CreateWebResourceResponse(bytes, 200, "OK",
-            $"Content-Type: {mime}\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'");
+            $"Content-Type: {mime}\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'");
+    }
+
+    void SaveRender(object? sender, CoreWebView2DownloadStartingEventArgs args)
+    {
+        var operation = args.DownloadOperation;
+        if (operation.MimeType != "image/png" || !operation.Uri.StartsWith("blob:https://mebliarnyk.invalid/", StringComparison.Ordinal))
+        {
+            args.Cancel = true;
+            return;
+        }
+        var deferral = args.GetDeferral();
+        args.Handled = true;
+        BeginInvoke(() =>
+        {
+            try
+            {
+                using var dialog = new SaveFileDialog {
+                    Title = "Зберегти рендер", FileName = $"Меблярник-{DateTime.Now:yyyy-MM-dd-HHmmss}.png",
+                    Filter = "Зображення PNG (*.png)|*.png", DefaultExt = "png", OverwritePrompt = true
+                };
+                if (checking) args.ResultFilePath = Path.Combine(folder, "render.png");
+                else if (dialog.ShowDialog(this) == DialogResult.OK) args.ResultFilePath = dialog.FileName;
+                else args.Cancel = true;
+            }
+            catch (Exception error) {
+                args.Cancel = true;
+                if (checking) Fail(error);
+                else MessageBox.Show(this, "Не вдалося зберегти знімок.", Title);
+            }
+            finally { deferral.Complete(); }
+        });
     }
 
     void Receive(object? sender, CoreWebView2WebMessageReceivedEventArgs args)

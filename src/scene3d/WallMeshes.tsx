@@ -1,3 +1,4 @@
+import { viewPosition } from './renderStill';
 import { useMemo, useRef, useLayoutEffect, memo } from 'react';
 import { extend, useFrame } from '@react-three/fiber';
 import { Group } from 'three';
@@ -98,14 +99,12 @@ function Walls({
       boxes: new Map(solids.map((s) => [s.wallId, mapWall(doc, s.wallId)])),
     };
   }, [nodes, doc, levelId]);
-  useFrame(({ camera, gl }) => {
+  useFrame(({ camera, gl, scene: frameScene, viewport }) => {
+    const eye = viewPosition(frameScene, camera);
     if (!group.current) return;
     const { center, boxes, signs } = layout;
-    const bucket = mode === 'cutaway' ? wallCameraBucket(camera.position, center) : -1;
-    const distance =
-      mode === 'cutaway'
-        ? Math.hypot(camera.position.x - center[0], camera.position.z - center[1])
-        : 0;
+    const bucket = mode === 'cutaway' ? wallCameraBucket(eye, center) : -1;
+    const distance = mode === 'cutaway' ? Math.hypot(eye.x - center[0], eye.z - center[1]) : 0;
     const last = previous.current;
     if (
       last.layout === layout &&
@@ -124,7 +123,8 @@ function Walls({
         const visible = part.name === 'low' ? low : !low;
         if (part.visible !== visible) {
           part.visible = visible;
-          gl.shadowMap.needsUpdate = true;
+          // Reuse the last shadow map during draft drags. Camera refreshes it on release.
+          if (gl.getPixelRatio() >= viewport.dpr) gl.shadowMap.needsUpdate = true;
         }
       }
     }

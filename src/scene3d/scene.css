@@ -27,7 +27,8 @@
   padding: 3px;
   border-radius: 10px;
 }
-.scene-presets button {
+.scene-presets > button,
+.scene-options button {
   border: 0;
   padding: 6px 9px;
   color: var(--ink);
@@ -55,10 +56,71 @@
   white-space: normal;
 }
 .scene-view {
-  container-type: inline-size;
+  container-type: size;
+}
+.scene-presets {
+  width: max-content;
+  max-width: calc(100% - 12px);
+  flex-wrap: wrap;
+  justify-content: center;
+  box-shadow: var(--shadow);
+}
+.scene-presets button.primary {
+  background: var(--accent);
+  color: var(--surface);
+}
+.scene-options {
+  position: absolute;
+  top: calc(100% + 6px);
+  width: min(290px, 96cqw);
+  max-height: calc(100cqh - 110px);
+  overflow: auto;
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.scene-options fieldset {
+  margin: 0;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.scene-options legend {
+  font-size: var(--small);
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.scene-options fieldset div {
+  display: flex;
+  background: var(--paper);
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+.scene-options button {
+  flex: 1;
+}
+.still-dialog select {
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  padding: 10px;
+}
+.still-dialog progress {
+  width: 100%;
+  margin-top: 14px;
+  accent-color: var(--accent);
 }
 @container (width < 195px) {
   .scene-presets {
     flex-direction: column;
+  }
+  .scene-options {
+    max-height: calc(100cqh - 185px);
+    align-self: center;
   }
 }

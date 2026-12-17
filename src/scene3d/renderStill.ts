@@ -1,3 +1,4 @@
+import { Vector3 } from 'three';
 import { ready } from './model/ready';
 import type { Camera, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 export type StillOptions = {
@@ -9,27 +10,52 @@ export type StillOptions = {
   signal?: AbortSignal;
   onProgress?: (ratio: number) => void;
 };
-export type CaptureSettings = Pick<StillOptions, 'preset' | 'quality'>;
-let active:
-  | {
-      lightPreset: 'day' | 'evening';
-      configure: (settings: CaptureSettings | null) => void;
-      gl: WebGLRenderer;
-      scene: Scene;
-      camera: Camera;
-      invalidate: () => void;
-    }
-  | undefined;
-export function bindRenderer(context: NonNullable<typeof active>) {
-  active = context;
+export type CaptureSettings = Pick<StillOptions, 'preset' | 'quality'> & { eye?: Vector3 };
+
+export function viewPosition(scene: Scene, camera: Camera): Vector3 {
+  const capture = scene.userData.captureReady as CaptureSettings | undefined;
+  return capture?.eye ?? camera.position;
+}
+type RendererContext = {
+  lightPreset: 'day' | 'evening';
+  configure: (settings: CaptureSettings | null) => void;
+  gl: WebGLRenderer;
+  scene: Scene;
+  camera: Camera;
+  invalidate: () => void;
+};
+let active: (RendererContext & { lifetime: AbortController }) | undefined;
+let running = false;
+
+export function bindRenderer(context: RendererContext) {
+  const binding = { ...context, lifetime: new AbortController() };
+  const close = (controller: AbortController) => controller.abort(Error('Вікно 3D закрито'));
+  if (active) close(active.lifetime);
+  active = binding;
   return () => {
-    if (active === context) active = undefined;
+    if (active === binding) active = undefined;
+    close(binding.lifetime);
   };
 }
-let running = false;
-export async function renderStill(options: StillOptions) {
-  const { width, height, signal } = options;
+
+export function nextFrameOrAbort(signal?: AbortSignal) {
   signal?.throwIfAborted();
+  return new Promise<void>((resolve) => {
+    const frame = requestAnimationFrame(() => {
+      signal?.removeEventListener('abort', abort);
+      resolve();
+    });
+    function abort() {
+      cancelAnimationFrame(frame);
+      resolve();
+    }
+    signal?.addEventListener('abort', abort, { once: true });
+  });
+}
+
+export async function renderStill(options: StillOptions) {
+  const { width, height } = options;
+  options.signal?.throwIfAborted();
   if (
     !Number.isInteger(width) ||
     !Number.isInteger(height) ||
@@ -41,30 +67,35 @@ export async function renderStill(options: StillOptions) {
     throw new RangeError('Неприпустимий розмір знімка');
   const context = active;
   if (!context || running) throw Error('Відкрийте 3D та дочекайтеся завершення рендера.');
+  const signal = options.signal
+    ? AbortSignal.any([options.signal, context.lifetime.signal])
+    : context.lifetime.signal;
   running = true;
+  let configured = false;
   try {
     const { capture } = await import('./scene3d-render');
     signal?.throwIfAborted();
     const settings: CaptureSettings = {
       quality: options.quality ?? 'high',
+      eye: options.camera?.getWorldPosition(new Vector3()),
       preset: options.preset ?? context.lightPreset,
     };
+    configured = true;
     context.configure(settings);
     do {
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-      signal?.throwIfAborted();
-    } while (
-      active === context &&
-      (context.scene.userData.captureReady !== settings || !ready(context.scene))
-    );
-    if (context !== active) throw Error('Вікно 3D закрито');
+      await nextFrameOrAbort(signal);
+      signal.throwIfAborted();
+    } while (context.scene.userData.captureReady !== settings || !ready(context.scene));
     return await capture(context.gl, context.scene, options.camera ?? context.camera, {
       ...options,
       ...settings,
+      signal,
     });
   } finally {
     running = false;
-    context.configure(null);
-    context.invalidate();
+    if (configured) {
+      context.configure(null);
+      context.invalidate();
+    }
   }
 }
