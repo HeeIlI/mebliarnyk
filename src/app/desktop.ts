@@ -17,13 +17,37 @@ export function desktopExport(file: { name: string; text: string }) {
 }
 export function onDesktopClose(flush: () => Promise<boolean>) {
   const listener = (e: Event) => {
-    if ((e as MessageEvent<unknown>).data !== 'close') return;
+    const data = (e as MessageEvent<unknown>).data;
+    let id: string | undefined;
+    if (data !== 'close') {
+      if (
+        !data ||
+        typeof data !== 'object' ||
+        !('type' in data) ||
+        data.type !== 'close' ||
+        !('id' in data) ||
+        typeof data.id !== 'string'
+      )
+        return;
+      id = data.id;
+    }
     if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
     void flush().then(
-      (saved) => bridge?.postMessage({ type: 'close', saved }),
-      () => bridge?.postMessage({ type: 'close', saved: false }),
+      (saved) => bridge?.postMessage({ type: 'close', id, saved }),
+      () => bridge?.postMessage({ type: 'close', id, saved: false }),
     );
   };
   bridge?.addEventListener('message', listener);
   return () => bridge?.removeEventListener('message', listener);
+}
+
+export function desktopMessage(message: object) {
+  bridge?.postMessage(message);
+}
+
+export function onDesktopMessage(receive: (data: unknown) => void) {
+  if (!bridge) return;
+  const listener = (event: Event) => receive((event as MessageEvent<unknown>).data);
+  bridge.addEventListener('message', listener);
+  return () => bridge.removeEventListener('message', listener);
 }

@@ -13,6 +13,7 @@ import { handleKey } from './hotkeys/hotkeys';
 import { Toolbar } from './Toolbar';
 import { StatusBar } from './StatusBar';
 import { onDesktopClose } from './desktop';
+import { UpdateNotice } from './UpdateNotice';
 import './app.css';
 
 const ui = useTransientStore.getState;
@@ -125,6 +126,7 @@ export function Shell({
   return (
     <div className="app">
       <Toolbar />
+      <UpdateNotice />
       {conflict && (
         <div className="conflict">
           Проєкт відкрито в іншій вкладці. Зміни тут можуть перезаписати іншу вкладку
