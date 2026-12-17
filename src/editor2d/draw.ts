@@ -45,27 +45,27 @@ export function drawFurniture(
   }
   g.lineWidth = 1;
   g.strokeStyle = c.seam;
-  panel(0, 0, 1, 1, c.fabric[f.kind]);
+  panel(0, 0, 1, 1, c.fabric[f.categoryId] ?? c.fabric.custom);
   if (Math.min(w, h) > 12) {
-    if (f.kind === 'sofa') {
+    if (f.categoryId === 'sofa') {
       panel(0.1, 0.04, 0.8, 0.23, c.shine);
       panel(0.1, 0.27, 0.4, 0.68, c.shine);
       panel(0.5, 0.27, 0.4, 0.68, c.shine);
       panel(0.015, 0.05, 0.085, 0.9, c.shade);
       panel(0.9, 0.05, 0.085, 0.9, c.shade);
-    } else if (f.kind === 'bed') {
+    } else if (f.categoryId === 'bed') {
       panel(0.045, 0.045, 0.435, 0.19, c.white);
       panel(0.52, 0.045, 0.435, 0.19, c.white);
       panel(0.025, 0.25, 0.95, 0.72, c.shine);
       panel(0.025, 0.25, 0.95, 0.12, c.shine);
-    } else if (f.kind === 'chair') {
+    } else if (f.categoryId === 'chair') {
       panel(0.02, 0.02, 0.96, 0.2, c.shade);
       panel(0.08, 0.22, 0.84, 0.72, c.shine);
-    } else if (f.kind === 'wardrobe') {
+    } else if (f.categoryId === 'wardrobe') {
       panel(0.02, 0.04, 0.47, 0.92, c.shine, 1);
       panel(0.51, 0.04, 0.47, 0.92, c.shine, 1);
       panel(0.42, 0.8, 0.16, 0.08, c.shade);
-    } else if (f.kind === 'table') panel(0.035, 0.055, 0.93, 0.89, c.shine);
+    } else if (f.categoryId === 'table') panel(0.035, 0.055, 0.93, 0.89, c.shine);
   }
   g.strokeStyle = collision ? c.danger : selected ? c.accent : c.secondary;
   g.lineWidth = collision || selected ? 2.5 : 1;

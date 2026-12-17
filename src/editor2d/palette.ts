@@ -1,5 +1,7 @@
 // Canvas drawing tokens. Canvas2D does not resolve CSS variables.
 export const palette = {
+  paper: '#f6f7f2',
+  guide: '#bf3971',
   major: '#c6d5cf',
   minor: '#e3e9e5',
   wall: '#445750',
@@ -22,5 +24,5 @@ export const palette = {
     wardrobe: '#ddcbb0',
     table: '#eddbbb',
     custom: '#d7dcd8',
-  },
+  } as Record<string, string> & { custom: string },
 };

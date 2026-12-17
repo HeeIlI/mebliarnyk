@@ -1,16 +1,9 @@
 import { memo, useLayoutEffect, useRef } from 'react';
 import type Konva from 'konva';
-import { formatAreaM2, formatLengthM } from '@/domain';
-import {
-  normalizeDeg,
-  polygonAreaMm2,
-  roomBounds,
-  roomInnerPolygon,
-  selectWarnings,
-  snapAngle,
-} from '@/geometry';
+import { formatLengthM } from '@/domain';
+import { normalizeDeg, selectWarnings, snapAngle } from '@/geometry';
 import { commandMessages, updateFurniture, useDocumentStore, useTransientStore } from '@/state';
-import { Layer, Line, Rect, Shape, Text, Transformer } from './konva';
+import { Layer, Rect, Shape, Text, Transformer } from './konva';
 import { drawFurniture, drawGrid } from './draw';
 import { palette as c } from './palette';
 import { px, worldToScreen, type normalizeRect, type Size, type Viewport } from './viewport';
@@ -84,93 +77,13 @@ export function Preview({ v, rect }: { v: Viewport; rect: ReturnType<typeof norm
     </>
   );
 }
-const RoomFloor = memo(function RoomFloor({ v, id }: Entity) {
-  const room = useDocumentStore((s) => s.doc.rooms[id]);
-  const selected = useTransientStore((s) => s.selection[0] === id);
-  if (!room) return null;
-  const { doc } = useDocumentStore.getState();
-  const { minX, minY, maxX, maxY } = roomBounds(doc, id);
-  const rect = { x: minX, y: minY, widthMm: maxX - minX, depthMm: maxY - minY };
-  const { x, y } = worldToScreen(v, rect),
-    w = px(v, rect.widthMm),
-    h = px(v, rect.depthMm);
-  return (
-    <>
-      <Rect
-        {...shape}
-        name="room"
-        id={id}
-        x={x}
-        y={y}
-        width={w}
-        height={h}
-        fill={selected ? c.selected : c.floor}
-      />
-      {w > 45 && h > 44 && (
-        <>
-          <Text
-            {...label}
-            x={x + 4}
-            y={y + Math.min(h / 2, 38) - 18}
-            width={w - 8}
-            fontStyle="bold"
-            fontSize={14}
-            text={room.name}
-          />
-          <Text
-            {...label}
-            x={x + 4}
-            y={y + Math.min(h / 2, 38) + 3}
-            width={w - 8}
-            fill={c.secondary}
-            text={formatAreaM2(polygonAreaMm2(roomInnerPolygon(doc, id)))}
-          />
-        </>
-      )}
-      {selected && <Dimensions v={v} rect={rect} />}
-    </>
-  );
-});
-export const Structure = memo(function Structure({ v }: View) {
-  const rooms = useDocumentStore((s) => s.doc.rooms);
-  const walls = useDocumentStore((s) => s.doc.walls);
-  const nodes = useDocumentStore((s) => s.doc.nodes);
-  return (
-    <>
-      <Layer>
-        {Object.keys(rooms).map((id) => (
-          <RoomFloor v={v} key={id} id={id} />
-        ))}
-      </Layer>
-      <Layer listening={false}>
-        {Object.values(walls).map((wall) => {
-          const a = nodes[wall.startNodeId]?.position,
-            b = nodes[wall.endNodeId]?.position;
-          if (!a || !b) return null;
-          const start = worldToScreen(v, a),
-            end = worldToScreen(v, b);
-          return (
-            <Line
-              {...shape}
-              key={wall.id}
-              points={[start.x, start.y, end.x, end.y]}
-              stroke={c.wall}
-              strokeWidth={Math.max(1, px(v, wall.thicknessMm))}
-              lineCap="square"
-            />
-          );
-        })}
-      </Layer>
-    </>
-  );
-});
-
 const Item = memo(function Item({ id, v }: Entity) {
   const item = useDocumentStore((s) => s.doc.furniture[id]);
-  const selected = useTransientStore((s) => s.selection[0] === id);
+  const selected = useTransientStore((s) => s.selection.includes(id));
   const collision = useDocumentStore((s) => selectWarnings(s.doc).collisions.has(id));
   const outside = useDocumentStore((s) => selectWarnings(s.doc).outside.has(id));
-  if (!item) return null;
+  const ceiling = useTransientStore((s) => s.mode === 'ceiling');
+  if (!item || item.hidden || (ceiling && item.mount === 'ceiling')) return null;
   const w = px(v, item.widthMm),
     h = px(v, item.depthMm);
   return (
@@ -184,7 +97,9 @@ const Item = memo(function Item({ id, v }: Entity) {
       height={h}
       offsetX={w / 2}
       offsetY={h / 2}
-      fill={c.fabric[item.kind]}
+      opacity={ceiling ? 0.28 : 1}
+      listening={!ceiling && !item.locked}
+      fill={c.fabric[item.categoryId] ?? c.fabric.custom}
       sceneFunc={(ctx) => drawFurniture(ctx, item, w, h, selected, collision, outside)}
       hitFunc={(ctx, node) => {
         ctx.beginPath();
@@ -196,27 +111,32 @@ const Item = memo(function Item({ id, v }: Entity) {
     />
   );
 });
-export const FurnitureLayer = memo(function FurnitureLayer({ v }: View) {
+export const FurnitureLayer = memo(function FurnitureLayer({
+  v,
+  levelId,
+}: View & { levelId: string }) {
   const items = useDocumentStore((s) => s.doc.furniture);
   return (
     <Layer>
-      {Object.keys(items).map((id) => (
-        <Item id={id} key={id} v={v} />
-      ))}
+      {Object.keys(items)
+        .filter((id) => items[id]?.levelId === levelId)
+        .map((id) => (
+          <Item id={id} key={id} v={v} />
+        ))}
     </Layer>
   );
 });
 
 const angles = Array.from({ length: 24 }, (_, i) => i * 15);
 export function RotateHandle() {
-  const id = useTransientStore((s) => s.selection[0]);
-  const enabled = useTransientStore((s) => s.tool === 'select');
+  const id = useTransientStore((s) => (s.selection.length === 1 ? s.selection[0] : undefined));
+  const enabled = useTransientStore((s) => s.tool === 'select' && s.mode !== 'ceiling');
   const item = useDocumentStore((s) => (id ? s.doc.furniture[id] : undefined));
   const ref = useRef<Konva.Transformer>(null);
   const cancelled = useRef(false);
   useLayoutEffect(() => {
     const handle = ref.current;
-    if (!enabled || !item || !handle) return;
+    if (!enabled || !item || item.locked || !handle) return;
     const node = handle
       .getStage()
       ?.findOne((n: Konva.Node) => n.name() === 'item' && n.id() === item.id);
@@ -239,7 +159,7 @@ export function RotateHandle() {
       window.removeEventListener('keyup', key);
     };
   }, [enabled, item]);
-  if (!enabled || !item) return null;
+  if (!enabled || !item || item.locked) return null;
   return (
     <Transformer
       ref={ref}

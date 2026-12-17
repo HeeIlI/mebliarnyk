@@ -2,7 +2,7 @@ import { memo, useMemo, useState } from 'react';
 import { computeBudget } from '@/budget';
 import { Catalog } from '@/catalog';
 import { formatAreaM2, formatLengthM, formatMoney, mmToCm, type Furniture } from '@/domain';
-import { polygonAreaMm2, roomBounds, roomInnerPolygon, selectWarnings } from '@/geometry';
+import { roomAreaMm2, roomBounds, selectWarnings } from '@/geometry';
 import {
   addFurniture,
   commandMessages,
@@ -23,17 +23,28 @@ import { parseAngle, parseCm, presets } from './inputs';
 import './panels.css';
 
 const ui = useTransientStore.getState;
-function add(input: Omit<Furniture, 'id' | 'position' | 'rotationDeg'>) {
+function add(
+  input: Omit<Furniture, 'id' | 'position' | 'rotationDeg' | 'levelId' | 'mount' | 'elevationMm'>,
+) {
   const { selection, viewCenter } = ui(),
     [active] = selection;
   const doc = getDocument();
-  const roomId = active && doc.rooms[active] ? active : Object.keys(doc.rooms)[0];
+  const levelId =
+    ui().activeLevelId ?? Object.values(doc.levels).sort((a, b) => a.order - b.order)[0]?.id;
+  if (!levelId) return;
+  const roomId =
+    active && doc.rooms[active]?.levelId === levelId
+      ? active
+      : Object.values(doc.rooms).find((r) => r.levelId === levelId)?.id;
   const box = roomId ? roomBounds(doc, roomId) : null;
   const { x, y } = box
     ? { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 }
     : viewCenter;
   const result = addFurniture({
     ...input,
+    levelId,
+    mount: 'floor',
+    elevationMm: 0,
     rotationDeg: 0,
     position: { x: Math.round(x), y: Math.round(y) },
   });
@@ -63,8 +74,13 @@ function Library() {
         ) : (
           <div className="presets">
             {presets.map((p) => (
-              <Button key={p.kind} aria-label={p.name} title={dimensions(p)} onClick={() => add(p)}>
-                <FurnitureArt kind={p.kind} />
+              <Button
+                key={p.categoryId}
+                aria-label={p.name}
+                title={dimensions(p)}
+                onClick={() => add(p)}
+              >
+                <FurnitureArt kind={p.categoryId} />
                 <strong>{p.name}</strong>
                 <small>{dimensions(p)}</small>
               </Button>
@@ -118,23 +134,27 @@ const ObjectRow = memo(function ObjectRow({
 function Objects() {
   const rooms = useDocumentStore((s) => s.doc.rooms);
   const furniture = useDocumentStore((s) => s.doc.furniture);
+  const level = useTransientStore((s) => s.activeLevelId);
+  const nodes = useDocumentStore((s) => s.doc.nodes);
   const rows = useMemo(
     () =>
-      Object.values(rooms).map((room) => {
-        const b = roomBounds(getDocument(), room.id);
-        return (
-          <ObjectRow
-            key={room.id}
-            id={room.id}
-            name={room.name}
-            size={formatLengthM(b.maxX - b.minX) + ' × ' + formatLengthM(b.maxY - b.minY)}
-            room
-          />
-        );
-      }),
-    [rooms],
+      Object.values(rooms)
+        .filter((r) => !level || r.levelId === level)
+        .map((room) => {
+          const b = roomBounds({ ...getDocument(), nodes }, room.id);
+          return (
+            <ObjectRow
+              key={room.id}
+              id={room.id}
+              name={room.name}
+              size={formatLengthM(b.maxX - b.minX) + ' × ' + formatLengthM(b.maxY - b.minY)}
+              room
+            />
+          );
+        }),
+    [rooms, level, nodes],
   );
-  const items = Object.values(furniture);
+  const items = Object.values(furniture).filter((f) => !level || f.levelId === level);
   return (
     <Panel title="Об’єкти на плані" icon="list">
       {!rows.length && !items.length ? (
@@ -211,9 +231,19 @@ function Properties() {
   const item = useDocumentStore((s) => (id ? s.doc.furniture[id] : undefined));
   const room = useDocumentStore((s) => (id ? s.doc.rooms[id] : undefined));
   const epoch = useDocumentStore((s) => s.epoch);
+  const areasChanged = useDocumentStore((s) => s.doc.nodes);
+  const thicknessChanged = useDocumentStore((s) => s.doc.walls);
   const area = useMemo(
-    () => (room ? formatAreaM2(polygonAreaMm2(roomInnerPolygon(getDocument(), room.id))) : null),
-    [room],
+    () =>
+      room
+        ? formatAreaM2(
+            roomAreaMm2(
+              { ...getDocument(), nodes: areasChanged, walls: thicknessChanged },
+              room.id,
+            ),
+          )
+        : null,
+    [room, areasChanged, thicknessChanged],
   );
   return (
     <Panel title="Властивості" icon="edit">

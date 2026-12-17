@@ -84,3 +84,52 @@
     padding: 8px;
   }
 }
+
+.plan-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  max-width: calc(100% - 20px);
+}
+.plan-tools button,
+.plan-tools select,
+.plan-wall-length {
+  background: var(--surface);
+  color: var(--ink);
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 12px;
+}
+.plan-tools button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--surface);
+}
+.plan-tool-hint {
+  position: absolute;
+  bottom: 52px;
+  right: 12px;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  pointer-events: none;
+}
+.plan-wall-length {
+  position: absolute;
+  max-width: 90%;
+  transform: translate(-50%, 6px);
+  box-shadow: 0 3px 14px #0002;
+}
+.plan-wall-length input {
+  field-sizing: content;
+  min-width: 4ch;
+  margin-left: 6px;
+}

@@ -1,6 +1,6 @@
 import { type ReactNode, useMemo } from 'react';
 import { formatAreaM2 } from '@/domain';
-import { polygonAreaMm2, roomInnerPolygon, selectWarnings } from '@/geometry';
+import { roomAreaMm2, selectWarnings } from '@/geometry';
 import { getDocument, useTransientStore, useDocumentStore } from '@/state';
 import { Icon } from '@/ui';
 const saves = {
@@ -14,15 +14,19 @@ export function StatusBar({ total }: { total: ReactNode }) {
   const save = useTransientStore((s) => s.saveStatus);
   const scale = useTransientStore((s) => s.scale);
   const rooms = useDocumentStore((s) => s.doc.rooms);
+  const areasChanged = useDocumentStore((s) => s.doc.nodes);
+  const thicknessChanged = useDocumentStore((s) => s.doc.walls);
   const area = useMemo(
     () =>
       formatAreaM2(
         Object.keys(rooms).reduce(
-          (sum, id) => sum + polygonAreaMm2(roomInnerPolygon(getDocument(), id)),
+          (sum, id) =>
+            sum +
+            roomAreaMm2({ ...getDocument(), nodes: areasChanged, walls: thicknessChanged }, id),
           0,
         ),
       ),
-    [rooms],
+    [rooms, areasChanged, thicknessChanged],
   );
   const count = useDocumentStore((s) => Object.keys(s.doc.furniture).length);
   const alerts = useDocumentStore((s) => selectWarnings(s.doc).count);
@@ -43,7 +47,7 @@ export function StatusBar({ total }: { total: ReactNode }) {
       </span>
       {total}
       <span className="scale">Масштаб {Math.round((scale / 0.1) * 100)}%</span>
-      <span className="version">v0.1.0 · {__APP_VERSION__}</span>
+      <span className="version">Білд 2A · {__APP_VERSION__}</span>
     </footer>
   );
 }

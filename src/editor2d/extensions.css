@@ -1,0 +1,76 @@
+.plan-extra {
+  position: absolute;
+  bottom: 14px;
+  left: 12px;
+  max-width: calc(100% - 148px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 4px;
+  box-shadow: 0 3px 14px #182a3510;
+  font-size: 12px;
+  color: var(--ink);
+}
+.plan-extra :is(button, input, select) {
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  min-height: 30px;
+  font: inherit;
+  max-width: 100%;
+  padding: 4px 7px;
+}
+.plan-extra button:hover,
+.plan-extra button[aria-pressed='true'],
+.plan-extra button[aria-expanded='true'] {
+  background: var(--accent);
+  color: var(--surface);
+}
+.plan-extra input[type='number'] {
+  width: 82px;
+}
+.plan-extra form,
+.plan-extra label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.underlay-options {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: min(300px, 85vw);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 10px;
+  border-radius: 12px;
+  box-shadow: 0 8px 26px #162b4024;
+}
+.underlay-options :is(label, select) {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.underlay-options input {
+  min-width: 0;
+}
+
+.plan-extra input[type='checkbox'] {
+  min-height: 0;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+}
+.plan-extra label {
+  white-space: nowrap;
+}
+.plan-extra select {
+  max-width: 145px;
+}

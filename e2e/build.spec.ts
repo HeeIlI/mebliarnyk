@@ -78,7 +78,7 @@ async function createRoom(page: Page) {
 async function sofa(page: Page) {
   await button(page, 'Диван').click();
   await expect(page.getByLabel('Ширина, см')).toHaveValue('220');
-  expect(await items(page)).toMatchObject([{ kind: 'sofa', widthMm: 2200 }]);
+  expect(await items(page)).toMatchObject([{ categoryId: 'sofa', widthMm: 2200 }]);
 }
 
 async function editWidth(page: Page) {
@@ -121,6 +121,7 @@ async function moveAndUndo(page: Page) {
 async function addProduct(page: Page) {
   await button(page, 'Каталог').click();
   await page
+    .locator('.catalog')
     .getByRole('button', { name: /Додати .+/ })
     .first()
     .click();

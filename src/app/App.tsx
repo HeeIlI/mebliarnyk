@@ -1,8 +1,12 @@
 import { LeftPanels, RightPanels, BudgetTotal } from './Panels';
 import { lazy, Suspense } from 'react';
-import { Editor2D } from '@/editor2d';
+const Editor2D = lazy(async () => {
+  const editor = await import('@/editor2d');
+  editor.configurePlanImages({ savePlanImage, getBlobUrl });
+  return { default: editor.Editor2D };
+});
 import { useEffect, useState, type ReactNode } from 'react';
-import { initPersistence } from '@/persistence';
+import { initPersistence, savePlanImage, getBlobUrl } from '@/persistence';
 import { getDocument, onCommit, replaceDocument, useTransientStore } from '@/state';
 import { Boundary, Button, Toast } from '@/ui';
 import { handleKey } from './hotkeys/hotkeys';
@@ -151,7 +155,11 @@ export function App() {
           <BudgetTotal />
         </Boundary>
       }
-      plan={<Editor2D />}
+      plan={
+        <Suspense fallback={<div className="problem">Відкриваю план…</div>}>
+          <Editor2D />
+        </Suspense>
+      }
       scene={
         <Suspense fallback={<div className="problem">Завантажую 3D…</div>}>
           <Viewport3D />
