@@ -386,7 +386,7 @@ test('desktop host: cancel export keeps project, close waits for pending save', 
     Object.assign(host, {
       webview: Object.assign(view, {
         postMessage(message: { type: string; id?: string }) {
-          messages.push(message);
+          if (message.type === 'export' || message.type === 'close') messages.push(message);
           if (message.type === 'export')
             view.dispatchEvent(
               new MessageEvent('message', { data: { id: message.id, saved: false } }),
@@ -396,7 +396,10 @@ test('desktop host: cancel export keeps project, close waits for pending save', 
     });
     Object.assign(window, {
       hostMessages: messages,
-      requestAppClose: () => view.dispatchEvent(new MessageEvent('message', { data: 'close' })),
+      requestAppClose: () =>
+        view.dispatchEvent(
+          new MessageEvent('message', { data: { type: 'close', id: 'close-test' } }),
+        ),
     });
   });
   await page.goto('/');
@@ -413,7 +416,9 @@ test('desktop host: cancel export keeps project, close waits for pending save', 
   await editWidth(page);
   await page.getByLabel('Назва проєкту').fill('Перед закриттям');
   await page.evaluate(() => (Reflect.get(window, 'requestAppClose') as () => void)());
-  await expect.poll(messages).toMatchObject([{ type: 'export' }, { type: 'close', saved: true }]);
+  await expect
+    .poll(messages)
+    .toMatchObject([{ type: 'export' }, { type: 'close', id: 'close-test', saved: true }]);
   await reload(page);
   await expect(page.getByLabel('Назва проєкту')).toHaveValue('Перед закриттям');
   expect(await items(page)).toMatchObject([{ widthMm: 2000 }]);
