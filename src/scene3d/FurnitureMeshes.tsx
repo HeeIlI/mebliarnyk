@@ -8,10 +8,18 @@ import type { ProjectDocument } from '@/domain';
 import { useTransientStore } from '@/state';
 import { buildFurnitureBatches, updateFurnitureBatch, type Batch } from './model/furnitureMeshes';
 
-function FurnitureBatch({ assets, batch }: { assets: Assets; batch: Batch }) {
+function FurnitureBatch({
+  assets,
+  batch,
+  ghost,
+}: {
+  assets: Assets;
+  batch: Batch;
+  ghost: boolean;
+}) {
   const { material, castShadow, instances } = batch;
   const capacity = 2 ** Math.ceil(Math.log2(instances.length));
-  const finish = assets.finish(material);
+  const finish = assets.finish(ghost ? 'ghost' : material);
   const [geometry] = useState(() =>
     batch.part.shape === 0 ? assets.cube : geometryFor(batch.part),
   );
@@ -24,10 +32,10 @@ function FurnitureBatch({ assets, batch }: { assets: Assets; batch: Batch }) {
   const mesh = useMemo(() => {
     const result = new InstancedMesh(geometry, finish, capacity);
     result.instanceMatrix.setUsage(DynamicDrawUsage);
-    result.castShadow = castShadow;
-    result.receiveShadow = true;
+    result.castShadow = !ghost && castShadow;
+    result.receiveShadow = !ghost;
     return result;
-  }, [geometry, finish, capacity, castShadow]);
+  }, [geometry, finish, capacity, castShadow, ghost]);
   const invalidate = useThree((state) => state.invalidate);
 
   useLayoutEffect(() => () => mesh.dispose(), [mesh]);
@@ -42,9 +50,11 @@ function FurnitureBatch({ assets, batch }: { assets: Assets; batch: Batch }) {
 export function FurnitureMeshes({
   assets,
   furniture,
+  ghost,
 }: {
   assets: Assets;
   furniture: ProjectDocument['furniture'];
+  ghost: boolean;
 }) {
   const selected = useTransientStore((state) => state.selection);
   const [loaded, setLoaded] = useState(() => new Set<string>());
@@ -62,21 +72,23 @@ export function FurnitureMeshes({
     () =>
       buildFurnitureBatches(
         Object.fromEntries(
-          Object.entries(furniture).filter(([id, item]) => !item.modelId || !loaded.has(id)),
+          Object.entries(furniture).filter(
+            ([id, item]) => ghost || !item.modelId || !loaded.has(id),
+          ),
         ),
         selected,
       ),
-    [furniture, selected, loaded],
+    [furniture, selected, loaded, ghost],
   );
   return (
     <>
       {Object.values(furniture).map((item) =>
-        item.modelId && !item.hidden ? (
+        !ghost && item.modelId && !item.hidden ? (
           <ModelMesh key={item.id + ':' + item.modelId} item={item} assets={assets} ready={ready} />
         ) : null,
       )}
       {batches.map((batch) => (
-        <FurnitureBatch key={batch.key} assets={assets} batch={batch} />
+        <FurnitureBatch ghost={ghost} key={batch.key} assets={assets} batch={batch} />
       ))}
     </>
   );
