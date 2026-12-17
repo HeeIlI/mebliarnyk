@@ -57,12 +57,13 @@ export function FurnitureMeshes({
   ghost: boolean;
 }) {
   const selected = useTransientStore((state) => state.selection);
-  const [loaded, setLoaded] = useState(() => new Set<string>());
+  const [loaded, setLoaded] = useState(() => new Map<string, string>());
   const ready = useCallback(
-    (id: string, value: boolean) =>
+    (id: string, modelId: string, value: boolean) =>
       setLoaded((previous) => {
-        const next = new Set(previous);
-        if (value) next.add(id);
+        if ((previous.get(id) === modelId) === value) return previous;
+        const next = new Map(previous);
+        if (value) next.set(id, modelId);
         else next.delete(id);
         return next;
       }),
@@ -73,7 +74,7 @@ export function FurnitureMeshes({
       buildFurnitureBatches(
         Object.fromEntries(
           Object.entries(furniture).filter(
-            ([id, item]) => ghost || !item.modelId || !loaded.has(id),
+            ([id, item]) => ghost || !item.modelId || loaded.get(id) !== item.modelId,
           ),
         ),
         selected,
@@ -84,7 +85,13 @@ export function FurnitureMeshes({
     <>
       {Object.values(furniture).map((item) =>
         !ghost && item.modelId && !item.hidden ? (
-          <ModelMesh key={item.id + ':' + item.modelId} item={item} assets={assets} ready={ready} />
+          <ModelMesh
+            key={item.id + ':' + item.modelId}
+            item={item}
+            modelId={item.modelId}
+            assets={assets}
+            ready={ready}
+          />
         ) : null,
       )}
       {batches.map((batch) => (

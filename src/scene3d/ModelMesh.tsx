@@ -10,14 +10,16 @@ import type { Assets } from './model/assets';
 
 export function ModelMesh({
   item,
+  modelId,
   assets,
   ready,
 }: {
   item: Furniture;
+  modelId: string;
   assets: Assets;
-  ready: (id: string, loaded: boolean) => void;
+  ready: (id: string, modelId: string, loaded: boolean) => void;
 }) {
-  const url = resolveModel(item.modelId ?? '');
+  const url = resolveModel(modelId);
   const selected = useTransientStore((s) => s.selection.includes(item.id));
   const [source, setSource] = useState<Awaited<ReturnType<typeof acquireModel>['pending']>>();
   const get = useThree((s) => s.get);
@@ -37,7 +39,7 @@ export function ModelMesh({
       (value) => {
         if (active) {
           setSource(value);
-          ready(item.id, true);
+          ready(item.id, modelId, true);
         }
       },
       () => {
@@ -47,9 +49,9 @@ export function ModelMesh({
     return () => {
       active = false;
       handle.release();
-      ready(item.id, false);
+      ready(item.id, modelId, false);
     };
-  }, [url, item.id, ready, get]);
+  }, [url, item.id, modelId, ready, get]);
   const model = useMemo(() => {
     const clone = source?.scene.clone();
     clone?.traverse((node) => {
