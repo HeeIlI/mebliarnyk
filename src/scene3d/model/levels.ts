@@ -41,10 +41,15 @@ export function cameraRoom(doc: ProjectDocument, levelId: string, camera: Camera
   const footprints = roomFootprints.get(doc) ?? buildFootprints(doc);
   roomFootprints.set(doc, footprints);
   return footprints.find(
-    (room) => room.levelId === levelId && height < room.height && insidePolygon(room.polygon, point),
+    (room) =>
+      room.levelId === levelId && height < room.height && insidePolygon(room.polygon, point),
   )?.id;
 }
 
-export function hideUpper(doc: ProjectDocument, activeLevelId: string | null, camera: CameraPosition) {
+export function hideUpper(
+  doc: ProjectDocument,
+  activeLevelId: string | null,
+  camera: CameraPosition,
+) {
   return activeLevelId !== null && cameraRoom(doc, activeLevelId, camera) !== undefined;
 }

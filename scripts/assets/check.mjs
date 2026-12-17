@@ -72,8 +72,7 @@ for (const file of await readdir(root, { recursive: true, withFileTypes: true })
   if (!file.isFile()) continue;
   const path = join(file.parentPath, file.name);
   const key = relative(fileURLToPath(root), path).split(sep).join('/');
-  if (!['manifest.json', 'ATTRIBUTION.md'].includes(key))
-    assert(files.has(key), path);
+  if (!['manifest.json', 'ATTRIBUTION.md'].includes(key)) assert(files.has(key), path);
   total += (await readFile(path)).length;
 }
 assert(total <= 90000000);
