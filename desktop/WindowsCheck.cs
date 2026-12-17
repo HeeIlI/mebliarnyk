@@ -28,6 +28,26 @@ internal sealed class WindowsCheck(CoreWebView2 web, string log)
         await web.ExecuteScriptAsync(button + ".click()");
     }
 
+    public async Task RequestUpdate(bool corrupt)
+    {
+        const string button = "Array.from(document.querySelectorAll('.update-notice button')).find(b => b.textContent.trim() === 'Оновити зараз')";
+        await Wait(button, "Update offer rendered");
+        if (!corrupt)
+        {
+            await web.ExecuteScriptAsync("""
+                const width = document.querySelector('input[aria-label="Ширина, см"]');
+                width.focus();
+                Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(width, '237');
+                width.dispatchEvent(new Event('input', { bubbles: true }));
+                """);
+            await Wait("document.querySelector('input[aria-label=\"Ширина, см\"]')?.value === '237'", "Unsaved width entered");
+        }
+        await web.ExecuteScriptAsync(button + ".click()");
+        if (corrupt) await Wait("document.querySelector('.update-notice [role=alert]')", "Incorrect SHA-256 rejected");
+    }
+
+    public async Task ExportAfterUpdate() => await Click("Експорт");
+
     public async Task Run(bool restore)
     {
         await Wait("document.querySelector('[data-testid=editor2d] canvas')?.width > 100", "2D");

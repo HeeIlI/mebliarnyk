@@ -11,6 +11,7 @@ internal static class Program
     [STAThread]
     static int Main(string[] args)
     {
+        if (args.FirstOrDefault() == "--apply-update") return UpdateFiles.Apply(args);
         ApplicationConfiguration.Initialize();
         using var window = new EditorWindow(args);
         Application.Run(window);
@@ -18,7 +19,7 @@ internal static class Program
     }
 }
 
-internal sealed class EditorWindow : Form
+internal sealed partial class EditorWindow : Form
 {
     const string Home = "https://mebliarnyk.invalid/index.html";
     const string Title = "Меблярник";
@@ -28,15 +29,27 @@ internal sealed class EditorWindow : Form
     readonly string log;
     readonly TaskCompletionSource export = new(TaskCreationOptions.RunContinuationsAsynchronously);
     TaskCompletionSource<bool>? closing;
+    string? closeId;
     bool ready, allowExit;
     public int ExitCode { get; private set; }
 
     public EditorWindow(string[] args)
     {
-        checking = args is ["--verify-write" or "--verify-read", _] && Guid.TryParse(args[1], out _);
-        restore = checking && args[0] == "--verify-read";
-        folder = checking ? Path.Combine(Path.GetTempPath(), "Mebliarnyk", Guid.Parse(args[1]).ToString())
+        var mode = args.FirstOrDefault();
+        checking = (mode is "--verify-write" or "--verify-read" or "--verify-update" or "--verify-update-read" or "--verify-update-corrupt")
+            && args.Length >= 2 && Guid.TryParse(args[1], out _);
+        run = checking ? Guid.Parse(args[1]).ToString() : null;
+        verifyUpdateRead = checking && mode == "--verify-update-read";
+        corruptUpdate = checking && mode == "--verify-update-corrupt";
+        verifyUpdate = checking && (mode == "--verify-update" || corruptUpdate);
+        restore = checking && (mode == "--verify-read" || verifyUpdateRead);
+        folder = run != null ? Path.Combine(Path.GetTempPath(), "Mebliarnyk", run)
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Mebliarnyk");
+        var installedId = verifyUpdateRead ? args.ElementAtOrDefault(2) : mode == "--updated" ? args.ElementAtOrDefault(1) : null;
+        if (Guid.TryParse(installedId, out var id)) installedUpdate = new(Application.ExecutablePath, id);
+        updateFailed = mode == "--update-failed";
+        http = ReleaseUpdates.CreateClient(verifyUpdate ? new UpdateFixture(folder, corruptUpdate) : null);
+        updates = new(http);
         log = Path.Combine(folder, "check.log");
         Text = Title;
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -47,6 +60,13 @@ internal sealed class EditorWindow : Form
         Controls.Add(view);
         Shown += Start;
         FormClosing += BeforeClose;
+        FormClosed += (_, _) =>
+        {
+            lifetime.Cancel();
+            http.Dispose();
+            if (verifyUpdateRead && ExitCode == 0 && export.Task.IsCompletedSuccessfully)
+                File.WriteAllText(Path.Combine(folder, "update-verified"), "ok");
+        };
     }
 
     async void Start(object? sender, EventArgs e)
@@ -86,8 +106,15 @@ internal sealed class EditorWindow : Form
             if (!await loaded.Task.WaitAsync(TimeSpan.FromSeconds(30))) throw new IOException("Не вдалося відкрити редактор.");
             ready = true;
             if (!checking) return;
-            await new WindowsCheck(web, log).Run(restore);
-            if (!restore) await export.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            var check = new WindowsCheck(web, log);
+            await check.Run(restore);
+            if (verifyUpdateRead) await check.ExportAfterUpdate();
+            if (!restore || verifyUpdateRead) await export.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            if (verifyUpdate)
+            {
+                await check.RequestUpdate(corruptUpdate);
+                if (!corruptUpdate) return;
+            }
             Close();
         }
         catch (Exception error) { Fail(error); }
@@ -160,9 +187,14 @@ internal sealed class EditorWindow : Form
         using var json = JsonDocument.Parse(args.WebMessageAsJson);
         var data = json.RootElement;
         if (data.ValueKind != JsonValueKind.Object || !data.TryGetProperty("type", out var type)) return;
-        if (type.GetString() == "close" && data.TryGetProperty("saved", out var saved))
+        if (type.ValueKind != JsonValueKind.String) return;
+        var message = type.GetString();
+        if (message == "close" && closeId != null && data.TryGetProperty("id", out var closeToken)
+            && closeToken.ValueKind == JsonValueKind.String && closeToken.GetString() == closeId
+            && data.TryGetProperty("saved", out var saved))
             closing?.TrySetResult(saved.ValueKind == JsonValueKind.True);
-        if (type.GetString() != "export") return;
+        ReceiveUpdate(data, message);
+        if (message != "export") return;
         var id = data.GetProperty("id").GetString();
         var name = Path.GetFileName(data.GetProperty("name").GetString());
         var text = data.GetProperty("text").GetString();
@@ -182,7 +214,7 @@ internal sealed class EditorWindow : Form
                 DefaultExt = "mebliarnyk.json", OverwritePrompt = true
             };
             if (!checking && dialog.ShowDialog(this) != DialogResult.OK) return;
-            var path = checking ? Path.Combine(folder, "test.mebliarnyk.json") : dialog.FileName;
+            var path = checking ? Path.Combine(folder, verifyUpdateRead ? "updated.mebliarnyk.json" : "test.mebliarnyk.json") : dialog.FileName;
             var tmp = Path.Combine(Path.GetDirectoryName(path)!, Path.GetRandomFileName());
             try
             {
@@ -206,16 +238,7 @@ internal sealed class EditorWindow : Form
         if (allowExit || !ready) return;
         args.Cancel = true;
         if (closing != null) return;
-        closing = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        view.Enabled = false;
-        await Task.Yield();
-        bool saved = false;
-        try
-        {
-            view.CoreWebView2.PostWebMessageAsString("close");
-            saved = await closing.Task.WaitAsync(TimeSpan.FromSeconds(8));
-        }
-        catch (Exception error) when (error is TimeoutException or InvalidOperationException or System.Runtime.InteropServices.COMException) { }
+        var saved = await SaveBeforeExit();
         if (!saved && checking) { Fail(new IOException("Close did not confirm saving")); return; }
         if (saved || MessageBox.Show(this, "Не вдалося підтвердити збереження. Закрити програму без збереження змін?",
             Title, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
