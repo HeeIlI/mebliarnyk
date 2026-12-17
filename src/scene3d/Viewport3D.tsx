@@ -8,8 +8,11 @@ import {
   type ReactNode,
 } from 'react';
 import { createRoot } from '@react-three/fiber';
+import { AgXToneMapping, PCFShadowMap, SRGBColorSpace } from 'three';
 import { canCreateWebGLContext } from './model/resources';
 import type { Preset } from './model/camera';
+import { renderPresets, type RenderQuality } from './model/lighting';
+import type { WallDisplay } from './model/wallDisplay';
 import { Scene } from './Scene';
 import './scene.css';
 
@@ -28,7 +31,15 @@ class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => vo
 
 // Register only our meshes through R3F's createRoot. The stock Canvas extends all of three,
 // including loaders and materials this editor does not use.
-function Canvas({ children, onFailure }: { children: ReactNode; onFailure: () => void }) {
+function Canvas({
+  children,
+  onFailure,
+  quality,
+}: {
+  children: ReactNode;
+  onFailure: () => void;
+  quality: RenderQuality;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const root = useRef<ReturnType<typeof createRoot> | null>(null);
   // Avoid disposing a live root during StrictMode effect replay.
@@ -52,9 +63,10 @@ function Canvas({ children, onFailure }: { children: ReactNode; onFailure: () =>
         .configure({
           size: { width, height, top, left },
           frameloop: 'demand',
-          dpr: [1, 2],
+          dpr: [1, renderPresets[quality].maxDpr],
           camera: { fov: 45 },
-          flat: true,
+          gl: { antialias: false, toneMapping: AgXToneMapping, outputColorSpace: SRGBColorSpace },
+          shadows: { enabled: true, type: PCFShadowMap, autoUpdate: false },
         })
         .then(() => {
           if (live)
@@ -73,11 +85,17 @@ function Canvas({ children, onFailure }: { children: ReactNode; onFailure: () =>
       observer.disconnect();
       el.removeEventListener('webglcontextlost', onFailure);
     };
-  }, [children, onFailure]);
+  }, [children, onFailure, quality]);
   return <canvas ref={canvas} aria-label="Тривимірний вигляд плану" />;
 }
 
-export function Viewport3D() {
+export function Viewport3D({
+  renderQuality = 'draft',
+  wallDisplay = 'cutaway',
+}: {
+  renderQuality?: RenderQuality;
+  wallDisplay?: WallDisplay;
+}) {
   const [active, setActive] = useState(() => canCreateWebGLContext());
   const [view, setView] = useState<{ preset: Preset; revision: number }>({
     preset: 'perspective',
@@ -89,8 +107,8 @@ export function Viewport3D() {
     <div data-testid="scene3d" className="scene-view">
       {active ? (
         <>
-          <Canvas onFailure={fail}>
-            <Scene view={view} />
+          <Canvas onFailure={fail} quality={renderQuality}>
+            <Scene view={view} wallDisplay={wallDisplay} renderQuality={renderQuality} />
           </Canvas>
           <div className="scene-presets">
             <button

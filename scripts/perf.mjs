@@ -1,10 +1,12 @@
 // node scripts/perf.mjs --generate
 // VITE_E2E=1 pnpm build && pnpm preview
 // node scripts/perf.mjs http://localhost:4173/
+// node scripts/perf.mjs http://localhost:4173/ --apartment-v1 (with Build 2A fixtures and importer)
 // HEADLESS_SHELL=1 selects the CI headless shell. Report this separately: it can have a different refresh rate.
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { cpus } from 'node:os';
+import { join } from 'node:path';
 import { chromium, expect } from '@playwright/test';
 
 const fixture = new URL('../fixtures/perf-200.json', import.meta.url);
@@ -37,18 +39,24 @@ if (process.argv[2] === '--generate') {
   process.exit(0);
 }
 
+const apartment = process.argv.includes('--apartment-v1')
+  ? JSON.parse(
+      await readFile(new URL('../fixtures/v1/apartment-2-levels.json', import.meta.url), 'utf8'),
+    )
+  : undefined;
 const engine = process.env.CHROME_PATH
   ? 'custom'
   : process.env.HEADLESS_SHELL === '1'
     ? 'headless-shell'
     : 'chromium';
-const browser = await chromium.launch(
-  process.env.CHROME_PATH
-    ? { executablePath: process.env.CHROME_PATH }
-    : engine === 'headless-shell'
-      ? {}
-      : { channel: 'chromium' },
-);
+const browser = await chromium.launch({
+  channel: engine === 'chromium' ? 'chromium' : undefined,
+  executablePath: process.env.CHROME_PATH,
+  args:
+    process.env.SWIFTSHADER === '1'
+      ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+      : [],
+});
 const viewport = { width: 1440, height: 900 };
 const page = await browser.newPage({ viewport });
 const errors = [];
@@ -65,7 +73,36 @@ const report = { cpu: cpus()[0].model, engine, viewport, chromium: browser.versi
 
 async function load(n) {
   const doc = JSON.parse(await readFile(fixture, 'utf8'));
-  doc.furniture = Object.fromEntries(Object.entries(doc.furniture).slice(0, n));
+  const chairs = Object.entries(doc.furniture).slice(0, n);
+  if (apartment) {
+    const stress = structuredClone(apartment);
+    const level = Object.values(stress.levels).find(({ order }) => order === 0);
+    assert(level, 'The apartment stress fixture needs a ground floor');
+    for (const { position } of Object.values(stress.nodes)) {
+      position.x *= 2;
+      position.y *= 2;
+    }
+    stress.furniture = Object.fromEntries(
+      chairs.map(([id, { kind, ...chair }], index) => [
+        id,
+        {
+          ...chair,
+          categoryId: kind,
+          levelId: level.id,
+          elevationMm: 0,
+          mount: 'floor',
+          position: { x: 300 + (index % 20) * 600, y: 300 + Math.floor(index / 20) * 600 },
+        },
+      ]),
+    );
+    await importProject(stress);
+    return;
+  }
+  doc.furniture = Object.fromEntries(chairs);
+  await importProject(doc);
+}
+
+async function importProject(doc) {
   const pending = page.waitForEvent('filechooser');
   await button('Імпорт').click();
   await (
@@ -76,15 +113,45 @@ async function load(n) {
     buffer: Buffer.from(
       JSON.stringify({
         format: 'mebliarnyk',
-        schemaVersion: 0,
+        schemaVersion: doc.schemaVersion,
         exportedAt: doc.updatedAt,
         document: doc,
       }),
     ),
   });
   await button('Імпортувати').click();
-  await expect.poll(count).toBe(n);
+  await expect.poll(count).toBe(Object.keys(doc.furniture).length);
   await saved();
+}
+
+async function verifyApartment() {
+  await importProject(apartment);
+  const activeLevel = page.getByLabel('Активний поверх');
+  const canvas = page.getByTestId('scene3d').locator('canvas');
+  await button('2D + 3D').click();
+  await page.waitForFunction(() => window.__sceneStats?.().frame > 0);
+  const levels = Object.values(apartment.levels).sort((a, b) => a.order - b.order);
+  report.apartmentLevels = [];
+  for (const level of levels) {
+    const before = (await stats()).frame;
+    await activeLevel.selectOption(level.id);
+    await button('Згори').click();
+    await expect.poll(async () => (await stats()).frame).toBeGreaterThan(before);
+    const { triangles } = await stats();
+    assert(triangles > 0, `The active 3D floor ${level.id} is empty`);
+    await button('Перспектива').click();
+    if (process.env.V1_SCREENSHOT_DIR) {
+      await canvas.screenshot({
+        path: join(process.env.V1_SCREENSHOT_DIR, `b1-v1-level-${level.order + 1}.png`),
+      });
+    }
+    report.apartmentLevels.push({ id: level.id, triangles });
+  }
+  assert.equal(
+    new Set(report.apartmentLevels.map(({ triangles }) => triangles)).size,
+    levels.length,
+  );
+  await button('2D').click();
 }
 
 // Measure actual submitted frames while dragging with browser pointer events.
@@ -93,6 +160,12 @@ async function sample(x, y, scene) {
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + 8, y + 8, { steps: 4 });
+  if (scene) {
+    report.orbitDpr = await page
+      .getByTestId('scene3d')
+      .locator('canvas')
+      .evaluate((canvas) => canvas.height / canvas.clientHeight);
+  }
   const mark = () =>
     page.evaluate(
       (is3d) => ({
@@ -163,6 +236,7 @@ try {
       ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)
       : (gl?.getParameter(gl.RENDERER) ?? null);
   });
+  if (apartment) await verifyApartment();
   await load(50);
   const position = (id) =>
     page.evaluate((key) => window.__mebliarnyk.getDocument().furniture[key].position, id);
@@ -232,6 +306,12 @@ try {
   }));
   assert(Number.isFinite(report.autosave200.syncPutMs), 'No save observed');
   report.orbit200 = await orbit();
+  report.triangles200 = (await stats()).triangles;
+  assert(
+    report.triangles200 > 0 && report.triangles200 <= 600000,
+    'Draft triangle budget exceeded',
+  );
+  assert(report.orbit200 >= 30, 'Draft orbit is below 30 FPS');
   assert.deepEqual(errors, []);
 } finally {
   process.stdout.write(JSON.stringify(report, null, 2) + '\n');
