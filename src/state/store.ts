@@ -7,6 +7,10 @@ import { reconcile } from './transient';
 enablePatches();
 
 export const commandMessages = {
+  openingFit: 'Отвір не вміщується у стіну з урахуванням відступів.',
+  openingOverlap: 'На цьому місці вже є інший отвір.',
+  lastLevel: 'У проєкті має залишитися хоча б один поверх.',
+  outsideRoom: 'Намалюйте зону в межах кімнати.',
   invalid: 'Перевірте назву, розміри й координати.',
   missing: 'Об’єкт не знайдено.',
   tooSmall: 'Мінімальний розмір кімнати — 50 × 50 см.',
@@ -40,6 +44,7 @@ export const useDocumentStore = Object.assign(
   { getState: store.getState, subscribe: store.subscribe },
 );
 export const getDocument = () => store.getState().doc;
+reconcile(getDocument(), true);
 function publish(kind: Commit['kind'], label: string, document: ProjectDocument): CommandResult {
   const replace = kind === 'replace';
   const doc = freeze(

@@ -8,7 +8,10 @@ test('history / 200 items', async ({ bench }) => {
     doc.furniture[id] = {
       id,
       name: 'Стілець',
-      kind: 'chair',
+      levelId: Object.keys(doc.levels)[0] ?? '',
+      mount: 'floor',
+      elevationMm: 0,
+      categoryId: 'chair',
       position: { x: i, y: 0 },
       rotationDeg: 0,
       widthMm: 400,

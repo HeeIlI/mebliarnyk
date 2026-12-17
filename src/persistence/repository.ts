@@ -24,6 +24,9 @@ export class DexieProjectRepository implements ProjectRepository {
       meta: 'key',
     });
   }
+  images() {
+    return this.db.table<{ id: string; projectId: string; blob: Blob }, string>('blobs');
+  }
   async load(id: string) {
     const row = await this.db.table<Row, string>('projects').get(id);
     if (!row) return undefined;

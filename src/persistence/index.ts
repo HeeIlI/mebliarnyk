@@ -96,3 +96,4 @@ export function initPersistence(deps: Dependencies): Handle {
   };
   return active;
 }
+export { savePlanImage, getBlobUrl } from './images';

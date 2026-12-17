@@ -20,7 +20,12 @@ import {
   renameProject,
 } from './index';
 const sofa = {
-  kind: 'sofa' as const,
+  get levelId() {
+    return Object.keys(getDocument().levels)[0] ?? '';
+  },
+  mount: 'floor' as const,
+  elevationMm: 0,
+  categoryId: 'sofa' as const,
   name: 'Диван',
   widthMm: 2000,
   heightMm: 850,
@@ -135,6 +140,7 @@ describe('room commands', () => {
       id: 'd',
       wallId,
       kind: 'door' as const,
+      door: { leaf: 'single', hinge: 'start', opensTo: 'pos' } as const,
       widthMm: 800,
       heightMm: 2000,
       offsetMm: 0,

@@ -10,6 +10,7 @@ function find(id: string) {
 function insert(input: Omit<Furniture, 'id'>, label: string): CommandResult {
   if (Object.keys(getDocument().furniture).length >= MAX_FURNITURE) return fail('limit');
   const id = newId();
+  if (!Object.hasOwn(getDocument().levels, input.levelId)) return fail('missing');
   const result = Furniture.safeParse({ ...input, id });
   if (!result.success) return fail('invalid');
   execute(label, (draft) => {

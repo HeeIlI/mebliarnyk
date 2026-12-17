@@ -2,10 +2,29 @@ import { create } from 'zustand';
 import type { Point, ProjectDocument } from '@/domain';
 export type SaveStatus = 'saved' | 'saving' | 'error' | 'unavailable';
 type ViewMode = '2d' | '3d' | 'split';
-type Tool = 'select' | 'room';
+type Tool =
+  | 'select'
+  | 'pan'
+  | 'wall'
+  | 'room'
+  | 'door'
+  | 'window'
+  | 'passage'
+  | 'measure'
+  | 'ceiling-zone'
+  | 'calibrate';
+type Mode = 'build' | 'furnish' | 'ceiling';
+type Display = 'active' | 'ghost-below' | 'all';
 type Preview = { id: string; position: Point } | null;
 type Transient = {
   selection: string[];
+  activeLevelId: string | null;
+  levelDisplay: Display;
+  mode: Mode;
+  setActiveLevelId: (id: string) => void;
+  setLevelDisplay: (display: Display) => void;
+  setMode: (mode: Mode) => void;
+  toggleSelect: (id: string) => void;
   hoverId: string | null;
   tool: Tool;
   viewMode: ViewMode;
@@ -27,6 +46,19 @@ type Transient = {
 };
 export const useTransientStore = create<Transient>((set) => ({
   selection: [],
+  activeLevelId: null,
+  levelDisplay: 'active',
+  mode: 'build',
+  setActiveLevelId: (activeLevelId) =>
+    set({ activeLevelId, selection: [], hoverId: null, dragPreview: null, tool: 'select' }),
+  setLevelDisplay: (levelDisplay) => set({ levelDisplay }),
+  setMode: (mode) => set({ mode, selection: [], tool: 'select' }),
+  toggleSelect: (id) =>
+    set(({ selection }) => ({
+      selection: selection.includes(id)
+        ? selection.filter((key) => key !== id)
+        : [...selection, id],
+    })),
   hoverId: null,
   tool: 'select',
   viewMode: '2d',
@@ -35,7 +67,7 @@ export const useTransientStore = create<Transient>((set) => ({
   scale: 0.1,
   viewCenter: { x: 2100, y: 2250 },
   message: '',
-  select: (ids) => set({ selection: ids.slice(0, 1) }),
+  select: (ids) => set({ selection: [...new Set(ids)] }),
   clearSelection: () => set({ selection: [] }),
   setHover: (hoverId) => set({ hoverId }),
   setTool: (tool) => set({ tool }),
@@ -48,7 +80,21 @@ export const useTransientStore = create<Transient>((set) => ({
 }));
 export function reconcile(doc: ProjectDocument, reset: boolean) {
   const { selection, hoverId, dragPreview } = useTransientStore.getState();
-  const exists = (id: string) => Object.hasOwn(doc.furniture, id) || Object.hasOwn(doc.rooms, id);
+  const level = useTransientStore.getState().activeLevelId;
+  if (reset || !level || !doc.levels[level])
+    useTransientStore.setState({
+      activeLevelId: Object.values(doc.levels).sort((a, b) => a.order - b.order)[0]?.id ?? null,
+    });
+  const exists = (id: string) =>
+    [
+      doc.furniture,
+      doc.rooms,
+      doc.nodes,
+      doc.walls,
+      doc.openings,
+      doc.ceilingZones,
+      doc.underlays,
+    ].some((table) => Object.hasOwn(table, id));
   if (reset) {
     useTransientStore.setState({
       selection: [],
@@ -59,8 +105,8 @@ export function reconcile(doc: ProjectDocument, reset: boolean) {
     });
     return;
   }
-  const id = selection[0];
-  if (id && !exists(id)) useTransientStore.setState({ selection: [] });
+  if (selection.some((id) => !exists(id)))
+    useTransientStore.setState({ selection: selection.filter(exists) });
   if (hoverId && !exists(hoverId)) useTransientStore.setState({ hoverId: null });
   if (dragPreview && !exists(dragPreview.id)) useTransientStore.setState({ dragPreview: null });
 }
