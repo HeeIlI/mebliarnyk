@@ -1,27 +1,15 @@
-import { useRef, useState } from 'react';
-import { createEmptyProject, type ProjectDocument } from '@/domain';
-import { exportProject, importProject, serializeProject } from '@/io';
+import { lazy, Suspense, useRef, useState } from 'react';
+import { type ProjectDocument } from '@/domain';
 import {
   commandMessages,
-  getDocument,
   redo,
   renameProject,
-  replaceDocument,
   undo,
   useDocumentStore,
   useTransientStore,
 } from '@/state';
-import { Button, Dialog, Field, IconButton } from '@/ui';
-import { shortcuts, report } from './hotkeys/hotkeys';
-import { desktopExport } from './desktop';
-
-async function backup() {
-  const doc = getDocument();
-  const result = desktopExport(serializeProject(doc));
-  if (result) return result;
-  exportProject(doc);
-  return true;
-}
+import { Button, Field, IconButton } from '@/ui';
+const Dialogs = lazy(() => import('./Dialogs').then((m) => ({ default: m.Dialogs })));
 export function Toolbar() {
   const name = useDocumentStore((s) => s.doc.name);
   const canUndo = useDocumentStore((s) => s.canUndo);
@@ -32,17 +20,11 @@ export function Toolbar() {
   const [dialog, open] = useState<'keys' | 'new' | ProjectDocument>();
   const file = useRef<HTMLInputElement>(null);
   const close = () => open(undefined);
-  function replace(doc: ProjectDocument) {
-    report(replaceDocument(doc));
-    close();
-  }
-  function start() {
-    replace(createEmptyProject('Новий проєкт'));
-  }
   async function read(input: HTMLInputElement) {
     const selected = input.files?.[0];
     input.value = '';
     if (!selected) return;
+    const { importProject } = await import('./files');
     const result = await importProject(selected);
     if (result.ok) open(result.value);
     else notify(result.error);
@@ -115,58 +97,17 @@ export function Toolbar() {
             className="primary"
             aria-label="Експорт"
             title="Експорт"
-            onClick={() => void backup()}
+            onClick={() => void import('./files').then((m) => m.backup())}
           >
             <span>Експорт</span>
           </Button>
           <IconButton label="Гарячі клавіші" icon="keys" onClick={() => open('keys')} />
         </div>
       </header>
-      {dialog === 'keys' && (
-        <Dialog title="Гарячі клавіші" close={close}>
-          {shortcuts.map(([id, key, text]) => (
-            <p className="pair" key={id}>
-              {text}
-              <kbd>{key}</kbd>
-            </p>
-          ))}
-          <p>
-            Панорама — пробіл і перетягування або середня кнопка миші. Alt вимикає прив’язку до
-            сітки. Shift дозволяє вільне обертання.
-          </p>
-        </Dialog>
-      )}
-      {dialog === 'new' && (
-        <Dialog title="Новий проєкт" close={close}>
-          <p>Поточний проєкт буде замінено. Спершу експортувати?</p>
-          <footer>
-            <Button onClick={close}>Скасувати</Button>
-            <Button onClick={start}>Створити</Button>
-            <Button
-              className="primary"
-              onClick={() =>
-                void backup().then((ok) => {
-                  if (ok) start();
-                })
-              }
-            >
-              Експортувати і створити
-            </Button>
-          </footer>
-        </Dialog>
-      )}
-      {typeof dialog === 'object' && (
-        <Dialog title="Імпорт проєкту" close={close}>
-          <p>
-            Замінити поточний проєкт на «{dialog.name}»? Незбережені у файлі зміни буде втрачено.
-          </p>
-          <footer>
-            <Button onClick={close}>Скасувати</Button>
-            <Button className="primary" onClick={() => replace(dialog)}>
-              Імпортувати
-            </Button>
-          </footer>
-        </Dialog>
+      {dialog && (
+        <Suspense>
+          <Dialogs dialog={dialog} close={close} />
+        </Suspense>
       )}
     </>
   );
