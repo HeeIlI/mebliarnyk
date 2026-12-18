@@ -22,3 +22,4 @@ Decisions from the build-1/2 plan. Each becomes a file when its owner writes it 
 | 12  | Catalog: static JSON shards; furniture keeps a product snapshot                    | D     | Proposed                                            |
 | 13  | Vite, TS strict, pnpm, GitHub Actions → Pages; PWA in build 2                      | C     | Accepted (this scaffold)                            |
 | 14  | Vitest, Playwright, size-limit, all in CI                                          | C     | Accepted (this scaffold)                            |
+| 17  | [Compact editor design system](ADR-017-design-system.md)                           | C     | Accepted                                            |

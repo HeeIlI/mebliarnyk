@@ -1,23 +1,57 @@
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/InterVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
 :root {
-  --ink: #202f30;
-  --muted: #596b6b;
-  --accent: #146654;
-  --deep: #104e42;
-  --surface: #fff;
-  --line: #dce3e0;
-  --paper: #f6f8f6;
-  --soft: #e3f2ec;
-  --danger: #af3529;
-  --warn: #854300;
-  --sand: #fff1d5;
-  --shadow: 0 4px 20px #142d2520;
-  --focus: #0c63ba;
-  --veil: #0e25265c;
-  --radius: 8px;
-  --pad: 16px;
+  color-scheme: light dark;
+  --surface: light-dark(#fffefa, #292a27);
+  --paper: light-dark(#f6f5f1, #1c1e1b);
+  --neutral-2: light-dark(#edece7, #32342f);
+  --line: light-dark(#dcdcd4, #484a43);
+  --neutral-4: light-dark(#bcbeb5, #62645c);
+  --edge: light-dark(#808179, #96998f);
+  --muted: light-dark(#595c54, #c0c2b9);
+  --neutral-7: light-dark(#40433d, #d5d7ce);
+  --neutral-8: light-dark(#30332c, #e8e8e2);
+  --ink: light-dark(#20231e, #f7f7f1);
+  --accent: light-dark(#146654, #80dcc1);
+  --deep: light-dark(#0f5041, #a6edd6);
+  --soft: light-dark(#dfefe8, #203e35);
+  --focus: light-dark(#08735c, #85e3c4);
+  --ok: light-dark(#386026, #b1db95);
+  --danger: light-dark(#a32b22, #ffaba2);
+  --warn: light-dark(#824305, #f7c283);
+  --sand: light-dark(#fff1d5, #442d16);
+  --canvas: light-dark(#f6f7f2, #232622);
+  --grid: light-dark(#e3e9e5, #343b35);
+  --grid-major: light-dark(#c6d5cf, #4e5952);
+  --wall: light-dark(#445750, #dedcd2);
+  --selection: light-dark(#166756, #80dcc1);
+  --guide: light-dark(#a93864, #f78eb7);
+  --shadow: 0 4px 16px #13171426;
+  --veil: #11171366;
+  --radius: 5px;
+  --pad: 14px;
   --gap: 8px;
+  --tiny: 11px;
   --small: 12px;
-  --normal: 14px;
+  --normal: 13px;
+  --label: 14px;
+  --title: 16px;
+  --display: 20px;
+  --row: 28px;
+  --toolbar: 44px;
+  --inspector: 280px;
+  --rail: 56px;
+  --catalog: 320px;
   --wood: #c88e59;
   --wood-light: #f0c08c;
   --wood-dark: #885738;
@@ -28,12 +62,14 @@
   --blue: #7894b5;
   --blue-light: #c8d9ed;
   font:
-    var(--normal)/1.45 'Segoe UI',
+    var(--normal)/1.4 Inter,
     system-ui,
     sans-serif;
   color: var(--ink);
   background: var(--paper);
   font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+  accent-color: var(--accent);
 }
 * {
   box-sizing: border-box;
@@ -46,6 +82,7 @@ p {
   margin: 0;
 }
 button,
+select,
 input {
   font: inherit;
   color: inherit;
@@ -58,8 +95,8 @@ button {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  padding: 7px 10px;
-  min-height: 34px;
+  padding: 5px 8px;
+  min-height: var(--row);
   font-weight: 550;
   cursor: pointer;
   white-space: nowrap;
@@ -84,10 +121,11 @@ button.primary:hover:enabled {
   outline-offset: 1px;
 }
 input {
-  border-color: var(--line);
+  border-color: var(--edge);
   background: var(--paper);
   width: 100%;
-  padding: 8px 10px;
+  padding: 4px 8px;
+  min-height: var(--row);
   min-width: 0;
   font-weight: 550;
 }
@@ -109,7 +147,7 @@ svg {
   flex: none;
 }
 h2 {
-  font-size: 15px;
+  font-size: var(--label);
   display: flex;
   align-items: center;
   gap: var(--gap);
@@ -123,9 +161,9 @@ h3 {
 }
 .panel {
   display: grid;
-  gap: 13px;
+  gap: 10px;
   align-content: start;
-  padding: 18px var(--pad);
+  padding: var(--pad);
   border-bottom: 1px solid var(--line);
 }
 .field {
@@ -171,7 +209,8 @@ h3 {
 dialog {
   color: var(--ink);
   border: 0;
-  border-radius: 16px;
+  background: var(--surface);
+  border-radius: 8px;
   max-width: min(500px, 95vw);
   width: 100%;
   padding: 22px;
@@ -189,7 +228,7 @@ dialog footer,
   gap: 8px;
 }
 dialog h2 {
-  font-size: 19px;
+  font-size: var(--display);
 }
 dialog p {
   margin: 14px 0;
@@ -226,15 +265,23 @@ kbd {
   background: var(--ink);
   color: var(--surface);
   box-shadow: var(--shadow);
-  border-radius: 12px;
+  border-radius: var(--radius);
   max-width: 600px;
   z-index: 5;
 }
 .toast button:hover:enabled {
-  background: var(--muted);
+  background: var(--accent);
 }
 .conflict {
   background: var(--sand);
   color: var(--warn);
   padding: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

@@ -35,7 +35,7 @@ aside .panel {
   gap: 3px;
   flex-direction: column;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius);
   position: relative;
 }
 .presets button:is(:hover:enabled, :focus-visible) {
@@ -47,7 +47,7 @@ aside .panel {
   position: absolute;
   top: 2px;
   right: 7px;
-  font-size: 15px;
+  font-size: var(--label);
   color: var(--accent);
 }
 .presets strong {
@@ -55,7 +55,7 @@ aside .panel {
   font-weight: 600;
 }
 .presets small {
-  font-size: clamp(10px, 4.5cqi, 12px);
+  font-size: clamp(var(--tiny), 4.5cqi, var(--small));
   font-weight: 450;
   color: var(--muted);
   letter-spacing: -0.3px;
@@ -185,7 +185,7 @@ aside .panel {
 }
 .catalog article {
   padding: 13px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   border: 1px solid var(--line);
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -205,7 +205,7 @@ aside .panel {
 }
 @container (width < 230px) {
   .presets small {
-    font-size: 9px;
+    font-size: var(--tiny);
     letter-spacing: -0.35px;
   }
   .object {

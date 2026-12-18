@@ -13,7 +13,7 @@ it('renders the editor shell with storage disabled', async () => {
       await Promise.resolve();
     });
     await act(() => vi.dynamicImportSettled());
-    expect(element.querySelector('h1')?.textContent).toBe('Меблярник');
+    expect(element.querySelector('h1')?.textContent).toBe('меблярник.');
     expect(element.querySelector('[role=toolbar]')).toBeTruthy();
     expect(element.querySelector('[role=status]')?.textContent).toContain('експорт');
   } finally {

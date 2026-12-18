@@ -34,7 +34,7 @@ export function Toolbar() {
       <header className="topbar" role="toolbar" aria-label="Панель інструментів">
         <h1>
           <img alt="" src={import.meta.env.BASE_URL + 'favicon.svg'} />
-          Меблярник
+          меблярник.
         </h1>
         <Field
           compact
