@@ -8,8 +8,9 @@ import {
   useDocumentStore,
   useTransientStore,
 } from '@/state';
-import { Button, Field, IconButton } from '@/ui';
+import { Button, Field, IconButton, Segmented } from '@/ui';
 const Dialogs = lazy(() => import('./Dialogs').then((m) => ({ default: m.Dialogs })));
+const modes = ['2d', 'split', '3d'] as const;
 export function Toolbar() {
   const name = useDocumentStore((s) => s.doc.name);
   const canUndo = useDocumentStore((s) => s.canUndo);
@@ -50,24 +51,15 @@ export function Toolbar() {
           <IconButton label="Скасувати дію" icon="undo" disabled={!canUndo} onClick={undo} />
           <IconButton label="Повторити дію" icon="redo" disabled={!canRedo} onClick={redo} />
         </div>
-        <div className="segment">
-          {(
-            [
-              ['2d', '2D'],
-              ['split', '2D + 3D'],
-              ['3d', '3D'],
-            ] as const
-          ).map(([mode, label]) => (
-            <Button
-              key={mode}
-              aria-label={label}
-              aria-pressed={view === mode}
-              onClick={() => change(mode)}
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
+        <Segmented
+          label="Вигляд"
+          options={['2D', '2D + 3D', '3D']}
+          value={modes.indexOf(view)}
+          onChange={(i) => {
+            const mode = modes[i];
+            if (mode) change(mode);
+          }}
+        />
         <div className="files">
           <Button
             icon="plus"
