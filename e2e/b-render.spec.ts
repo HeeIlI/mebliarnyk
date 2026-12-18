@@ -121,7 +121,7 @@ test('renders the apartment offscreen with a cancellable PNG export', async ({ p
   expect(result.stats.hinges.length).toBeGreaterThan(0);
   expect(result).toMatchObject({ width: 1920, height: 1080, type: 'image/png', cancelled: true });
   expect(result.elapsed).toBeLessThan(20000);
-  expect(result.progress).toEqual([1 / 17]);
+  expect(result.progress).toEqual([1 / 9]);
   const evening = await page.evaluate(async () => {
     const api = window.__sceneReview;
     if (!api) throw Error('Missing test API');

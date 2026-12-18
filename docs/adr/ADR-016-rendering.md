@@ -72,8 +72,10 @@ Meshopt models share a reference-counted scene. While loading, or on failure, th
 procedural version remains visible. `Viewport3D` accepts the catalog's optional
 `loadMaterials` callback. Texture paths must match the bundled asset manifest.
 
-Still export clones the perspective camera, uses 16 jittered high-quality passes
-in a half-float target, then applies GTAO, SMAA and output color conversion once.
+Still export clones the perspective camera, accumulates eight evenly distributed
+jittered samples in a half-float target, then applies GTAO, SMAA and output color
+conversion once. The 1080p SwiftShader check retains the 20-second budget and
+compares the PNG against the existing day and evening reference images.
 The dialog delivers a PNG blob to the shell. The editor canvas keeps its size.
 
 Linux integration run on an i5-12450H with Chromium 160 Headless Shell and SwiftShader,

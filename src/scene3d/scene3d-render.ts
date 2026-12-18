@@ -19,6 +19,17 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { nextFrameOrAbort, type StillOptions } from './renderStill';
 
+const highQualityJitter = [
+  [-1.5, -1.5],
+  [0.5, -1.5],
+  [-0.5, -0.5],
+  [1.5, -0.5],
+  [-1.5, 0.5],
+  [0.5, 0.5],
+  [-0.5, 1.5],
+  [1.5, 1.5],
+] as const;
+
 export async function capture(
   gl: WebGLRenderer,
   scene: Scene,
@@ -83,7 +94,8 @@ export async function capture(
     resources.push(output);
     const result = new WebGLRenderTarget(width, height, { depthBuffer: false });
     resources.push(result);
-    const samples = options.quality === 'draft' ? 1 : 16;
+    const offsets = options.quality === 'draft' ? ([[0, 0]] as const) : highQualityJitter;
+    const samples = offsets.length;
     const sum = new MeshBasicMaterial({
       map: composer.readBuffer.texture,
       blending: AdditiveBlending,
@@ -98,12 +110,12 @@ export async function capture(
     const quad = new FullScreenQuad(sum);
     resources.push(quad);
     composer.addPass(pass);
-    for (let i = 0; i < samples; i++) {
+    for (const [i, [x, y]] of offsets.entries()) {
       signal?.throwIfAborted();
       if (samples > 1) {
-        const x = ((i % 4) - 1.5) / (2 * width);
-        const y = (Math.floor(i / 4) - 1.5) / (2 * height);
-        camera.projectionMatrix.copy(projection).premultiply(jitter.makeTranslation(x, y, 0));
+        camera.projectionMatrix
+          .copy(projection)
+          .premultiply(jitter.makeTranslation(x / (2 * width), y / (2 * height), 0));
         camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
       }
       renderOffscreen(sky, () => {

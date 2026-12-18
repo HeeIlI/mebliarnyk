@@ -113,8 +113,13 @@ internal sealed class WindowsCheck(CoreWebView2 web, string log)
             await web.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, capture);
             return;
         }
-        await web.ExecuteScriptAsync("document.querySelector('.tools button:last-child').click()");
-        await Wait("!document.querySelector('.plan-start')", "Room tool");
+        const string roomTool = """
+            Array.from(document.querySelectorAll('[aria-label="Інструменти режиму"] button'))
+              .find(button => button.textContent.trim() === 'Кімната')
+            """;
+        await Wait(roomTool, "Room tool available");
+        await web.ExecuteScriptAsync(roomTool + ".click()");
+        await Wait(roomTool + "?.getAttribute('aria-pressed') === 'true'", "Room tool active");
         var box = JsonDocument.Parse(await web.ExecuteScriptAsync("document.querySelector('[data-testid=editor2d]').getBoundingClientRect().toJSON()")).RootElement;
         foreach (var (kind, portion) in new[] { ("mousePressed", 0.2), ("mouseMoved", 0.8), ("mouseReleased", 0.8) })
         {

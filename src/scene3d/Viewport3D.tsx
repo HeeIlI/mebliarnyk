@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createRoot } from '@react-three/fiber';
-import { AgXToneMapping, PCFShadowMap, SRGBColorSpace } from 'three';
+import { AgXToneMapping, PCFShadowMap, REVISION, SRGBColorSpace } from 'three';
 import { canCreateWebGLContext } from './model/resources';
 import type { Preset } from './model/camera';
 import { renderPresets, type RenderQuality } from './model/lighting';
@@ -72,8 +72,10 @@ function Canvas({
           shadows: { enabled: true, type: PCFShadowMap, autoUpdate: false },
         })
         .then(() => {
-          if (live)
+          if (live) {
             renderer.render(<SceneBoundary onFailure={onFailure}>{children}</SceneBoundary>);
+            el.dataset.engine = `three.js r${REVISION}`;
+          }
         })
         .catch(() => {
           if (live) onFailure();
