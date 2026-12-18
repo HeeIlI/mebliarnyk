@@ -16,19 +16,25 @@ Vitest (unit, bench) · Playwright (e2e) · size-limit · pnpm.
 
 ## Modules and owners
 
-| Folder            | Owner | What lives there                                     | May import                  |
-| ----------------- | ----- | ---------------------------------------------------- | --------------------------- |
-| `src/domain`      | A     | Zod schemas of the project document, units           | `zod` only                  |
-| `src/geometry`    | A     | Pure geometry: walls, areas, snapping, collisions    | domain, rbush               |
-| `src/editor2d`    | A     | Konva 2D editor: layers, tools, pan/zoom             | domain, geometry, state, ui |
-| `src/scene3d`     | B     | R3F scene built from the document (lazy chunk)       | domain, geometry, state, ui |
-| `src/app`         | C     | Composition root: shell, layout, hotkeys, lazy 3D    | any module                  |
-| `src/ui`          | C     | Reusable components, design tokens                   | react only                  |
-| `src/state`       | D     | Store, commands, undo/redo, transient state          | domain, geometry            |
-| `src/persistence` | D     | Dexie, autosave, migrations                          | domain, io                  |
-| `src/io`          | D     | JSON import/export, validation                       | domain                      |
-| `src/catalog`     | D     | Catalog shards, fit filter, product snapshots, panel | domain, geometry, state, ui |
-| `src/budget`      | D     | Estimate totals, unknown prices                      | domain                      |
+| Folder                              | Owner | What lives there                                  | May import                                       |
+| ----------------------------------- | ----- | ------------------------------------------------- | ------------------------------------------------ |
+| `src/domain`                        | A     | Zod schemas of the project document, units        | `zod` only                                       |
+| `src/geometry`                      | A     | Pure geometry: walls, areas, snapping, collisions | domain, rbush                                    |
+| `src/editor2d`                      | A     | Konva 2D editor: layers, tools, pan/zoom          | domain, geometry, state, ui                      |
+| `src/state/commands/structure`      | A     | Structural commands within state                  | domain, geometry                                 |
+| `src/scene3d`                       | B     | R3F scene, rendering and models                   | domain, geometry, state, ui, limited catalog API |
+| `public/assets`, `scripts/assets`   | B     | Models, textures and asset checks                 | —                                                |
+| `src/app`                           | C     | Shell, layout, hotkeys, lazy 3D and catalog UI    | any module                                       |
+| `desktop`, `.github`, root configs  | C     | Windows host, CI and tooling                      | —                                                |
+| `e2e/build.spec.ts`                 | C     | Shared end-to-end flow                            | —                                                |
+| `src/ui`                            | C     | Reusable components, design tokens                | react only                                       |
+| `src/state`                         | D     | Store and commands except `commands/structure`    | domain, geometry                                 |
+| `src/persistence`                   | D     | Dexie, autosave, migrations                       | domain, io                                       |
+| `src/io`                            | D     | JSON import/export, validation                    | domain, geometry                                 |
+| `src/catalog`                       | D     | Catalog data, filters and snapshots               | domain, geometry, state                          |
+| `public/catalog`, `scripts/catalog` | D     | Catalog files and tooling                         | —                                                |
+| `src/recognition`                   | D     | Plan recognition worker                           | domain, geometry                                 |
+| `src/budget`                        | D     | Estimate totals, unknown prices                   | domain                                           |
 
 - ESLint enforces these boundaries. A lint error about `no-restricted-imports` means the design is
   wrong, not the rule. Never disable it.
@@ -38,6 +44,9 @@ Vitest (unit, bench) · Playwright (e2e) · size-limit · pnpm.
 - `Wall`, `Room`, `Opening`, `Furniture`, `Project` types exist ONLY in `src/domain`. Never declare
   your own copy, partial interface or "temporary" type for them anywhere else.
 - `src/domain` changes need approval from A plus one more teammate.
+- B writes `src/domain/parametric.ts` with A's approval under the same domain review rule.
+- `src/scene3d` may use only types, `loadMaterials` and `resolveModel` from `@/catalog`.
+- Use `e2e/<role>-<topic>.spec.ts` for each role's own tests.
 
 ## Units and coordinates (ADR-3)
 

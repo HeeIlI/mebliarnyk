@@ -1,6 +1,5 @@
 import * as z from 'zod';
 import { EntityId, Furniture, Name, MAX_LINE_MINOR, ProductSnapshot } from '@/domain';
-export { Catalog } from './Catalog';
 
 export const CatalogProduct = z
   .strictObject({

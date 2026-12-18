@@ -1,6 +1,6 @@
 import { memo, useMemo, useState } from 'react';
 import { computeBudget } from '@/budget';
-import { Catalog } from '@/catalog';
+import { Catalog } from './catalog/Catalog';
 import { formatAreaM2, formatLengthM, formatMoney, mmToCm, type Furniture } from '@/domain';
 import { roomAreaMm2, roomBounds, selectWarnings } from '@/geometry';
 import {

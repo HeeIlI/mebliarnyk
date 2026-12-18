@@ -141,13 +141,14 @@ internal sealed partial class EditorWindow : Form
             ".js" => "text/javascript; charset=utf-8", ".json" => "application/json",
             ".glb" => "model/gltf-binary", ".webp" => "image/webp", ".png" => "image/png",
             ".jpg" or ".jpeg" => "image/jpeg", ".ktx2" => "image/ktx2", ".wasm" => "application/wasm",
+            ".woff2" => "font/woff2",
             ".svg" => "image/svg+xml", _ => "application/octet-stream"
         };
         var bytes = new MemoryStream();
         using (stream) stream.CopyTo(bytes);
         bytes.Position = 0;
         args.Response = env.CreateWebResourceResponse(bytes, 200, "OK",
-            $"Content-Type: {mime}\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'");
+            $"Content-Type: {mime}\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; font-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'");
     }
 
     void SaveRender(object? sender, CoreWebView2DownloadStartingEventArgs args)

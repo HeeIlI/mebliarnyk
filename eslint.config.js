@@ -18,6 +18,7 @@ const MODULES = [
   'scene3d',
   'state',
   'catalog',
+  'recognition',
   'budget',
   'persistence',
   'io',
@@ -34,17 +35,28 @@ const STATE_LIBS = ['zustand', 'zustand/*'];
 const onlyModules = (self, allowed) =>
   MODULES.filter((m) => m !== self && !allowed.includes(m)).map((m) => `@/${m}`);
 
-/** @param {{ libs?: string[]; modules?: string[]; message: string }} opts */
-const restrict = ({ libs = [], modules = [], message }) => [
+/** @typedef {{ libs?: string[]; modules?: string[]; catalogApi?: boolean; message: string }} Boundary */
+/** @param {Boundary} opts */
+const restrict = ({ libs = [], modules = [], catalogApi = false, message }) => [
   'error',
   {
+    paths: catalogApi
+      ? [
+          {
+            name: '@/catalog',
+            allowImportNames: ['loadMaterials', 'resolveModel'],
+            allowTypeImports: true,
+            message: '3D may only import catalog types, loadMaterials and resolveModel.',
+          },
+        ]
+      : [],
     patterns: [
       {
         group: ['@/*/*'],
         message: 'Import other modules only through their public entry, e.g. `@/geometry`.',
       },
       {
-        group: MODULES.flatMap((m) => [`../${m}`, `../${m}/*`, `../../${m}`, `../../${m}/*`]),
+        regex: `^(?:[.][.]/)+(?:${MODULES.join('|')})(?:/|$)`,
         message: 'Cross-module imports use the `@/<module>` alias, not relative paths.',
       },
       ...(libs.length || modules.length ? [{ group: [...libs, ...modules], message }] : []),
@@ -52,7 +64,7 @@ const restrict = ({ libs = [], modules = [], message }) => [
   },
 ];
 
-/** @type {Record<string, { libs?: string[]; modules?: string[]; message: string }>} */
+/** @type {Record<string, Boundary>} */
 const BOUNDARIES = {
   domain: {
     libs: [...UI_LIBS, ...KONVA, ...THREE, ...STORAGE, ...STATE_LIBS, 'immer', 'rbush'],
@@ -81,13 +93,18 @@ const BOUNDARIES = {
   },
   io: {
     libs: [...UI_LIBS, ...KONVA, ...THREE, ...STORAGE],
-    modules: onlyModules('io', ['domain']),
+    modules: onlyModules('io', ['domain', 'geometry']),
     message: 'src/io: import/export and validation; pure apart from file APIs.',
   },
   catalog: {
-    libs: [...KONVA, ...THREE, ...STORAGE],
-    modules: onlyModules('catalog', ['domain', 'geometry', 'state', 'ui']),
-    message: 'src/catalog: product data, fit filter, catalog panel (ADR-12).',
+    libs: [...UI_LIBS, ...KONVA, ...THREE, ...STORAGE],
+    modules: onlyModules('catalog', ['domain', 'geometry', 'state']),
+    message: 'Catalog UI belongs in src/app/catalog.',
+  },
+  recognition: {
+    libs: [...UI_LIBS, ...KONVA, ...THREE, ...STORAGE, ...STATE_LIBS, 'immer', 'rbush', 'zod'],
+    modules: onlyModules('recognition', ['domain', 'geometry']),
+    message: 'Plan recognition runs in a worker and may only depend on domain and geometry.',
   },
   editor2d: {
     libs: [...THREE, ...STORAGE],
@@ -96,7 +113,8 @@ const BOUNDARIES = {
   },
   scene3d: {
     libs: [...KONVA, ...STORAGE],
-    modules: onlyModules('scene3d', ['domain', 'geometry', 'state', 'ui']),
+    modules: onlyModules('scene3d', ['domain', 'geometry', 'state', 'ui', 'catalog']),
+    catalogApi: true,
     message: 'src/scene3d renders with three/R3F only and reads the store (ADR-9).',
   },
   ui: {
@@ -111,7 +129,9 @@ const BOUNDARIES = {
 };
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'playwright-report', 'test-results', 'node_modules'] },
+  {
+    ignores: ['dist', 'dist-win', 'coverage', 'playwright-report', 'test-results', 'node_modules'],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {

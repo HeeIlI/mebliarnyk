@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { cmToMm, formatMoney, MAX_FURNITURE_SIZE_MM, mmToCm, type Furniture } from '@/domain';
 import { Button, Dialog } from '@/ui';
-import { type CatalogProduct, loadCatalog, snapshot } from './index';
+import { type CatalogProduct, loadCatalog, snapshot } from '@/catalog';
 
 type Props = {
   add: (
