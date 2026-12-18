@@ -7,40 +7,106 @@ import {
   type ComponentProps,
   type ReactNode,
 } from 'react';
-const paths = {
-  undo: 'M9 5 3 11l6 6 M3 11h11q7 0 7 8',
-  redo: 'M15 5l6 6-6 6m6-6H10q-7 0-7 8',
-  plus: 'M5 12h14M12 5v14',
-  upload: 'M12 16V3M7 8l5-5 5 5M4 15v5h16v-5',
-  download: 'M12 3v13M7 11l5 5 5-5M4 15v5h16v-5',
-  select: 'M4 3l16 10-7 1-3 7z',
-  room: 'M5 4h14v16H5zM3 4h4M5 2v4M17 20h4M19 18v4',
-  keys: 'M2 5h20v14H2zM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8',
-  trash: 'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3m-5 4v7m4-7v7',
-  copy: 'M8 8h12v12H8zM4 16V4h12',
-  close: 'M6 6l12 12M18 6 6 18',
-  check: 'M4 12l5 5L20 6',
-  edit: 'M4 20l1-5L17 3l4 4L9 19zM14 6l4 4',
-  warn: 'M12 3 2 21h20z M12 10v4m0 3v.2',
-  list: 'M4 6h.3M8 6h12M4 12h.3M8 12h12M4 18h.3M8 18h12',
-  budget: 'M5 3h14v18l-4-2-3 2-3-2-4 2zM9 8h6m-6 4h6',
-  cube: 'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10',
-};
-type IconName = keyof typeof paths;
+export type IconName =
+  | 'undo'
+  | 'redo'
+  | 'plus'
+  | 'upload'
+  | 'download'
+  | 'select'
+  | 'room'
+  | 'keys'
+  | 'trash'
+  | 'copy'
+  | 'close'
+  | 'check'
+  | 'edit'
+  | 'warn'
+  | 'list'
+  | 'budget'
+  | 'cube'
+  | 'build'
+  | 'furnish'
+  | 'ceiling'
+  | 'wall'
+  | 'door'
+  | 'window'
+  | 'opening'
+  | 'underlay'
+  | 'ruler'
+  | 'zone'
+  | 'light'
+  | 'catalog'
+  | 'floor'
+  | 'point'
+  | 'search'
+  | 'bed'
+  | 'sofa'
+  | 'chair'
+  | 'wardrobe'
+  | 'table'
+  | 'shelf'
+  | 'dresser'
+  | 'fridge'
+  | 'stove'
+  | 'washer'
+  | 'bathtub'
+  | 'toilet'
+  | 'shower'
+  | 'radiator'
+  | 'rug'
+  | 'curtain'
+  | 'mirror'
+  | 'plant'
+  | 'lamp'
+  | 'sofa-corner'
+  | 'armchair'
+  | 'pouf'
+  | 'bunk-bed'
+  | 'kids-bed'
+  | 'crib'
+  | 'nightstand'
+  | 'tv-stand'
+  | 'sideboard'
+  | 'kitchen-base'
+  | 'kitchen-island'
+  | 'wardrobe-sliding'
+  | 'kitchen-wall'
+  | 'kitchen-tall'
+  | 'bookcase'
+  | 'desk'
+  | 'dining-table'
+  | 'coffee-table'
+  | 'office-chair'
+  | 'bar-stool'
+  | 'oven'
+  | 'dishwasher'
+  | 'sink-vanity'
+  | 'wall-art'
+  | 'lamp-floor'
+  | 'lamp-table'
+  | 'lamp-pendant'
+  | 'lamp-chandelier'
+  | 'lamp-track'
+  | 'lamp-spot'
+  | 'lamp-wall'
+  | 'custom'
+  | 'furniture'
+  | 'node';
 export function Icon({ name }: { name: IconName }) {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 24 24"
-      width="18"
-      height="18"
+      viewBox="0 0 20 20"
+      width="20"
+      height="20"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.7"
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d={paths[name]} />
+      <use href={`${import.meta.env.BASE_URL}icons.svg#${name}`} />
     </svg>
   );
 }

@@ -29,22 +29,22 @@ h1 {
 h1 {
   gap: 10px;
   padding-right: 18px;
-  font-size: 19px;
+  font-size: var(--display);
   letter-spacing: -0.55px;
   border-right: 1px solid var(--line);
 }
 h1 img {
-  width: 35px;
-  height: 35px;
+  width: 30px;
+  height: 30px;
 }
 .files {
   margin-left: auto;
   gap: 6px;
 }
 .segment {
-  padding: 4px;
+  padding: 2px;
   background: var(--paper);
-  border-radius: 10px;
+  border-radius: var(--radius);
   gap: 3px;
   margin: auto;
 }
@@ -59,7 +59,7 @@ h1 img {
 .segment button:hover:enabled {
   background: var(--surface);
   color: var(--accent);
-  box-shadow: 0 1px 4px var(--line);
+  border-color: var(--line);
 }
 .tools {
   padding: var(--pad);
@@ -204,7 +204,7 @@ aside:last-child {
 
 .update-notice h2 {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--label);
 }
 
 .update-notice p {
@@ -222,4 +222,16 @@ aside:last-child {
   display: flex;
   flex-shrink: 0;
   gap: 8px;
+}
+.workspace .plan-editor {
+  background: var(--canvas);
+}
+/* Grid is the first, dedicated non-interactive Konva layer. Leave drawing layers intact. */
+:root[data-theme='dark'] .plan-editor .konvajs-content > canvas:first-child {
+  opacity: 0.09;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .plan-editor .konvajs-content > canvas:first-child {
+    opacity: 0.09;
+  }
 }
