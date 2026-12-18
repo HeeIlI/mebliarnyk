@@ -14,6 +14,8 @@ it('distinguishes platform shortcuts and ignores repeated destructive actions', 
   expect(matchKey(key('Delete', { repeat: true }))).toBeUndefined();
   expect(matchKey(key('ArrowUp', { repeat: true }))).toBe('move');
   expect(matchKey(key('KeyR', { ctrlKey: true }))).toBeUndefined();
+  expect(matchKey(key('PageUp'))).toBe('next-level');
+  expect(matchKey(key('PageDown'))).toBe('previous-level');
 });
 it('leaves form and editable keys alone', () => {
   for (const tag of ['input', 'textarea', 'select', 'div']) {

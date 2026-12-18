@@ -69,6 +69,7 @@ export const Surfaces = memo(
       <>
         <mesh
           rotation={[-Math.PI / 2, 0, 0]}
+          userData={{ entityId: id }}
           material={finish(room.floorMaterialId ?? 'floor')}
           receiveShadow={!ghost}
         >

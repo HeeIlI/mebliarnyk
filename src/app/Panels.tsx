@@ -1,4 +1,4 @@
-import { lazy, Suspense, memo, useMemo, useState } from 'react';
+import { lazy, Suspense, memo, useEffect, useMemo, useState } from 'react';
 import { formatAreaM2, formatLengthM, mmToCm, type Furniture } from '@/domain';
 import { roomAreaMm2, roomBounds, selectWarnings } from '@/geometry';
 import {
@@ -9,6 +9,8 @@ import {
   duplicateFurniture,
   getDocument,
   renameRoom,
+  setFurnitureHidden,
+  setFurnitureLocked,
   updateFurniture,
   useDocumentStore,
   useTransientStore,
@@ -16,7 +18,7 @@ import {
 } from '@/state';
 import { Boundary, Button, Field, Icon, NumberField, Panel } from '@/ui';
 import { FurnitureArt } from './FurnitureArt';
-import { report } from './hotkeys/hotkeys';
+import { activateMode, matchKey, report } from './hotkeys/hotkeys';
 import { parseAngle, parseCm, presets } from './inputs';
 import './panels.css';
 
@@ -59,6 +61,16 @@ const dimensions = (item: Pick<Furniture, 'widthMm' | 'depthMm' | 'heightMm'>) =
 
 function Library() {
   const [catalog, setCatalog] = useState(false);
+  useEffect(() => {
+    function key(event: KeyboardEvent) {
+      if (matchKey(event) !== 'catalog') return;
+      event.preventDefault();
+      activateMode('furnish');
+      setCatalog(true);
+    }
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, []);
   return (
     <section className="panel library" aria-label="Меблі">
       <div className="tabs">
@@ -100,11 +112,15 @@ const ObjectRow = memo(function ObjectRow({
   name,
   size,
   room,
+  hidden,
+  locked,
 }: {
   id: string;
   name: string;
   size: string;
   room?: boolean;
+  hidden?: boolean;
+  locked?: boolean;
 }) {
   const selected = useTransientStore((s) => s.selection[0] === id);
   const warning = useDocumentStore((s) => {
@@ -124,6 +140,11 @@ const ObjectRow = memo(function ObjectRow({
       <span>
         {name}
         <small>{size}</small>
+        {(hidden || locked) && (
+          <small>
+            {[hidden && 'Приховано', locked && 'Заблоковано'].filter(Boolean).join(' · ')}
+          </small>
+        )}
       </span>
       {warning && (
         <span className="warning" aria-label={warning} title={warning}>
@@ -166,7 +187,14 @@ function Objects() {
         <div data-selection="">
           {rows}
           {items.map((f) => (
-            <ObjectRow key={f.id} id={f.id} name={f.name} size={dimensions(f)} />
+            <ObjectRow
+              key={f.id}
+              id={f.id}
+              name={f.name}
+              size={dimensions(f)}
+              hidden={f.hidden}
+              locked={f.locked}
+            />
           ))}
         </div>
       )}
@@ -192,7 +220,7 @@ function FurnitureEditor({ item }: { item: Furniture }) {
         key={item.name}
         commit={(name) => error(updateFurniture(id, { name }, { mergeKey: 'name:' + id }))}
       />
-      <div className="measurements">
+      <fieldset className="measurements" disabled={item.locked}>
         {fields.map(([key, label]) => {
           const angle = key === 'rotationDeg';
           const value = angle ? item.rotationDeg : mmToCm(item[key]);
@@ -213,7 +241,7 @@ function FurnitureEditor({ item }: { item: Furniture }) {
             />
           );
         })}
-      </div>
+      </fieldset>
       {product?.sourceUrl && (
         <a href={product.sourceUrl} target="_blank" rel="noopener noreferrer">
           {product.name} ↗
@@ -222,10 +250,21 @@ function FurnitureEditor({ item }: { item: Furniture }) {
       {warnings.collisions.has(id) && <p className="overlap">Перетин з меблями або стіною</p>}
       {warnings.outside.has(id) && <p className="warning">Поза кімнатою</p>}
       <div className="item-actions">
+        <Button onClick={() => report(setFurnitureLocked(id, !item.locked))}>
+          {item.locked ? 'Розблокувати предмет' : 'Заблокувати предмет'}
+        </Button>
+        <Button onClick={() => report(setFurnitureHidden(id, !item.hidden))}>
+          {item.hidden ? 'Показати предмет' : 'Приховати предмет'}
+        </Button>
         <Button icon="copy" onClick={() => report(duplicateFurniture(id))}>
           Дублювати
         </Button>
-        <Button className="remove" icon="trash" onClick={() => report(deleteFurniture(id))}>
+        <Button
+          disabled={item.locked}
+          className="remove"
+          icon="trash"
+          onClick={() => report(deleteFurniture(id))}
+        >
           Видалити
         </Button>
       </div>

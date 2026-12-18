@@ -14,6 +14,8 @@ import {
   duplicateFurniture,
   updateFurniture,
   moveFurniture,
+  setFurnitureLocked,
+  setFurnitureHidden,
   addRoom,
   deleteRoom,
   renameRoom,
@@ -173,6 +175,28 @@ describe('room commands', () => {
   });
 });
 describe('furniture commands', () => {
+  it('records furniture locks and visibility separately and blocks geometry changes while locked', () => {
+    const id = idOf(addFurniture(sofa));
+    const version = state().version;
+    expect(setFurnitureLocked(id, false)).toEqual({ ok: true, id });
+    expect(state().version).toBe(version);
+    expect(setFurnitureLocked(id, true)).toEqual({ ok: true, id });
+    expect(moveFurniture(id, { x: 2, y: 2 })).toEqual({ ok: false, reason: 'locked' });
+    expect(updateFurniture(id, { rotationDeg: 90 })).toEqual({ ok: false, reason: 'locked' });
+    expect(deleteFurniture(id)).toEqual({ ok: false, reason: 'locked' });
+    expect(setFurnitureHidden(id, true)).toEqual({ ok: true, id });
+    expect(getDocument().furniture[id]).toMatchObject({ locked: true, hidden: true });
+    expect(ui().selection).toEqual([id]);
+    undo();
+    expect(getDocument().furniture[id]?.hidden).toBeFalsy();
+    expect(getDocument().furniture[id]?.locked).toBe(true);
+    undo();
+    expect(getDocument().furniture[id]?.locked).toBeFalsy();
+    redo();
+    redo();
+    expect(getDocument().furniture[id]).toMatchObject({ locked: true, hidden: true });
+    expect(setFurnitureHidden('missing', true)).toEqual({ ok: false, reason: 'missing' });
+  });
   it('updates dimensions, normalizes rotation, rounds position, one undo per drag', () => {
     const id = idOf(addFurniture(sofa));
     expect(ui().selection).toEqual([id]);

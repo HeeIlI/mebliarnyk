@@ -98,7 +98,7 @@ const Item = memo(function Item({ id, v }: Entity) {
       offsetX={w / 2}
       offsetY={h / 2}
       opacity={ceiling ? 0.28 : 1}
-      listening={!ceiling && !item.locked}
+      listening={!ceiling}
       fill={c.fabric[item.categoryId] ?? c.fabric.custom}
       sceneFunc={(ctx) => drawFurniture(ctx, item, w, h, selected, collision, outside)}
       hitFunc={(ctx, node) => {
@@ -106,7 +106,7 @@ const Item = memo(function Item({ id, v }: Entity) {
         ctx.rect(0, 0, w, h);
         ctx.fillStrokeShape(node);
       }}
-      onPointerEnter={() => ui().setHover(id)}
+      onPointerEnter={() => ui().setHover(item.locked ? null : id)}
       onPointerLeave={() => ui().setHover(null)}
     />
   );

@@ -35,8 +35,10 @@ test('copies the outline to a new level and supports ceiling zones and four spot
   if (!corner) throw new Error('Expected room corner');
 
   const levels = page.getByLabel('Активний поверх');
-  await page.getByLabel('Копіювати на новий поверх').selectOption('outline');
   await page.getByRole('button', { name: 'Додати поверх' }).click();
+  const create = page.getByRole('dialog', { name: 'Новий поверх' });
+  await create.getByLabel('Копіювати на новий поверх').selectOption('outline');
+  await create.getByRole('button', { name: 'Створити поверх' }).click();
   const second = await levels.inputValue();
   expect(second).not.toBe(first);
   expect(

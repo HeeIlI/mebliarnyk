@@ -18,7 +18,8 @@ export function BudgetTotal() {
     <span className="status-budget" title={totals.join(' + ')}>
       <Icon name="budget" />
       <span>
-        {totals.length ? totals.join(' + ') + (unknownPriceIds.length ? ' (частково)' : '') : '—'}
+        {totals.length ? totals.join(' + ') : '—'}
+        {unknownPriceIds.length > 0 && ` · Без ціни: ${unknownPriceIds.length}`}
       </span>
     </span>
   );

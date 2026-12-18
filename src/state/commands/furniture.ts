@@ -33,7 +33,9 @@ export function moveFurniture(
   position: Point,
   options?: CommandOptions,
 ): CommandResult {
-  if (!find(id)) return fail('missing');
+  const item = find(id);
+  if (!item) return fail('missing');
+  if (item.locked) return fail('locked');
   const result = Point.safeParse({ x: Math.round(position.x), y: Math.round(position.y) });
   if (!result.success) return fail('invalid');
   execute(
@@ -52,7 +54,8 @@ export function moveFurniture(
 type Changes = Partial<
   Pick<Furniture, 'widthMm' | 'depthMm' | 'heightMm' | 'rotationDeg' | 'name' | 'product'>
 >;
-const keys = ['widthMm', 'depthMm', 'heightMm', 'rotationDeg', 'name', 'product'] as const;
+const geometryKeys = ['widthMm', 'depthMm', 'heightMm', 'rotationDeg'] as const;
+const keys = [...geometryKeys, 'name', 'product'] as const;
 export function updateFurniture(
   id: string,
   changes: Changes,
@@ -62,6 +65,8 @@ export function updateFurniture(
   if (!item) return fail('missing');
   if (Object.keys(changes).some((key) => !keys.some((field) => field === key)))
     return fail('invalid');
+  if (item.locked && geometryKeys.some((key) => key in changes && changes[key] !== item[key]))
+    return fail('locked');
   const candidate = { ...item, ...changes };
   candidate.rotationDeg = normalizeDeg(candidate.rotationDeg);
   const result = Furniture.safeParse(candidate);
@@ -72,8 +77,7 @@ export function updateFurniture(
     (draft) => {
       const target = draft.furniture[id];
       if (!target) return;
-      for (const key of ['widthMm', 'depthMm', 'heightMm', 'rotationDeg'] as const)
-        target[key] = value[key];
+      for (const key of geometryKeys) target[key] = value[key];
       target.name = value.name;
       if ('product' in changes) {
         if (!value.product) delete target.product;
@@ -86,9 +90,27 @@ export function updateFurniture(
   return { ok: true, id };
 }
 export function deleteFurniture(id: string): CommandResult {
-  if (!find(id)) return fail('missing');
+  const item = find(id);
+  if (!item) return fail('missing');
+  if (item.locked) return fail('locked');
   execute('deleteFurniture', (draft) => {
     delete draft.furniture[id];
   });
   return { ok: true, id };
 }
+
+function setFurnitureFlag(id: string, field: 'locked' | 'hidden', value: boolean): CommandResult {
+  const item = find(id);
+  if (!item) return fail('missing');
+  if ((item[field] ?? false) === value) return { ok: true, id };
+  execute(field === 'locked' ? 'setFurnitureLocked' : 'setFurnitureHidden', (draft) => {
+    const target = draft.furniture[id];
+    if (target) target[field] = value;
+  });
+  return { ok: true, id };
+}
+
+export const setFurnitureLocked = (id: string, locked: boolean) =>
+  setFurnitureFlag(id, 'locked', locked);
+export const setFurnitureHidden = (id: string, hidden: boolean) =>
+  setFurnitureFlag(id, 'hidden', hidden);

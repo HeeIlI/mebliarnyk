@@ -1,5 +1,5 @@
 import { PlanImage } from './PlanImage';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { cmToMm, type Underlay, type Point } from '@/domain';
 import {
   getDocument,
@@ -31,6 +31,8 @@ export function useUnderlay(v: Viewport, levelId: string) {
   const tool = useTransientStore((s) => s.tool);
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const chooseImage = () => input.current?.click();
   async function load(file: File) {
     const projectId = getDocument().id;
     const mime = file.type;
@@ -79,24 +81,27 @@ export function useUnderlay(v: Viewport, levelId: string) {
   }
   const controls = (
     <>
+      <input
+        ref={input}
+        hidden
+        aria-label="План"
+        type="file"
+        disabled={busy}
+        accept="image/png,image/jpeg,image/webp"
+        onChange={(event) => {
+          const file = event.currentTarget.files?.[0];
+          event.currentTarget.value = '';
+          if (file) void load(file);
+        }}
+      />
       <button aria-expanded={show} onClick={() => setShow(!show)}>
         Підкладка
       </button>
       {show && (
         <div className="underlay-options">
-          <label>
-            План{' '}
-            <input
-              type="file"
-              disabled={busy}
-              accept="image/png,image/jpeg,image/webp"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = '';
-                if (f) void load(f);
-              }}
-            />
-          </label>
+          <button type="button" disabled={busy} onClick={chooseImage}>
+            Вибрати зображення
+          </button>
           {active && (
             <>
               <select
@@ -202,6 +207,8 @@ export function useUnderlay(v: Viewport, levelId: string) {
   );
   return {
     controls,
+    chooseImage,
+    toggle: () => setShow((open) => !open),
     underlay: entries.length ? (
       <Layer listening={false}>
         {entries.map((u) => (

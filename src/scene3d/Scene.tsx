@@ -1,7 +1,7 @@
 import type { MaterialLoader } from './model/catalogMaterials';
 import { useRef, useState, useEffect, useLayoutEffect, useMemo } from 'react';
 import { extend, useFrame, useThree } from '@react-three/fiber';
-import { GridHelper, Mesh, Vector2, type Group, type Object3D } from 'three';
+import { GridHelper, Mesh, type Group } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { metersToMm, mmToMeters as m, type ProjectDocument } from '@/domain';
 import { DEFAULT_WALL_HEIGHT_MM, documentBounds } from '@/geometry';
@@ -9,7 +9,7 @@ import { getDocument, useDocumentStore, useTransientStore } from '@/state';
 import { FurnitureMeshes } from './FurnitureMeshes';
 import { Lighting } from './Lighting';
 import { WallMeshes } from './WallMeshes';
-import { furnitureHitId } from './model/furnitureMeshes';
+import { bindScenePicker, pickSceneAt } from './scenePicking';
 import type { RenderQuality } from './model/lighting';
 import { createAssets } from './model/assets';
 import type { WallDisplay } from './model/wallDisplay';
@@ -25,9 +25,6 @@ import { Fixtures } from './Fixtures';
 import { attachReview } from './review';
 import { bindRenderer, viewPosition, type CaptureSettings } from './renderStill';
 extend({ Mesh, GridHelper });
-function visible(node: Object3D): boolean {
-  return node.visible && !node.userData.ghost && (!node.parent || visible(node.parent));
-}
 function Upper({
   doc,
   activeId,
@@ -127,9 +124,8 @@ function Camera({ view, quality }: { view: View; quality: RenderQuality }) {
   }, [get, walls, view, size.width, size.height, epoch, origin, levelId, levels, all]);
 
   useEffect(() => {
-    const { camera, gl, scene, raycaster } = get();
-
-    const canvas = gl.domElement;
+    const canvas = get().gl.domElement;
+    const unbind = bindScenePicker(get);
     let start: [number, number] | null = null;
     function down(e: PointerEvent) {
       start = e.isPrimary && e.button === 0 ? [e.clientX, e.clientY] : null;
@@ -141,21 +137,9 @@ function Camera({ view, quality }: { view: View; quality: RenderQuality }) {
       move(e);
       if (!start) return;
       start = null;
-      const r = canvas.getBoundingClientRect();
-      const pointer = new Vector2(
-        (2 * (e.clientX - r.left)) / r.width - 1,
-        1 - (2 * (e.clientY - r.top)) / r.height,
-      );
-      camera.updateMatrixWorld();
-      raycaster.setFromCamera(pointer, camera);
-      const hit = raycaster
-        .intersectObjects(scene.children, true)
-        .find(
-          (hit) => visible(hit.object) && (hit.object.userData.entityId || furnitureHitId(hit)),
-        );
-      const id: unknown = hit && (hit.object.userData.entityId ?? furnitureHitId(hit));
+      const hit = pickSceneAt(canvas, e.clientX, e.clientY);
       const ui = useTransientStore.getState();
-      if (typeof id === 'string') ui.select([id]);
+      if (hit) ui.select([hit.id]);
       else ui.clearSelection();
     }
     canvas.addEventListener('pointerdown', down);
@@ -164,6 +148,7 @@ function Camera({ view, quality }: { view: View; quality: RenderQuality }) {
     const detach =
       import.meta.env.DEV || import.meta.env.VITE_E2E === '1' ? attachReview(get) : undefined;
     return () => {
+      unbind();
       detach?.();
       canvas.removeEventListener('pointerdown', down);
       canvas.removeEventListener('pointermove', move);

@@ -24,7 +24,7 @@ for (const [preset, name] of [
 
     await page.goto('/');
     await expect(page.getByTestId('editor2d').locator('canvas').first()).toBeVisible();
-    await page.locator('input[type=file]').setInputFiles({
+    await page.getByLabel('Файл проєкту').setInputFiles({
       name: 'demo-room.mebliarnyk.json',
       mimeType: 'application/json',
       buffer: Buffer.from(

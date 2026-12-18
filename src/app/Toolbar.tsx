@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { type ProjectDocument } from '@/domain';
 import {
   commandMessages,
@@ -9,6 +9,7 @@ import {
   useTransientStore,
 } from '@/state';
 import { Button, Field, IconButton, Segmented } from '@/ui';
+import { matchKey } from './hotkeys/hotkeys';
 const Dialogs = lazy(() => import('./Dialogs').then((m) => ({ default: m.Dialogs })));
 const modes = ['2d', 'split', '3d'] as const;
 export function Toolbar() {
@@ -18,9 +19,21 @@ export function Toolbar() {
   const view = useTransientStore((s) => s.viewMode);
   const change = useTransientStore((s) => s.setViewMode);
   const notify = useTransientStore((s) => s.notify);
-  const [dialog, open] = useState<'keys' | 'new' | ProjectDocument>();
+  const [dialog, open] = useState<'keys' | 'new' | 'palette' | ProjectDocument>();
+  const [recent, setRecent] = useState<string[]>([]);
   const file = useRef<HTMLInputElement>(null);
   const close = () => open(undefined);
+  useEffect(() => {
+    function key(event: KeyboardEvent) {
+      const action = matchKey(event);
+      if (action === 'palette' || action === 'keys') {
+        event.preventDefault();
+        open(action);
+      }
+    }
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, []);
   async function read(input: HTMLInputElement) {
     const selected = input.files?.[0];
     input.value = '';
@@ -71,6 +84,7 @@ export function Toolbar() {
           </Button>
           <input
             hidden
+            aria-label="Файл проєкту"
             ref={file}
             type="file"
             accept=".json,application/json"
@@ -98,7 +112,16 @@ export function Toolbar() {
       </header>
       {dialog && (
         <Suspense>
-          <Dialogs dialog={dialog} close={close} />
+          <Dialogs
+            dialog={dialog}
+            close={close}
+            showKeys={() => open('keys')}
+            showPalette={() => open('palette')}
+            recent={recent}
+            remember={(label) =>
+              setRecent((old) => [label, ...old.filter((item) => item !== label)].slice(0, 5))
+            }
+          />
         </Suspense>
       )}
     </>

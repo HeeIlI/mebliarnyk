@@ -2,13 +2,22 @@ import { createEmptyProject, type ProjectDocument } from '@/domain';
 import { replaceDocument } from '@/state';
 import { Button, Dialog } from '@/ui';
 import { shortcuts, report } from './hotkeys/hotkeys';
+import { CommandPalette } from './CommandPalette';
 
 export function Dialogs({
   dialog,
   close,
+  showKeys,
+  showPalette,
+  recent,
+  remember,
 }: {
-  dialog: 'keys' | 'new' | ProjectDocument;
+  dialog: 'keys' | 'new' | 'palette' | ProjectDocument;
   close: () => void;
+  showKeys?: () => void;
+  showPalette?: () => void;
+  recent?: string[];
+  remember?: (label: string) => void;
 }) {
   function replace(doc: ProjectDocument) {
     report(replaceDocument(doc));
@@ -19,8 +28,17 @@ export function Dialogs({
   }
   return (
     <>
+      {dialog === 'palette' && (
+        <CommandPalette
+          close={close}
+          showKeys={showKeys}
+          recent={recent ?? []}
+          remember={remember}
+        />
+      )}
       {dialog === 'keys' && (
         <Dialog title="Гарячі клавіші" close={close}>
+          {showPalette && <Button onClick={showPalette}>Відкрити палітру команд</Button>}
           {shortcuts.map(([id, key, text]) => (
             <p className="pair" key={id}>
               {text}

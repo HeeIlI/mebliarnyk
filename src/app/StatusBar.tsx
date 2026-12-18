@@ -13,6 +13,8 @@ const forms = new Intl.PluralRules('uk-UA');
 export function StatusBar({ total }: { total: ReactNode }) {
   const save = useTransientStore((s) => s.saveStatus);
   const scale = useTransientStore((s) => s.scale);
+  const levelId = useTransientStore((s) => s.activeLevelId);
+  const levelName = useDocumentStore((s) => (levelId ? s.doc.levels[levelId]?.name : undefined));
   const rooms = useDocumentStore((s) => s.doc.rooms);
   const areasChanged = useDocumentStore((s) => s.doc.nodes);
   const thicknessChanged = useDocumentStore((s) => s.doc.walls);
@@ -33,6 +35,7 @@ export function StatusBar({ total }: { total: ReactNode }) {
   const form = forms.select(count);
   return (
     <footer className="status">
+      {levelName && <span aria-label="Поточний поверх">{levelName}</span>}
       <span role="status" aria-live="polite" className={save === 'saved' ? 'saved' : 'pending'}>
         {save === 'saved' && <Icon name="check" />}
         {saves[save]}

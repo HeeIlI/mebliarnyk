@@ -11,12 +11,32 @@ import {
   useTransientStore,
   type CommandResult,
 } from '@/state';
+export const modeShortcuts = [
+  ['build', '1', 'Будівництво', ['Digit1']],
+  ['furnish', '2', 'Облаштування', ['Digit2']],
+  ['ceiling', '3', 'Стеля', ['Digit3']],
+] as const;
 export const shortcuts = [
+  ...modeShortcuts,
+  ['select', 'V', 'Вибір', ['KeyV']],
+  ['next-level', 'PgUp', 'Поверх вище', ['PageUp']],
+  ['previous-level', 'PgDn', 'Поверх нижче', ['PageDown']],
+  ['palette', 'Ctrl / ⌘ K', 'Палітра команд', ['+KeyK']],
+  ['keys', '?', 'Гарячі клавіші', ['^Slash']],
+  ['measure', 'M', 'Лінійка', ['KeyM']],
+  ['wall', 'W', 'Стіна', ['KeyW']],
+  ['door', 'D', 'Двері', ['KeyD']],
+  ['window', 'N', 'Вікно', ['KeyN']],
+  ['passage', 'P', 'Проріз', ['KeyP']],
+  ['underlay', 'U', 'Підкладка', ['KeyU']],
+  ['catalog', 'C', 'Каталог', ['KeyC']],
+  ['ceiling-zone', 'Z', 'Зона стелі', ['KeyZ']],
+  ['fixture', 'L', 'Світильник', ['KeyL']],
   ['undo', 'Ctrl / ⌘ Z', 'Скасувати дію', ['+KeyZ']],
   ['redo', 'Ctrl / ⌘ Shift Z, Ctrl Y', 'Повторити дію', ['+^KeyZ', '+KeyY']],
   ['delete', 'Delete, Backspace', 'Видалити', ['Delete', 'Backspace']],
   ['duplicate', 'Ctrl / ⌘ D', 'Дублювати', ['+KeyD']],
-  ['rotate', 'R', 'Повернути на 15°', ['KeyR']],
+  ['rotate', 'R', 'Повернути предмет на 15° / Кімната', ['KeyR']],
   [
     'move',
     '← ↑ ↓ →',
@@ -45,17 +65,69 @@ export function matchKey(e: KeyboardEvent) {
 export function report(result: CommandResult) {
   if (!result.ok) useTransientStore.getState().notify(commandMessages[result.reason]);
 }
+export function activateMode(mode: (typeof modeShortcuts)[number][0]) {
+  const ui = useTransientStore.getState();
+  if (ui.mode !== mode) {
+    ui.setMode(mode);
+    ui.notify('');
+  }
+}
+type Tool = Parameters<ReturnType<typeof useTransientStore.getState>['setTool']>[0];
+export function activateTool(tool: Tool) {
+  const ui = useTransientStore.getState();
+  if (ui.viewMode === '3d' && tool !== 'select') ui.setViewMode('2d');
+  ui.setTool(tool);
+  ui.notify('');
+}
 export function handleKey(e: KeyboardEvent) {
   const action = matchKey(e);
-  if (!action) return;
+  if (
+    !action ||
+    action === 'palette' ||
+    action === 'keys' ||
+    action === 'underlay' ||
+    action === 'catalog' ||
+    action === 'fixture'
+  )
+    return;
   const ui = useTransientStore.getState();
   const [id] = ui.selection;
   const item = id ? getDocument().furniture[id] : undefined;
   if (action === 'move' && e.target instanceof Element && e.target.closest('[role=separator]'))
     return;
+  if (action === 'rotate' && !item && ui.mode === 'build') {
+    e.preventDefault();
+    activateTool('room');
+    return;
+  }
   if (!item && ['rotate', 'move', 'duplicate'].includes(action)) return;
   e.preventDefault();
   switch (action) {
+    case 'wall':
+    case 'door':
+    case 'window':
+    case 'passage':
+      if (ui.mode === 'build') activateTool(action);
+      break;
+    case 'ceiling-zone':
+      if (ui.mode === 'ceiling') activateTool(action);
+      break;
+    case 'measure':
+      activateTool('measure');
+      break;
+    case 'build':
+    case 'furnish':
+    case 'ceiling':
+      activateMode(action);
+      break;
+    case 'next-level':
+    case 'previous-level': {
+      const levels = Object.values(getDocument().levels).sort((a, b) => a.order - b.order);
+      const index = levels.findIndex((level) => level.id === ui.activeLevelId);
+      const target = levels[index + (action === 'next-level' ? 1 : -1)];
+      if (target) ui.setActiveLevelId(target.id);
+      break;
+    }
     case 'undo':
       undo();
       break;
@@ -63,7 +135,8 @@ export function handleKey(e: KeyboardEvent) {
       redo();
       break;
     case 'cancel':
-      ui.clearSelection();
+    case 'select':
+      if (action === 'cancel') ui.clearSelection();
       ui.setTool('select');
       ui.notify('');
       break;

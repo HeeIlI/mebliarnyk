@@ -183,7 +183,7 @@ test('complete workflow through file download, replacement and import', async ({
   await button(page, 'Новий проєкт').click();
   await button(page, 'Створити').click();
   expect(await items(page)).toEqual([]);
-  await page.locator('input[type=file]').setInputFiles(await download.path());
+  await page.getByLabel('Файл проєкту').setInputFiles(await download.path());
   await button(page, 'Імпортувати').click();
   await expect.poll(() => snapshot(page)).toEqual(before);
   await expect(button(page, 'Скасувати дію')).toBeDisabled();
@@ -440,7 +440,7 @@ test('closing dialogs restores keyboard focus to the control that opened them', 
 test('malformed import does not replace work or erase undo', async ({ page }) => {
   await sofa(page);
   const before = await snapshot(page);
-  await page.locator('input[type=file]').setInputFiles({
+  await page.getByLabel('Файл проєкту').setInputFiles({
     name: 'broken.json',
     mimeType: 'application/json',
     buffer: Buffer.from('{bad'),

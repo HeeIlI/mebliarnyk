@@ -54,7 +54,17 @@ function fit(size: Size, levelId: string) {
   );
 }
 
-function Plan({ host, size, levelId }: { host: HTMLElement; size: Size; levelId: string }) {
+function Plan({
+  host,
+  size,
+  levelId,
+  openExample,
+}: {
+  host: HTMLElement;
+  size: Size;
+  levelId: string;
+  openExample?: () => void;
+}) {
   const [custom, saveView] = useState<{ size: Size; value: Viewport }>();
   const v = useMemo(
     () => (custom?.size === size ? custom.value : fit(size, levelId)),
@@ -70,6 +80,7 @@ function Plan({ host, size, levelId }: { host: HTMLElement; size: Size; levelId:
   const space = useRef(false);
   const lastClick = useRef<{ screen: Point; time: number } | undefined>(undefined);
   const tool = useTransientStore((s) => s.tool);
+  const building = useTransientStore((s) => s.mode === 'build');
   const canMove = useTransientStore((s) => s.hoverId !== null);
   const empty = useDocumentStore(
     (s) =>
@@ -141,8 +152,9 @@ function Plan({ host, size, levelId }: { host: HTMLElement; size: Size; levelId:
         return;
       if (e.code === 'Space') space.current = true;
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-      const newTool = e.code === 'KeyW' ? 'wall' : undefined;
-      if (openings.key(e)) {
+      const inBuildMode = ui().mode === 'build';
+      const newTool = inBuildMode && e.code === 'KeyW' ? 'wall' : undefined;
+      if ((!e.shiftKey && extensions.key(e)) || (inBuildMode && openings.key(e))) {
         e.preventDefault();
         return;
       }
@@ -169,7 +181,7 @@ function Plan({ host, size, levelId }: { host: HTMLElement; size: Size; levelId:
       line.cancel();
     }
     const unsubscribe = useTransientStore.subscribe((value, old) => {
-      if (value.tool !== old.tool) {
+      if (value.tool !== old.tool || value.mode !== old.mode) {
         line.cancel();
         cancel();
         setLengthField(undefined);
@@ -326,14 +338,16 @@ function Plan({ host, size, levelId }: { host: HTMLElement; size: Size; levelId:
         </Layer>
       </Stage>
       <div className="plan-tools" role="group" aria-label="Інструменти полотна">
-        <button
-          type="button"
-          aria-pressed={tool === 'wall'}
-          title="Стіна (W)"
-          onClick={() => ui().setTool(tool === 'wall' ? 'select' : 'wall')}
-        >
-          Стіна
-        </button>
+        {building && (
+          <button
+            type="button"
+            aria-pressed={tool === 'wall'}
+            title="Стіна (W)"
+            onClick={() => ui().setTool(tool === 'wall' ? 'select' : 'wall')}
+          >
+            Стіна
+          </button>
+        )}
         <button
           type="button"
           aria-pressed={tool === 'measure'}
@@ -341,7 +355,7 @@ function Plan({ host, size, levelId }: { host: HTMLElement; size: Size; levelId:
         >
           Лінійка
         </button>
-        {openings.controls}
+        {building && openings.controls}
         {tool === 'wall' && (
           <select
             aria-label="Товщина стіни"
@@ -373,7 +387,8 @@ function Plan({ host, size, levelId }: { host: HTMLElement; size: Size; levelId:
           }}
         />
       )}
-      {empty &&
+      {building &&
+        empty &&
         tool === 'select' &&
         !Object.values(getDocument().underlays).some((u) => u.levelId === levelId && u.visible) && (
           <div className="plan-start">
@@ -392,11 +407,17 @@ function Plan({ host, size, levelId }: { host: HTMLElement; size: Size; levelId:
               />
               <path d="M18 44V29a15 15 0 0 1 15 15M1 3h61M7 0v6m49-6v6" />
             </svg>
-            <strong>Почніть з кімнати</strong>
-            <span>Оберіть інструмент „Кімната“ і протягніть прямокутник</span>
-            <button type="button" onClick={() => ui().setTool('room')}>
-              Намалювати кімнату
+            <button type="button" title="Стіна (W)" onClick={() => ui().setTool('wall')}>
+              Намалювати стіни
             </button>
+            <button type="button" onClick={extensions.chooseImage}>
+              Завантажити план з картинки
+            </button>
+            {openExample && (
+              <button type="button" onClick={openExample}>
+                Відкрити приклад
+              </button>
+            )}
           </div>
         )}
       <div className="plan-controls">
@@ -429,7 +450,7 @@ function Plan({ host, size, levelId }: { host: HTMLElement; size: Size; levelId:
   );
 }
 
-export function Editor2D() {
+export function Editor2D({ openExample }: { openExample?: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<{ host: HTMLElement; size: Size }>();
   const epoch = useDocumentStore((s) => s.epoch);
@@ -455,7 +476,9 @@ export function Editor2D() {
   }, []);
   return (
     <div ref={ref} className="plan-editor" data-testid="editor2d">
-      {layout && levelId && <Plan key={`${epoch}:${levelId}`} {...layout} levelId={levelId} />}
+      {layout && levelId && (
+        <Plan key={`${epoch}:${levelId}`} {...layout} levelId={levelId} openExample={openExample} />
+      )}
     </div>
   );
 }

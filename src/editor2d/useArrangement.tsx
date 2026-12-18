@@ -102,7 +102,13 @@ export function useArrangement(v: Viewport, levelId: string) {
     if (target.name() === 'clearance') return true;
     const item = target.name() === 'item' ? furniture[target.id()] : undefined;
     if (!item && target !== target.getStage() && target.name() !== 'room') return false;
-    if (item && !eligible(item)) return true;
+    if (item && !eligible(item)) {
+      if (item.locked) {
+        if (event.shiftKey) ui().toggleSelect(item.id);
+        else ui().select([item.id]);
+      }
+      return true;
+    }
     if (item && event.shiftKey) {
       ui().toggleSelect(item.id);
       return true;

@@ -77,6 +77,14 @@ h1 img {
   border-color: var(--accent);
   color: var(--deep);
 }
+.editor-modes {
+  flex-direction: column;
+  align-items: stretch;
+}
+.editor-modes button {
+  justify-content: flex-start;
+  padding: 5px 10px;
+}
 .workbench {
   flex: 1;
   min-height: 0;
@@ -99,6 +107,86 @@ aside:last-child {
   display: flex;
   min-height: 0;
   position: relative;
+  --level-controls-offset: 52px;
+}
+.workspace .plan-extra {
+  bottom: var(--level-controls-offset);
+}
+.level-controls {
+  position: absolute;
+  z-index: 1;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: calc(100% - 120px);
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.level-controls select {
+  max-width: 135px;
+}
+.editor-form,
+.editor-form label {
+  display: grid;
+  gap: 8px;
+}
+.command-palette {
+  display: grid;
+  gap: 8px;
+  width: min(460px, 75vw);
+}
+.command-palette ul {
+  display: grid;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: min(48vh, 370px);
+  overflow: auto;
+}
+.command-palette li button {
+  width: 100%;
+  justify-content: space-between;
+}
+.command-palette li[data-current='true'] button {
+  background: var(--soft);
+  color: var(--deep);
+}
+.canvas-context {
+  position: fixed;
+  z-index: 3;
+  display: grid;
+  width: 225px;
+  gap: 4px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.canvas-context button {
+  justify-content: flex-start;
+}
+.canvas-context [role='alert'] {
+  margin: 4px;
+  color: var(--danger);
+}
+.canvas-feedback {
+  position: absolute;
+  z-index: 1;
+  top: clamp(8px, calc(var(--feedback-y, 40px) + 12px), calc(100% - 110px));
+  left: clamp(8px, calc(var(--feedback-x, 8px) + 10px), calc(100% - 288px));
+  max-width: min(280px, calc(100% - 16px));
+  margin: 0;
+  padding: 6px 10px;
+  pointer-events: none;
+  color: var(--danger);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 .view {
   min-width: 0;

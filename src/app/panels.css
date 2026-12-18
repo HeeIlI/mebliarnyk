@@ -30,6 +30,15 @@ aside .panel {
   gap: var(--gap);
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+.measurements {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.measurements:disabled .scrub {
+  pointer-events: none;
+}
 .presets button {
   padding: 6px 2px 9px;
   gap: 3px;

@@ -1,10 +1,9 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { distanceMm, MAX_ZONE_NODES, type Point } from '@/domain';
 import { insidePolygon, roomAt, roomCeilingHeightMm, snapToGrid } from '@/geometry';
 import {
   addCeilingZone,
   addFurniture,
-  addLevel,
   getDocument,
   updateRoom,
   useDocumentStore,
@@ -15,7 +14,6 @@ import { Group, Line, Rect, Shape, Text } from './konva';
 import { report, type CanvasPointer } from './useArrangement';
 import { worldToScreen, type Viewport } from './viewport';
 
-type Copy = 'none' | 'outline' | 'walls';
 type Light = 'lamp-chandelier' | 'lamp-spot' | 'lamp-track';
 const lights: Record<Light, { name: string; widthMm: number; depthMm: number; heightMm: number }> =
   {
@@ -32,15 +30,14 @@ export function useCeiling(v: Viewport, levelId: string) {
   const mode = useTransientStore((s) => s.mode);
   const selection = useTransientStore((s) => s.selection);
   const tool = useTransientStore((s) => s.tool);
-  const display = useTransientStore((s) => s.levelDisplay);
   const levels = useDocumentStore((s) => s.doc.levels);
   const rooms = useDocumentStore((s) => s.doc.rooms);
   const nodes = useDocumentStore((s) => s.doc.nodes);
   const zones = useDocumentStore((s) => s.doc.ceilingZones);
   const furniture = useDocumentStore((s) => s.doc.furniture);
-  const [copy, setCopy] = useState<Copy>('none');
   const [drop, setDrop] = useState(150);
   const [light, setLight] = useState<Light>();
+  const lightControl = useRef<HTMLSelectElement>(null);
   const [zonesMode, setZonesMode] = useState<'rect' | 'polygon'>('rect');
   const [preview, setPreview] = useState<Point[]>([]);
   const [inspector, setInspector] = useState<string>();
@@ -50,6 +47,16 @@ export function useCeiling(v: Viewport, levelId: string) {
   const inspectRoom = inspector ? rooms[inspector] : undefined;
   const levelRooms = Object.values(rooms).filter((room) => room.levelId === levelId);
   const setTool = ui().setTool;
+  useEffect(
+    () =>
+      useTransientStore.subscribe((state, previous) => {
+        if (state.mode !== previous.mode) {
+          setLight(undefined);
+          setInspector(undefined);
+        }
+      }),
+    [],
+  );
   const toPoints = (points: readonly Point[]) =>
     points.flatMap((p) => {
       const screen = worldToScreen(v, p);
@@ -154,13 +161,6 @@ export function useCeiling(v: Viewport, levelId: string) {
     return true;
   }
 
-  function changeLevel(id: string) {
-    cancel();
-    setLight(undefined);
-    setInspector(undefined);
-    ui().setActiveLevelId(id);
-  }
-
   const overlays = inCeiling ? (
     <>
       {levelRooms.map((room) => {
@@ -246,7 +246,7 @@ export function useCeiling(v: Viewport, levelId: string) {
               strokeWidth={2}
               id={f.id}
               name="item"
-              listening={tool === 'select' && !light && !f.locked}
+              listening={tool === 'select' && !light}
               onPointerEnter={() => ui().setHover(f.id)}
               onPointerLeave={() => ui().setHover(null)}
               hitFunc={(context, shape) => {
@@ -305,45 +305,6 @@ export function useCeiling(v: Viewport, levelId: string) {
 
   const controls = (
     <>
-      <select
-        aria-label="Активний поверх"
-        value={levelId}
-        onChange={(e) => changeLevel(e.target.value)}
-      >
-        {Object.values(levels)
-          .sort((a, b) => a.order - b.order)
-          .map((level) => (
-            <option value={level.id} key={level.id}>
-              {level.name}
-            </option>
-          ))}
-      </select>
-      <select
-        aria-label="Копіювати на новий поверх"
-        value={copy}
-        onChange={(e) => setCopy(e.target.value as Copy)}
-      >
-        <option value="none">Порожній поверх</option>
-        <option value="outline">Зовнішній контур</option>
-        <option value="walls">Усі стіни</option>
-      </select>
-      <button
-        onClick={() => {
-          const result = addLevel({ copyFrom: levelId || undefined, copy });
-          if (result.ok) changeLevel(result.id);
-          else report(result);
-        }}
-      >
-        Додати поверх
-      </button>
-      <label>
-        <input
-          type="checkbox"
-          checked={display === 'ghost-below'}
-          onChange={(e) => ui().setLevelDisplay(e.target.checked ? 'ghost-below' : 'active')}
-        />{' '}
-        Нижній поверх
-      </label>
       <button
         aria-pressed={inCeiling}
         onClick={() => {
@@ -398,6 +359,7 @@ export function useCeiling(v: Viewport, levelId: string) {
             </>
           )}
           <select
+            ref={lightControl}
             aria-label="Світильник"
             value={light ?? ''}
             onChange={(e) => {
@@ -443,5 +405,13 @@ export function useCeiling(v: Viewport, levelId: string) {
       )}
     </>
   );
-  return { down, move, up, cancel, controls, overlays };
+  return {
+    down,
+    move,
+    up,
+    cancel,
+    controls,
+    overlays,
+    focusLight: () => lightControl.current?.focus(),
+  };
 }
