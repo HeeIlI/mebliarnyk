@@ -1,16 +1,37 @@
-# Replace the placeholders with GitHub logins once roles are confirmed, then uncomment.
-# With "Require review from Code Owners" on main, the owner must approve changes to their module.
+# Pending confirmed GitHub logins (issue #4). Replace role labels and uncomment.
+# The last matching pattern wins. Domain changes require A and another reviewer.
+# /src/domain/            @ROLE_A
+# /src/geometry/          @ROLE_A
+# /src/editor2d/          @ROLE_A
+# /e2e/a-*.spec.ts        @ROLE_A
 #
-# /src/domain/      @ROLE_A @ROLE_D
-# /src/geometry/    @ROLE_A
-# /src/editor2d/    @ROLE_A
-# /src/scene3d/     @ROLE_B
-# /src/app/         @ROLE_C
-# /src/ui/          @ROLE_C
-# /.github/         @ROLE_C
-# /AGENTS.md        @ROLE_C
-# /src/state/       @ROLE_D
-# /src/persistence/ @ROLE_D
-# /src/io/          @ROLE_D
-# /src/catalog/     @ROLE_D
-# /src/budget/      @ROLE_D
+# /src/scene3d/           @ROLE_B
+# /public/assets/         @ROLE_B
+# /scripts/assets/        @ROLE_B
+# /e2e/b-*.spec.ts        @ROLE_B
+# B authors parametric.ts and A must approve.
+# /src/domain/parametric.ts @ROLE_A
+#
+# /src/app/               @ROLE_C
+# /src/ui/                @ROLE_C
+# /desktop/               @ROLE_C
+# /.github/               @ROLE_C
+# /AGENTS.md              @ROLE_C
+# /*.config.*             @ROLE_C
+# /tsconfig*.json         @ROLE_C
+# /.size-limit.json       @ROLE_C
+# /package.json           @ROLE_C
+# /scripts/check-boundaries.mjs @ROLE_C
+# /e2e/build.spec.ts      @ROLE_C
+# /e2e/c-*.spec.ts        @ROLE_C
+#
+# /src/state/             @ROLE_D
+# /src/state/commands/structure/ @ROLE_A
+# /src/persistence/       @ROLE_D
+# /src/io/                @ROLE_D
+# /src/catalog/           @ROLE_D
+# /src/budget/            @ROLE_D
+# /src/recognition/       @ROLE_D
+# /public/catalog/        @ROLE_D
+# /scripts/catalog/       @ROLE_D
+# /e2e/d-*.spec.ts        @ROLE_D

@@ -63,6 +63,18 @@ internal sealed class WindowsCheck(CoreWebView2 web, string log)
             await Wait("document.querySelector('[data-testid=scene3d] canvas[data-engine]') || document.querySelector('.scene-error')", "Renderer or fallback");
             var scene = await web.ExecuteScriptAsync("document.querySelector('[data-testid=scene3d] canvas')?.dataset.engine ?? 'fallback'");
             File.AppendAllText(log, scene + Environment.NewLine);
+            await web.ExecuteScriptAsync("""
+                {
+                  const url = URL.createObjectURL(new Blob(['postMessage(true)'], { type: 'text/javascript' }));
+                  const worker = new Worker(url);
+                  worker.onmessage = ({ data }) => {
+                    window.workerVerified = data;
+                    worker.terminate();
+                    URL.revokeObjectURL(url);
+                  };
+                }
+                """);
+            await Wait("window.workerVerified", "Blob worker");
             if (scene != "\"fallback\"")
             {
                 await web.ExecuteScriptAsync("""

@@ -16,5 +16,29 @@
     "path": "dist/assets/scene3d-render-*.js",
     "limit": "120 kB",
     "gzip": true
+  },
+  {
+    "name": "Lazy catalog browser",
+    "path": "dist/assets/catalog-*.js",
+    "limit": "60 kB",
+    "gzip": true
+  },
+  {
+    "name": "Plan recognition worker",
+    "path": "dist/assets/recognition-*.js",
+    "limit": "80 kB",
+    "gzip": true
+  },
+  {
+    "name": "Catalog index",
+    "path": "dist/catalog/index.json",
+    "limit": "450 kB",
+    "gzip": true
+  },
+  {
+    "name": "All assets embedded in the Windows executable",
+    "path": ["dist/**/*", "!dist/**/*.map"],
+    "limit": "90 MB",
+    "brotli": false
   }
 ]
