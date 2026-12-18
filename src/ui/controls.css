@@ -26,3 +26,37 @@ select,
   color: var(--accent);
   border-bottom-color: currentColor;
 }
+.flyout,
+[role='tooltip'] {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--radius);
+  padding: 6px;
+  box-shadow: var(--shadow);
+}
+.flyout {
+  position: fixed;
+  margin: 0;
+  inset: auto;
+  max-width: calc(100vw - 8px);
+  max-height: calc(100dvh - 8px);
+  overflow: auto;
+}
+.flyout [role='menuitem'] {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+}
+.tooltip {
+  position: relative;
+  display: inline-flex;
+}
+[role='tooltip'] {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 5;
+  white-space: nowrap;
+  font-size: var(--small);
+}

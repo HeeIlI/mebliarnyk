@@ -11,6 +11,12 @@ import {
   Select,
   Slider,
   Swatch,
+  Menu,
+  ContextMenu,
+  Popover,
+  Tooltip,
+  Dialog,
+  Toast,
 } from './index';
 import { measure } from './measure';
 
@@ -108,4 +114,79 @@ it('navigates tabs and segmented buttons without global hotkeys', () => {
   expect(document.activeElement?.textContent).toBe(choices[2]);
   press(get('[aria-pressed]'), 'ArrowRight');
   expect(onChange).toHaveBeenLastCalledWith(1);
+});
+it('opens a menu, selects an action and dismisses a context menu', () => {
+  const run = vi.fn();
+  const items = choices.map((label) => ({ label, run }));
+  const get = render(
+    <>
+      <Menu label="Дії" items={items} />
+      <ContextMenu label="План" items={items}>
+        Вибір
+      </ContextMenu>
+    </>,
+  );
+  const trigger = get('button');
+  act(() => trigger.click());
+  expect(document.activeElement).toBe(get('[role=menuitem]'));
+  press(get('[role=menuitem]'), 'End');
+  expect(document.activeElement?.textContent).toBe(choices[2]);
+  act(() => get('[role=menuitem]:last-child').click());
+  expect(run).toHaveBeenCalledOnce();
+  expect(document.activeElement).toBe(trigger);
+  const plan = get('[aria-label=План]');
+  press(plan, 'F10', true);
+  press(get('[role=menuitem]'), 'Escape');
+  expect(document.activeElement).toBe(plan);
+  act(() => {
+    plan.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }));
+  });
+  expect(get('[role=menu]')).toBeTruthy();
+});
+it('shows keyboard hints, dismisses popovers, restores dialog focus and closes toast', () => {
+  const close = vi.fn();
+  const get = render(
+    <>
+      <Tooltip label="Видалити" shortcut="Del">
+        <Button>Дія</Button>
+      </Tooltip>
+      <Popover label="Фільтр">Текст</Popover>
+      <Toast close={close} message="Збережено" />
+    </>,
+  );
+  act(() => get('button').focus());
+  expect(get('[role=tooltip]').textContent).toContain('Del');
+  press(get('button'), 'Escape');
+  expect(document.querySelector('[role=tooltip]')).toBeNull();
+  const trigger = get('[aria-expanded]');
+  act(() => trigger.click());
+  press(get('[role=dialog]'), 'Escape');
+  expect(document.activeElement).toBe(trigger);
+  act(() => get('.toast button').click());
+  expect(close).toHaveBeenCalledOnce();
+});
+it('handles native dialog cancellation and restores prior focus', () => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+  const close = vi.fn();
+  const previous = document.createElement('button');
+  document.body.append(previous);
+  previous.focus();
+  const get = render(
+    <Dialog title="Файл" close={close}>
+      Зберегти?
+    </Dialog>,
+  );
+  act(() => {
+    get('dialog').dispatchEvent(new Event('cancel'));
+  });
+  expect(close).toHaveBeenCalledOnce();
+  clean();
+  clean = () => {};
+  expect(document.activeElement).toBe(previous);
+  previous.remove();
 });
