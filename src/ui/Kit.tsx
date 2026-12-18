@@ -1,7 +1,9 @@
+import { measure, step, display, type Unit } from './measure';
 import {
   Component,
   useEffect,
   useLayoutEffect,
+  useId,
   useRef,
   useState,
   type ComponentProps,
@@ -193,14 +195,31 @@ export function Toast({ message, close }: { message: string; close: () => void }
 type FieldProps = {
   label: string;
   value: string;
-  commit: (s: string) => string | undefined;
+  commit: (s: string, mergeKey?: string) => string | undefined;
   compact?: boolean;
-  numeric?: boolean;
+  unit?: Unit;
 };
-export function Field({ label, value, commit, compact, numeric }: FieldProps) {
+export function Field({ label, value, commit, compact, unit }: FieldProps) {
   const [draft, setDraft] = useState<string>();
   const [error, setError] = useState<string>();
   const cancel = useRef(false);
+  const input = useRef<HTMLInputElement>(null);
+  const drag = useRef<{ x: number; start: number; pointer: number; key: string } | undefined>(
+    undefined,
+  );
+  const errorId = useId();
+  function reset() {
+    cancel.current = true;
+    drag.current = undefined;
+    input.current?.blur();
+  }
+  function save(text: string) {
+    if (!unit) return commit(text);
+    const n = measure(text, unit);
+    if (n === undefined) return 'Перевірте вираз і одиниці.';
+    const normalized = display(n);
+    return normalized === value ? undefined : commit(normalized, drag.current?.key);
+  }
   useEffect(() => {
     if (compact) return;
     function guard(e: PointerEvent) {
@@ -212,10 +231,46 @@ export function Field({ label, value, commit, compact, numeric }: FieldProps) {
   }, [compact]);
   return (
     <label className={compact ? 'compact' : 'field'}>
-      {compact ? <Icon name="edit" /> : <span>{label}</span>}
+      {compact ? (
+        <Icon name="edit" />
+      ) : (
+        <span
+          className={unit ? 'scrub' : undefined}
+          onPointerDown={(e) => {
+            if (!unit || e.button !== 0 || !e.isPrimary) return;
+            e.preventDefault();
+            const start = measure(draft ?? value, unit);
+            input.current?.focus();
+            if (start === undefined) return;
+            drag.current = {
+              x: e.clientX,
+              start,
+              pointer: e.pointerId,
+              key: errorId + ':' + e.timeStamp,
+            };
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            const d = drag.current;
+            if (!d || d.pointer !== e.pointerId) return;
+            setError(undefined);
+            setDraft(display(d.start + (e.clientX - d.x) * step(e)));
+          }}
+          onPointerUp={(e) => {
+            const d = drag.current;
+            if (!d || d.pointer !== e.pointerId) return;
+            if (e.clientX !== d.x) input.current?.blur();
+            drag.current = undefined;
+          }}
+          onPointerCancel={reset}
+        >
+          {label}
+        </span>
+      )}
       <input
         aria-label={label}
-        inputMode={numeric ? 'decimal' : 'text'}
+        ref={input}
+        aria-describedby={error ? errorId : undefined}
         value={draft ?? value}
         maxLength={80}
         aria-invalid={!!error}
@@ -227,25 +282,37 @@ export function Field({ label, value, commit, compact, numeric }: FieldProps) {
           setError(undefined);
         }}
         onKeyDown={(e) => {
-          if (e.key === 'Escape' || e.key === 'Enter') {
-            cancel.current = e.key === 'Escape';
-            e.currentTarget.blur();
-          }
+          if (e.nativeEvent.isComposing) return;
+          if (e.key === 'Escape') reset();
+          else if (e.key === 'Enter') e.currentTarget.blur();
+          else if (unit && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+            const n = measure(draft ?? value, unit);
+            if (n !== undefined) {
+              setError(undefined);
+              setDraft(display(n + (e.key === 'ArrowUp' ? 1 : -1) * step(e)));
+            }
+          } else return;
+          e.preventDefault();
         }}
         onBlur={() => {
+          drag.current = undefined;
           const reason =
-            !cancel.current && draft !== undefined && draft !== value ? commit(draft) : undefined;
+            !cancel.current && draft !== undefined && draft !== value ? save(draft) : undefined;
           cancel.current = false;
           if (!reason) setDraft(undefined);
           setError(reason);
         }}
       />
-      {error && <small role="alert">{error}</small>}
+      {error && (
+        <small id={errorId} role="alert">
+          {error}
+        </small>
+      )}
     </label>
   );
 }
 export function NumberField(props: FieldProps) {
-  return <Field {...props} numeric />;
+  return <Field unit="см" {...props} />;
 }
 export class Boundary extends Component<{ children: ReactNode }> {
   override state = { failed: false };

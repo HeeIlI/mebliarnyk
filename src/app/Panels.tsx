@@ -199,13 +199,16 @@ function FurnitureEditor({ item }: { item: Furniture }) {
           return (
             <NumberField
               key={key + value}
+              unit={angle ? '°' : 'см'}
               label={label}
               value={String(value).replace('.', ',')}
-              commit={(text) => {
-                const n = angle ? parseAngle(text) : parseCm(text);
+              commit={(text, mergeKey) => {
+                const n = angle ? parseAngle(text) : parseCm(text, 'mm');
                 if (n === undefined)
-                  return angle ? 'Введіть кут у градусах.' : 'Ціле число від 1 до 2 000 см.';
-                return error(updateFurniture(id, { [key]: n }, { mergeKey: key + ':' + id }));
+                  return angle
+                    ? 'Введіть кут у градусах.'
+                    : 'Від 1 до 2 000 см із точністю до 1 мм.';
+                return error(updateFurniture(id, { [key]: n }, { mergeKey }));
               }}
             />
           );

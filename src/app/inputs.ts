@@ -1,15 +1,15 @@
-import { cmToMm, MAX_FURNITURE_SIZE_MM, type Furniture } from '@/domain';
+import { cmToMm, mmToCm, MAX_FURNITURE_SIZE_MM, type Furniture } from '@/domain';
 function decimal(s: string) {
   const raw = s.trim().replace(',', '.');
   if (!/^[+-]?\d+(\.\d+)?$/.test(raw)) return;
   const n = Number(raw);
   return Number.isFinite(n) ? n : undefined;
 }
-export function parseCm(text: string) {
+export function parseCm(text: string, precision: 'cm' | 'mm' = 'cm') {
   const n = decimal(text);
-  if (n === undefined || !Number.isInteger(n) || n <= 0) return;
+  if (n === undefined || n < 1 || (precision === 'cm' && !Number.isInteger(n))) return;
   const mm = cmToMm(n);
-  return mm <= MAX_FURNITURE_SIZE_MM ? mm : undefined;
+  return mmToCm(mm) === n && mm <= MAX_FURNITURE_SIZE_MM ? mm : undefined;
 }
 export const parseAngle = decimal;
 function preset(
