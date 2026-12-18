@@ -26,6 +26,7 @@ it('places furniture in the selected room and updates the inspector on undo', as
     const sofa = host.querySelector<HTMLButtonElement>('button[aria-label="Диван"]');
     expect(sofa).toBeTruthy();
     act(() => sofa?.click());
+    await act(() => vi.dynamicImportSettled());
     expect(Object.values(getDocument().furniture)).toMatchObject([
       { position: { x: 1900, y: 2200 } },
     ]);

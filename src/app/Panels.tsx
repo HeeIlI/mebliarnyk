@@ -1,7 +1,5 @@
-import { memo, useMemo, useState } from 'react';
-import { computeBudget } from '@/budget';
-import { Catalog } from './catalog/Catalog';
-import { formatAreaM2, formatLengthM, formatMoney, mmToCm, type Furniture } from '@/domain';
+import { lazy, Suspense, memo, useMemo, useState } from 'react';
+import { formatAreaM2, formatLengthM, mmToCm, type Furniture } from '@/domain';
 import { roomAreaMm2, roomBounds, selectWarnings } from '@/geometry';
 import {
   addFurniture,
@@ -22,6 +20,9 @@ import { report } from './hotkeys/hotkeys';
 import { parseAngle, parseCm, presets } from './inputs';
 import './panels.css';
 
+const Catalog = lazy(async () => ({ default: (await import('./catalog')).Catalog }));
+const Budget = lazy(() => import('./Budget').then((m) => ({ default: m.Budget })));
+const Total = lazy(() => import('./Budget').then((m) => ({ default: m.BudgetTotal })));
 const ui = useTransientStore.getState;
 function add(
   input: Omit<Furniture, 'id' | 'position' | 'rotationDeg' | 'levelId' | 'mount' | 'elevationMm'>,
@@ -70,7 +71,9 @@ function Library() {
       </div>
       <div data-selection="">
         {catalog ? (
-          <Catalog add={add} />
+          <Suspense fallback="Відкриваю каталог…">
+            <Catalog add={add} />
+          </Suspense>
         ) : (
           <div className="presets">
             {presets.map((p) => (
@@ -271,64 +274,18 @@ function Properties() {
   );
 }
 
-function useBudget() {
-  const furniture = useDocumentStore((s) => s.doc.furniture);
-  return useMemo(() => {
-    const budget = computeBudget({ furniture });
-    const totals = Object.entries(budget.totalsByCurrency).map(([code, n]) => formatMoney(n, code));
-    return { ...budget, furniture, totals };
-  }, [furniture]);
+function useHasItems() {
+  return useDocumentStore((s) => Object.keys(s.doc.furniture).length > 0);
 }
 export function BudgetTotal() {
-  const { totals, unknownPriceIds } = useBudget();
-  return (
-    <span className="status-budget" title={totals.join(' + ')}>
-      <Icon name="budget" />
-      <span>
-        {totals.length ? totals.join(' + ') + (unknownPriceIds.length ? ' (частково)' : '') : '—'}
-      </span>
+  return useHasItems() ? (
+    <Suspense>
+      <Total />
+    </Suspense>
+  ) : (
+    <span className="status-budget">
+      <Icon name="budget" />—
     </span>
-  );
-}
-function Budget() {
-  const { lines, totals, unknownPriceIds: ids, furniture } = useBudget();
-  return (
-    <Panel title="Кошторис" icon="budget">
-      {!lines.length && !ids.length ? (
-        <p className="hint">Поки що порожньо</p>
-      ) : (
-        <>
-          {lines.map((l) => (
-            <div className="pair money" key={l.id}>
-              <span>
-                {l.name}
-                {l.quantity > 1 && ' × ' + l.quantity}
-              </span>
-              <strong>{formatMoney(l.totalMinor, l.currency)}</strong>
-            </div>
-          ))}
-          {totals.length > 0 && (
-            <>
-              <div className="pair sum">
-                Разом <strong>{totals.join(' + ')}</strong>
-              </div>
-              <small className="hint">Ціни тестового каталогу умовні.</small>
-            </>
-          )}
-          {!!ids.length && (
-            <>
-              <h3>Ціна невідома</h3>
-              <ul className="unknown">
-                {ids.map((id) => (
-                  <li key={id}>{furniture[id]?.name}</li>
-                ))}
-              </ul>
-              <p className="warning">Сума неповна. Без ціни — {ids.length}.</p>
-            </>
-          )}
-        </>
-      )}
-    </Panel>
   );
 }
 export function LeftPanels() {
@@ -350,7 +307,15 @@ export function RightPanels() {
         <Properties />
       </Boundary>
       <Boundary>
-        <Budget />
+        {useHasItems() ? (
+          <Suspense>
+            <Budget />
+          </Suspense>
+        ) : (
+          <Panel title="Кошторис" icon="budget">
+            <p className="hint">Поки що порожньо</p>
+          </Panel>
+        )}
       </Boundary>
     </>
   );

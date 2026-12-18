@@ -1,12 +1,15 @@
+import type { initPersistence } from '@/persistence';
 import { LeftPanels, RightPanels, BudgetTotal } from './Panels';
 import { lazy, Suspense } from 'react';
 const Editor2D = lazy(async () => {
-  const editor = await import('@/editor2d');
+  const [editor, { savePlanImage, getBlobUrl }] = await Promise.all([
+    import('@/editor2d'),
+    import('@/persistence'),
+  ]);
   editor.configurePlanImages({ savePlanImage, getBlobUrl });
   return { default: editor.Editor2D };
 });
 import { useEffect, useState, type ReactNode } from 'react';
-import { initPersistence, savePlanImage, getBlobUrl } from '@/persistence';
 import { getDocument, onCommit, replaceDocument, useTransientStore } from '@/state';
 import { Boundary, Button, Toast } from '@/ui';
 import { handleKey } from './hotkeys/hotkeys';
@@ -93,35 +96,55 @@ export function Shell({
   total?: ReactNode;
 }) {
   const [ready, setReady] = useState(false);
+  const [failedToLoad, fail] = useState(false);
   const [conflict, warn] = useState(false);
   const message = useTransientStore((s) => s.message);
   useEffect(() => {
     let current = true;
-    const db = initPersistence({
-      getDocument,
-      onCommit,
-      replaceDocument,
-      setSaveStatus: ui().setSaveStatus,
-      notify: ui().notify,
-      onConflict: () => warn(true),
+    let db: ReturnType<typeof initPersistence> | undefined;
+    const loading = import('@/persistence').then(({ initPersistence }) => {
+      if (!current) return;
+      db = initPersistence({
+        getDocument,
+        onCommit,
+        replaceDocument,
+        setSaveStatus: ui().setSaveStatus,
+        notify: ui().notify,
+        onConflict: () => warn(true),
+      });
+      return db.ready;
     });
-    void db.ready.then(() => {
-      if (current) setReady(true);
-    });
+    void loading.then(
+      () => {
+        if (current) setReady(true);
+      },
+      () => {
+        if (current) fail(true);
+      },
+    );
     const failed = () => ui().notify('Сталася помилка. Перевірте зміни та експортуйте проєкт.');
-    const detach = onDesktopClose(db.flush);
+    const detach = onDesktopClose(async () => {
+      await loading;
+      return db?.flush() ?? false;
+    });
     window.addEventListener('error', failed);
     window.addEventListener('unhandledrejection', failed);
     window.addEventListener('keydown', handleKey);
     return () => {
       current = false;
-      db.dispose();
+      db?.dispose();
       detach();
       window.removeEventListener('error', failed);
       window.removeEventListener('unhandledrejection', failed);
       window.removeEventListener('keydown', handleKey);
     };
   }, []);
+  if (failedToLoad)
+    return (
+      <div className="problem" role="alert">
+        Не вдалося відкрити проєкт.<Button onClick={() => location.reload()}>Повторити</Button>
+      </div>
+    );
   if (!ready) return <div className="problem">Відкриваю проєкт…</div>;
   return (
     <div className="app">
