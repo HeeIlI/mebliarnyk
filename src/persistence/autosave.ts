@@ -14,6 +14,7 @@ export function autosave(
   repository: ProjectRepository,
   getDocument: () => ProjectDocument,
   report: (status: SaveStatus) => void,
+  order?: () => string[] | undefined,
 ) {
   let cancel = () => {};
   let revision = 0,
@@ -27,7 +28,9 @@ export function autosave(
     while (written < target) {
       const snapshot = revision;
       try {
-        await repository.save(getDocument());
+        const tabs = order?.();
+        if (tabs) await repository.save(getDocument(), tabs);
+        else await repository.save(getDocument());
         written = snapshot;
         failed = false;
         if (!asked) {

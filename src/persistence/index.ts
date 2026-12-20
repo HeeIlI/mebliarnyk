@@ -18,7 +18,16 @@ type Dependencies = {
   onConflict?: () => void;
   repository?: ProjectRepository;
 };
-type Handle = { ready: Promise<void>; dispose: () => void; flush: () => Promise<boolean> };
+type Handle = {
+  ready: Promise<void>;
+  dispose: () => void;
+  flush: () => Promise<boolean>;
+  saveTabs: (ids: string[]) => Promise<boolean>;
+  load: (id: string) => Promise<ProjectDocument | undefined>;
+  documents: () => Promise<ProjectDocument[]>;
+  listProjects: ProjectRepository['list'];
+  deleteProject: ProjectRepository['remove'];
+};
 let active: Handle | undefined;
 
 export function initPersistence(deps: Dependencies): Handle {
@@ -30,6 +39,21 @@ export function initPersistence(deps: Dependencies): Handle {
   let tabs: ReturnType<typeof watchTabs>;
   let repo: ProjectRepository | undefined;
   let available = true;
+  let order: string[] | undefined;
+
+  async function load(id: string) {
+    const result = migrate(await repo?.load(id));
+    if (result.ok && result.value.id === id) return result.value;
+  }
+  async function documents() {
+    const doc = getDocument();
+    const ids = (await repo?.session()) ?? [];
+    if (!ids.includes(doc.id)) return [doc];
+    const docs = await Promise.all(
+      ids.map((id) => (id === doc.id ? Promise.resolve(doc) : load(id))),
+    );
+    return docs.filter((item): item is ProjectDocument => !!item);
+  }
 
   async function start() {
     setSaveStatus('saving');
@@ -60,9 +84,14 @@ export function initPersistence(deps: Dependencies): Handle {
       repo = new MemoryProjectRepository();
       available = false;
     }
-    saver = autosave(repo, getDocument, (status) => {
-      if (!disposed) setSaveStatus(available ? status : 'unavailable');
-    });
+    saver = autosave(
+      repo,
+      getDocument,
+      (status) => {
+        if (!disposed) setSaveStatus(available ? status : 'unavailable');
+      },
+      () => order,
+    );
     if (restored) setSaveStatus('saved');
     else {
       saver.changed();
@@ -88,6 +117,16 @@ export function initPersistence(deps: Dependencies): Handle {
   active = {
     ready,
     dispose,
+    load,
+    documents,
+    listProjects: () => repo?.list() ?? Promise.resolve([]),
+    deleteProject: (id) => repo?.remove(id) ?? Promise.resolve(false),
+    saveTabs: async (ids) => {
+      if (!saver || disposed || !ids.includes(getDocument().id)) return false;
+      order = [...ids];
+      saver.changed();
+      return (await saver.flush()) && available;
+    },
     flush: async () => {
       if (!saver) await ready;
       if (!saver || disposed) return false;

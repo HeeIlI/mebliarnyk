@@ -1,5 +1,7 @@
 import { createStore } from 'zustand/vanilla';
-import { createEmptyProject, newId, type ProjectDocument } from '@/domain';
+import { freeze } from 'immer';
+import { createHistory } from './history';
+import { createEmptyProject, newId, parseProjectDocument, type ProjectDocument } from '@/domain';
 import {
   captureTab,
   fail,
@@ -17,10 +19,35 @@ const success = (id: string): CommandResult => ({ ok: true, id });
 export function createTabs(
   flush: () => Promise<boolean>,
   load?: (id: string) => Promise<ProjectDocument | undefined>,
+  documents: ProjectDocument[] = [],
 ) {
   const first = tabFor(getDocument().id);
-  const session = createStore(() => ({ tabs: [first], activeTabId: first.tabId }));
   const inactive = new Map<string, ReturnType<typeof captureTab>>();
+  const restored = new Map<string, ReturnType<typeof tabFor>>();
+  const { camera, scale, viewCenter } = useTransientStore.getInitialState();
+  for (const input of documents.slice(0, 12)) {
+    if (input.id === first.projectId) {
+      restored.set(input.id, first);
+      continue;
+    }
+    if (restored.has(input.id) || inactive.size >= 11) continue;
+    const result = parseProjectDocument(input);
+    if (!result.ok) continue;
+    const doc = freeze(result.value, true);
+    const tab = tabFor(doc.id);
+    const level = Object.values(doc.levels).sort((a, b) => a.order - b.order)[0];
+    restored.set(doc.id, tab);
+    inactive.set(tab.tabId, {
+      doc,
+      history: createHistory(),
+      view: { camera, scale, viewCenter, activeLevelId: level?.id ?? null },
+    });
+  }
+  restored.set(first.projectId, first);
+  const session = createStore(() => ({ tabs: [...restored.values()], activeTabId: first.tabId }));
+  function document(tabId: string) {
+    return tabId === session.getState().activeTabId ? getDocument() : inactive.get(tabId)?.doc;
+  }
   let busy = false;
 
   async function afterSave(action: () => CommandResult): Promise<CommandResult> {
@@ -86,7 +113,6 @@ export function createTabs(
       const current = captureTab();
       const result = replaceDocument(doc);
       if (!result.ok) return result;
-      const { camera, viewCenter, scale } = useTransientStore.getInitialState();
       useTransientStore.setState({ camera, viewCenter, scale });
       if (!replaceLast) inactive.set(activeTabId, current);
       const tab = tabFor(doc.id);
@@ -137,6 +163,13 @@ export function createTabs(
   return {
     getState: session.getState,
     subscribe: session.subscribe,
+    document,
+    importDocument: (doc: ProjectDocument) => {
+      const existing = session.getState().tabs.find((t) => t.projectId === doc.id);
+      if (existing && JSON.stringify(document(existing.tabId)) === JSON.stringify(doc))
+        return switchTab(existing.tabId);
+      return openDocument(existing ? { ...doc, id: newId() } : doc);
+    },
     newTab: () => openDocument(createEmptyProject('Новий проєкт')),
     openProject,
     duplicateAsVariant,

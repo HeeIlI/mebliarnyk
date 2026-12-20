@@ -181,3 +181,15 @@ it('replaces the last closed tab with a blank one only after a successful flush'
   expect(tabs.getState().activeTabId).not.toBe(first);
   expect(getDocument().id).not.toBe(doc.id);
 });
+
+it('hydrates ordered documents, keeps the active document and starts with clean histories', async () => {
+  const first = createEmptyProject('Перший');
+  const original = getDocument();
+  const tabs = createTabs(saved, undefined, [first, original]);
+  expect(tabs.getState().tabs.map((t) => t.projectId)).toEqual([first.id, original.id]);
+  expect(getDocument()).toBe(original);
+  await tabs.openProject(first.id);
+  expect(getDocument()).toEqual(first);
+  expect(state().canUndo).toBe(false);
+  expect(tabs.document(tabs.getState().activeTabId)).toEqual(first);
+});

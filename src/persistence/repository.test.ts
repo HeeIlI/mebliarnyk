@@ -136,3 +136,28 @@ it('disposes safely under Strict Mode while still opening', async () => {
   b.dispose();
   expect(unsub).toHaveBeenCalledTimes(1);
 });
+
+it('stores the tab order with the active document and removes only closed projects', async () => {
+  const other = createEmptyProject('Другий');
+  await db.save(other);
+  await db.save(doc, [other.id, doc.id]);
+  expect(await db.session()).toEqual([other.id, doc.id]);
+  expect(await db.list()).toHaveLength(2);
+  expect(await db.remove(doc.id)).toBe(false);
+  await db.save(doc, [doc.id]);
+  expect(await db.remove(other.id)).toBe(true);
+  expect(await db.load(other.id)).toBeUndefined();
+  expect(await db.load(doc.id)).toEqual(doc);
+});
+
+it('restores valid neighbours and keeps corrupt neighbours out of the session', async () => {
+  const other = createEmptyProject('Другий');
+  await db.save(other);
+  await db.save(doc, [other.id, 'missing', doc.id]);
+  const handle = boot();
+  await handle.ready;
+  expect(await handle.documents()).toEqual([other, doc]);
+  expect(await handle.load('missing')).toBeUndefined();
+  await handle.saveTabs([doc.id]);
+  expect(await db.session()).toEqual([doc.id]);
+});
