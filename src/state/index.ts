@@ -12,6 +12,7 @@ export {
   type CommandOptions,
 } from './store';
 export { preferences, usePreferences, type Preferences } from './prefs';
+export { createTabs } from './tabs';
 export { useTransientStore, type SaveStatus } from './transient';
 export * from './commands/rooms';
 export * from './commands/furniture';

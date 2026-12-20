@@ -9,16 +9,14 @@ type Entry = {
   mergeKey?: string;
   time: number;
 };
-const past: Entry[] = [];
-const future: Entry[] = [];
-export function clear() {
-  past.length = 0;
-  future.length = 0;
+type History = { past: Entry[]; future: Entry[] };
+export function createHistory(): History {
+  return { past: [], future: [] };
 }
-export function historyStatus() {
+export function historyStatus({ past, future }: History) {
   return { canUndo: past.length > 0, canRedo: future.length > 0 };
 }
-export function record(entry: Entry) {
+export function record({ past, future }: History, entry: Entry) {
   const previous = past.at(-1);
   if (
     entry.mergeKey &&
@@ -36,7 +34,7 @@ export function record(entry: Entry) {
   }
   future.length = 0;
 }
-export function step(direction: 'undo' | 'redo') {
+export function step({ past, future }: History, direction: 'undo' | 'redo') {
   const undo = direction === 'undo';
   const entry = (undo ? past : future).pop();
   if (entry) {
