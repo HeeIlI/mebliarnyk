@@ -2,6 +2,7 @@ export {
   useDocumentStore,
   getDocument,
   execute,
+  transaction,
   undo,
   redo,
   onCommit,
@@ -10,6 +11,7 @@ export {
   type CommandResult,
   type CommandOptions,
 } from './store';
+export { preferences, usePreferences, type Preferences } from './prefs';
 export { useTransientStore, type SaveStatus } from './transient';
 export * from './commands/rooms';
 export * from './commands/furniture';
