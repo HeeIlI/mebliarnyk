@@ -23,6 +23,8 @@ for (const [preset, name] of [
     const button = (label: string) => page.getByRole('button', { name: label, exact: true });
 
     await page.goto('/');
+    // Keep the 3D reference framing independent of the editor rail and inspector width.
+    await page.addStyleTag({ content: '.workspace { width: 853px; height: 795px; }' });
     await expect(page.getByTestId('editor2d').locator('canvas').first()).toBeVisible();
     await page.getByLabel('Файл проєкту').setInputFiles({
       name: 'demo-room.mebliarnyk.json',

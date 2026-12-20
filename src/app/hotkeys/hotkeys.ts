@@ -1,6 +1,9 @@
+import type { Furniture } from '@/domain';
 import {
   commandMessages,
   deleteFurniture,
+  deleteCeilingZones,
+  deleteUnderlay,
   deleteRoom,
   duplicateFurniture,
   getDocument,
@@ -52,6 +55,11 @@ export function matchKey(e: KeyboardEvent) {
     e.isComposing ||
     document.querySelector('dialog[open]') ||
     (e.target instanceof Element &&
+      !(
+        e.target.matches('input[type=checkbox],select') &&
+        (e.metaKey || e.ctrlKey) &&
+        ['KeyZ', 'KeyY'].includes(e.code)
+      ) &&
       e.target.closest('input,textarea,select,[contenteditable]:not([contenteditable=false])'))
   )
     return;
@@ -79,6 +87,36 @@ export function activateTool(tool: Tool) {
   ui.setTool(tool);
   ui.notify('');
 }
+// The canvas handles groups in capture phase. Reject partial edits before it runs.
+export function guardSelection(e: KeyboardEvent) {
+  const { selection, activeLevelId, mode, tool } = useTransientStore.getState();
+  if (selection.length < 2 || tool !== 'select') return;
+  const action = matchKey(e);
+  if (action !== 'rotate' && action !== 'delete') return;
+  const doc = getDocument();
+  if (
+    action === 'rotate' &&
+    selection.every((id) => {
+      const f = doc.furniture[id];
+      return (
+        f &&
+        !f.hidden &&
+        !f.locked &&
+        f.levelId === activeLevelId &&
+        (mode !== 'ceiling' || f.mount === 'ceiling')
+      );
+    })
+  )
+    return;
+  if (
+    action === 'delete' &&
+    (selection.every((id) => doc.walls[id]) || selection.every((id) => doc.openings[id]))
+  )
+    return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  useTransientStore.getState().notify('Виберіть сумісні об’єкти для цієї дії.');
+}
 export function handleKey(e: KeyboardEvent) {
   const action = matchKey(e);
   if (
@@ -91,6 +129,7 @@ export function handleKey(e: KeyboardEvent) {
   )
     return;
   const ui = useTransientStore.getState();
+  if (ui.selection.length > 1 && ['delete', 'rotate', 'move', 'duplicate'].includes(action)) return;
   const [id] = ui.selection;
   const item = id ? getDocument().furniture[id] : undefined;
   if (action === 'move' && e.target instanceof Element && e.target.closest('[role=separator]'))
@@ -141,7 +180,14 @@ export function handleKey(e: KeyboardEvent) {
       ui.notify('');
       break;
     case 'delete':
-      if (id) report(item ? deleteFurniture(id) : deleteRoom(id));
+      if (!id) break;
+      if (item) report(deleteFurniture(id));
+      else if (getDocument().rooms[id]) report(deleteRoom(id));
+      else if (getDocument().ceilingZones[id]) report(deleteCeilingZones([id]));
+      else if (getDocument().underlays[id]) {
+        if (getDocument().underlays[id]?.locked) ui.notify(commandMessages.locked);
+        else report(deleteUnderlay(id));
+      }
       break;
     case 'duplicate':
       if (item) report(duplicateFurniture(item.id));
@@ -159,4 +205,9 @@ export function handleKey(e: KeyboardEvent) {
         report(moveFurniture(item.id, { x, y }, { mergeKey: 'nudge:' + item.id }));
       }
   }
+}
+
+export type CatalogBounds = Pick<Furniture, 'widthMm' | 'depthMm' | 'heightMm'>;
+export function openCatalog(bounds?: CatalogBounds) {
+  window.dispatchEvent(new CustomEvent('open-catalog', { detail: bounds }));
 }

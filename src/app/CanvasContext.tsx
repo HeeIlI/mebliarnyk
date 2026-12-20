@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Point } from '@/domain';
-import { loadCatalog, snapshot, type CatalogProduct } from '@/catalog';
+import { floorMaterials } from './inspector/finishes';
+import { ProductReplacement } from './inspector/ProductReplacement';
 import { wallAxis, wallFaceSnap } from '@/geometry';
 import {
   commandMessages,
@@ -27,13 +28,6 @@ export type CanvasContextTarget = {
   screen: Point;
   point?: Point;
 };
-const floorMaterials = [
-  ['wood-floor', 'Дерев’яна підлога'],
-  ['herringbone-parquet', 'Паркет ялинкою'],
-  ['stone-tiles', 'Кам’яна плитка'],
-  ['terrazzo-tiles', 'Терацо'],
-] as const;
-
 export function CanvasContext({
   target,
   close,
@@ -48,8 +42,6 @@ export function CanvasContext({
   const popup = useRef<HTMLDivElement>(null);
   const [edit, setEdit] = useState(false);
   const [floor, setFloor] = useState(false);
-  const [products, setProducts] = useState<CatalogProduct[]>();
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
     const previous = document.activeElement;
@@ -95,43 +87,6 @@ export function CanvasContext({
     if (snap) finish(placeSelection({ [id]: snap.position }, { [id]: snap.rotationDeg }));
     else setError('Немає стіни, до якої можна вирівняти цей предмет.');
   }
-  async function findProducts() {
-    if (!item) return;
-    setLoading(true);
-    setError('');
-    try {
-      const { items } = await loadCatalog();
-      const options = items.filter(
-        (product) =>
-          product.categoryId === item.categoryId &&
-          product.id !== item.product?.productId &&
-          product.widthMm !== undefined &&
-          product.depthMm !== undefined &&
-          product.heightMm !== undefined,
-      );
-      if (options.length) setProducts(options);
-      else setError('У каталозі немає іншого товару цієї категорії з відомими габаритами.');
-    } catch {
-      setError('Не вдалося завантажити каталог.');
-    } finally {
-      setLoading(false);
-    }
-  }
-  function replaceProduct(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const chosen = new FormData(event.currentTarget).get('product');
-    const product = products?.find(({ id }) => id === chosen);
-    if (!product) return;
-    finish(
-      updateFurniture(id, {
-        name: product.name,
-        product: snapshot(product),
-        widthMm: product.widthMm,
-        depthMm: product.depthMm,
-        heightMm: product.heightMm,
-      }),
-    );
-  }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = field.current?.value.trim();
@@ -163,11 +118,7 @@ export function CanvasContext({
           <Button disabled={item.locked} onClick={moveToWall}>
             До стіни
           </Button>
-          {!products && (
-            <Button disabled={loading || item.locked} onClick={() => void findProducts()}>
-              Замінити товар
-            </Button>
-          )}
+          <ProductReplacement key={item.id} item={item} close={close} />
           <Button onClick={() => finish(setFurnitureLocked(id, !item.locked))}>
             {item.locked ? 'Розблокувати' : 'Заблокувати'}
           </Button>
@@ -214,23 +165,6 @@ export function CanvasContext({
           </label>
           <Button className="primary" type="submit">
             Застосувати
-          </Button>
-        </form>
-      )}
-      {products && (
-        <form className="editor-form" onSubmit={replaceProduct}>
-          <label>
-            Товар
-            <select name="product">
-              {products.map((product) => (
-                <option key={product.id} value={product.id}>
-                  {product.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Button className="primary" type="submit">
-            Замінити
           </Button>
         </form>
       )}

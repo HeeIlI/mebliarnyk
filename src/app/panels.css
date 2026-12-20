@@ -1,27 +1,71 @@
-aside {
+aside:last-child,
+.library {
   container-type: inline-size;
 }
 aside .panel {
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
 }
+aside .panel:not(.library) {
+  padding: 12px;
+  gap: 8px;
+}
+aside .field {
+  gap: 3px;
+  font-size: var(--small);
+}
+aside :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+  height: var(--row);
+  padding-block: 2px;
+}
+aside input[type='checkbox'] {
+  width: 16px;
+  margin: 0;
+}
+aside .pair select {
+  max-width: 62%;
+}
+aside .pair {
+  min-height: var(--row);
+}
+aside .panel h2 {
+  margin-bottom: 3px;
+}
+aside .object {
+  padding: 4px 6px;
+}
+aside .object small {
+  font-size: var(--tiny);
+}
 .library {
-  padding-top: 10px;
+  position: absolute;
+  inset: 0 auto 0 var(--rail);
+  width: var(--catalog);
+  z-index: 4;
+  overflow: auto;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  scrollbar-width: thin;
+  outline-offset: -3px;
 }
-.tabs {
-  display: flex;
-  gap: 12px;
-  border-bottom: 1px solid var(--line);
+.quick-presets {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 4px 0;
 }
-.tabs button {
-  padding: 6px 0 10px;
-  border-radius: 0;
+.quick-presets button {
+  width: 36px;
+  height: 30px;
+  padding: 3px;
   color: var(--muted);
-  flex: 1;
-  border-bottom: 2px solid transparent;
 }
-.tabs button[aria-pressed='true'] {
-  border-bottom-color: var(--accent);
+.quick-presets button:hover {
   color: var(--accent);
 }
 .presets,
@@ -187,30 +231,62 @@ aside .panel {
   max-height: 180px;
   overflow: auto;
 }
-.catalog,
-.catalog article {
+.catalog {
   display: grid;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  align-content: start;
 }
-.catalog article {
-  padding: 13px;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  font-size: 13px;
+.catalog summary {
+  color: var(--accent);
+  padding-block: 4px;
 }
-.catalog article :is(h3, p, button) {
-  grid-column: span 2;
-}
-.catalog article h3 {
-  margin-bottom: -6px;
-}
-.catalog article p {
+.catalog input,
+.catalog select {
   font-size: var(--small);
 }
-.catalog article button {
-  min-height: 32px;
+.products {
+  overflow: auto;
+  height: clamp(245px, calc(100dvh - 386px), 900px);
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.products article {
+  position: absolute;
+  width: 49%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: space-between;
+  min-width: 0;
+}
+.products article[draggable='true'] {
+  cursor: grab;
+}
+.products .furniture-art {
+  height: 46px;
+  align-self: center;
+}
+.products article :is(h3, p, strong, a) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--small);
+}
+.products article :is(p, a) {
+  font-size: var(--tiny);
+}
+.products article:hover,
+.products article:focus-within {
+  border-color: var(--accent);
+}
+.products article button {
+  font-size: var(--small);
+  padding: 2px;
+  gap: 4px;
 }
 @container (width < 230px) {
   .presets small {
@@ -232,19 +308,6 @@ aside .panel {
     padding-block: 12px;
     gap: 9px;
   }
-  .catalog,
-  .catalog article {
-    gap: 7px;
-  }
-  .catalog article {
-    padding: 10px;
-  }
-  .catalog p {
-    font-size: var(--small);
-  }
-  .library .tabs button {
-    padding-top: 3px;
-  }
 }
 .status-budget {
   min-width: 0;
@@ -254,4 +317,9 @@ aside .panel {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.catalog input::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }

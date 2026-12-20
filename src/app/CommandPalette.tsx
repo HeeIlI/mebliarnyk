@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { redo, undo, useDocumentStore, useTransientStore } from '@/state';
 import { Button, Dialog } from '@/ui';
-import { activateMode, activateTool, modeShortcuts } from './hotkeys/hotkeys';
+import {
+  activateMode,
+  activateTool,
+  openCatalog,
+  modeShortcuts,
+  shortcuts,
+} from './hotkeys/hotkeys';
 
 type Command = { label: string; keys?: string; run: () => void; disabled?: boolean };
 const ui = useTransientStore.getState;
@@ -35,6 +41,9 @@ export function CommandPalette({
   const canUndo = useDocumentStore((s) => s.canUndo);
   const canRedo = useDocumentStore((s) => s.canRedo);
   const commands: Command[] = [
+    ...shortcuts
+      .filter(([id]) => id === 'catalog')
+      .map(([, keys, label]) => ({ label, keys, run: openCatalog })),
     ...modeShortcuts.map(([mode, keys, label]) => ({ label, keys, run: () => activateMode(mode) })),
     ...(
       [

@@ -13,7 +13,7 @@ import { Button, Dialog, IconButton } from '@/ui';
 
 type Copy = NonNullable<Parameters<typeof addLevel>[0]['copy']>;
 
-function LevelDialog({
+export function LevelDialog({
   level,
   source,
   close,

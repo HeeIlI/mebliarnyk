@@ -19,7 +19,7 @@ h1 {
 }
 .topbar {
   gap: 14px;
-  min-height: 68px;
+  min-height: var(--toolbar);
   position: relative;
   z-index: 2;
   padding: 0 16px;
@@ -62,34 +62,54 @@ h1 img {
   border-color: var(--line);
 }
 .tools {
-  padding: var(--pad);
-  gap: 6px;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: 6px;
   border-bottom: 1px solid var(--line);
 }
-.tools button {
-  flex: 1;
-  padding: 9px 6px;
-  border-color: var(--line);
-  font-size: 13px;
+.tools > button {
+  width: 38px;
+  height: 32px;
+  padding: 0;
+  position: relative;
 }
-.tools button[aria-pressed='true'] {
+.tools > button[aria-pressed='true'] {
   background: var(--soft);
   border-color: var(--accent);
   color: var(--deep);
 }
-.editor-modes {
-  flex-direction: column;
-  align-items: stretch;
+.editor-modes > button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--surface);
 }
-.editor-modes button {
-  justify-content: flex-start;
-  padding: 5px 10px;
+.tools > button[aria-keyshortcuts] > span {
+  display: none;
+}
+.tools > button[aria-keyshortcuts]:is(:hover, :focus-visible) > span {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  left: calc(100% + 12px);
+  padding: 6px 10px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+.tools > button[aria-keyshortcuts] > span::after {
+  content: attr(data-key);
+  color: var(--muted);
+  margin-left: 10px;
 }
 .workbench {
   flex: 1;
   min-height: 0;
+  position: relative;
   display: grid;
-  grid-template-columns: clamp(240px, 19.8vw, 302px) minmax(0, 1fr) clamp(258px, 21vw, 320px);
+  grid-template-columns: var(--rail) minmax(0, 1fr) 8px auto;
+  grid-template-rows: minmax(0, 1fr);
 }
 aside {
   background: var(--surface);
@@ -97,11 +117,28 @@ aside {
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
-aside:first-child {
+.workbench > aside:first-child {
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
   border-right: 1px solid var(--line);
 }
-aside:last-child {
-  border-left: 1px solid var(--line);
+.narrow-notice {
+  display: none;
+}
+@media (width < 1280px) {
+  .narrow-notice {
+    display: block;
+    background: var(--sand);
+    color: var(--warn);
+    padding: 3px 12px;
+    font-size: var(--small);
+    text-align: center;
+  }
+}
+/* Keep the canvas-specific options after the tool selector, including door width. */
+.workspace .plan-tools > button[aria-pressed]:not(select ~ button) {
+  display: none;
 }
 .workspace {
   display: flex;
@@ -208,6 +245,9 @@ aside:last-child {
   border-radius: 3px;
   background: var(--muted);
 }
+[role='separator']:focus-visible {
+  outline-offset: -3px;
+}
 [role='separator']:hover {
   background: var(--soft);
 }
@@ -247,9 +287,6 @@ aside:last-child {
   .status {
     gap: 8px;
   }
-  .workbench {
-    grid-template-columns: 218px 1fr 230px;
-  }
   :root {
     --pad: 12px;
   }
@@ -272,9 +309,6 @@ aside:last-child {
   }
   .status {
     flex-wrap: wrap;
-  }
-  .workbench {
-    grid-template-columns: 202px 1fr 205px;
   }
 }
 

@@ -1,11 +1,14 @@
+import type { CatalogBounds } from '../hotkeys/hotkeys';
+import { Browser } from './Browser';
 import { useEffect, useState } from 'react';
-import { cmToMm, formatMoney, MAX_FURNITURE_SIZE_MM, mmToCm, type Furniture } from '@/domain';
+import { cmToMm, type Point, MAX_FURNITURE_SIZE_MM, mmToCm, type Furniture } from '@/domain';
 import { Button, Dialog } from '@/ui';
 import { type CatalogProduct, loadCatalog, snapshot } from '@/catalog';
 
 type Props = {
   add: (
     input: Omit<Furniture, 'id' | 'position' | 'rotationDeg' | 'levelId' | 'mount' | 'elevationMm'>,
+    position?: Point,
   ) => void;
 };
 type Result = Awaited<ReturnType<typeof loadCatalog>>;
@@ -84,7 +87,7 @@ function Measurements({ item, add, close }: Props & { item: CatalogProduct; clos
   );
 }
 
-export function Catalog({ add }: Props) {
+export function Catalog({ add, bounds }: Props & { bounds?: CatalogBounds }) {
   const [attempt, retry] = useState(0);
   const [result, setResult] = useState<Result | null>();
   const [pending, setPending] = useState<CatalogProduct>();
@@ -123,44 +126,18 @@ export function Catalog({ add }: Props) {
             <p role="alert">Пропущено некоректних або повторних записів — {result.skipped}.</p>
           )}
           {!result.items.length && <p>Поки що немає товарів.</p>}
-          {result.items.map((item) => (
-            <article key={item.id}>
-              <h3>{item.name}</h3>
-              <p>
-                {dimensions
-                  .map((key) =>
-                    item[key] === undefined ? '?' : mmToCm(item[key]).toLocaleString('uk-UA'),
-                  )
-                  .join(' × ')}{' '}
-                см
-              </p>
-              <strong>
-                {item.unitPriceMinor !== undefined && item.currency
-                  ? formatMoney(item.unitPriceMinor, item.currency)
-                  : 'Ціна невідома'}
-              </strong>
-              <a
-                href={item.productUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={item.name + ' на сайті ' + item.retailer}
-              >
-                {item.retailer} ↗
-              </a>
-              <Button
-                className="primary"
-                icon="plus"
-                aria-label={'Додати ' + item.name}
-                onClick={() => {
-                  const input = placement(item);
-                  if (input) add(input);
-                  else setPending(item);
-                }}
-              >
-                Додати
-              </Button>
-            </article>
-          ))}
+          {result.items.length > 0 && (
+            <Browser
+              key={JSON.stringify(bounds)}
+              bounds={bounds}
+              items={result.items}
+              choose={(item, position) => {
+                const input = placement(item);
+                if (input) add(input, position);
+                else setPending(item);
+              }}
+            />
+          )}
         </>
       )}
       {pending && <Measurements item={pending} add={add} close={() => setPending(undefined)} />}

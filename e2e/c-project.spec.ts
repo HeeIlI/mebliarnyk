@@ -1,0 +1,20 @@
+import { expect, test } from '@playwright/test';
+test('project properties use the project command and the shared level editor', async ({ page }) => {
+  await page.goto('/');
+  const props = page.getByRole('region', { name: 'Властивості' });
+  const name = props.getByLabel('Назва документа');
+  await expect(name).toBeVisible();
+  const before = await name.inputValue();
+  await name.fill('Квартира на двох');
+  await name.press('Enter');
+  await expect(page.getByLabel('Назва проєкту')).toHaveValue('Квартира на двох');
+  await page.getByRole('button', { name: 'Скасувати дію' }).click();
+  await expect(name).toHaveValue(before);
+  await props.getByRole('button', { name: 'Змінити поверх' }).click();
+  const d = page.getByRole('dialog', { name: 'Налаштування поверху' });
+  await d.getByLabel('Висота поверху, мм').fill('3050');
+  await d.getByRole('button', { name: 'Зберегти' }).click();
+  await expect(props).toContainText('3 050 мм');
+  await page.getByRole('button', { name: 'Скасувати дію' }).click();
+  await expect(props).not.toContainText('3 050 мм');
+});
