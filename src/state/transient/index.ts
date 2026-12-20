@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { Point, ProjectDocument } from '@/domain';
+import { preferences } from '../prefs';
 export type SaveStatus = 'saved' | 'saving' | 'error' | 'unavailable';
 type ViewMode = '2d' | '3d' | 'split';
 type Tool =
@@ -16,7 +17,44 @@ type Tool =
 type Mode = 'build' | 'furnish' | 'ceiling';
 type Display = 'active' | 'ghost-below' | 'all';
 type Preview = { id: string; position: Point } | null;
+type Kind = 'wall' | 'node' | 'room' | 'opening' | 'furniture' | 'ceiling-zone' | 'underlay';
+type WallDisplay = '3d-full' | 'cutaway' | 'low';
+type Camera = 'orbit' | 'top' | 'walk';
+type RenderQuality = 'draft' | 'high';
+let current: ProjectDocument | undefined;
+function idsOnLevel(level: string | null, kind?: Kind) {
+  const doc = current;
+  if (!doc || !level) return [];
+  const ids: string[] = [];
+  const include = (type: Kind) => !kind || kind === type;
+  if (include('node'))
+    for (const node of Object.values(doc.nodes)) if (node.levelId === level) ids.push(node.id);
+  if (include('wall'))
+    for (const wall of Object.values(doc.walls)) if (wall.levelId === level) ids.push(wall.id);
+  if (include('room'))
+    for (const room of Object.values(doc.rooms)) if (room.levelId === level) ids.push(room.id);
+  if (include('opening'))
+    for (const o of Object.values(doc.openings))
+      if (doc.walls[o.wallId]?.levelId === level) ids.push(o.id);
+  if (include('ceiling-zone'))
+    for (const z of Object.values(doc.ceilingZones))
+      if (doc.rooms[z.roomId]?.levelId === level) ids.push(z.id);
+  if (include('furniture'))
+    for (const f of Object.values(doc.furniture))
+      if (f.levelId === level && !f.locked && !f.hidden) ids.push(f.id);
+  if (include('underlay'))
+    for (const u of Object.values(doc.underlays))
+      if (u.levelId === level && u.visible && !u.locked) ids.push(u.id);
+  return ids;
+}
 type Transient = {
+  selectAll: (kind?: Kind) => void;
+  wallDisplay: WallDisplay;
+  camera: Camera;
+  renderQuality: RenderQuality;
+  setWallDisplay: (display: WallDisplay) => void;
+  setCamera: (camera: Camera) => void;
+  setRenderQuality: (quality: RenderQuality) => void;
   selection: string[];
   activeLevelId: string | null;
   levelDisplay: Display;
@@ -45,6 +83,13 @@ type Transient = {
   notify: (message: string) => void;
 };
 export const useTransientStore = create<Transient>((set) => ({
+  selectAll: (kind) => set(({ activeLevelId }) => ({ selection: idsOnLevel(activeLevelId, kind) })),
+  wallDisplay: 'cutaway',
+  camera: 'orbit',
+  renderQuality: preferences.getState().renderQuality,
+  setWallDisplay: (wallDisplay) => set({ wallDisplay }),
+  setCamera: (camera) => set({ camera }),
+  setRenderQuality: (renderQuality) => set({ renderQuality }),
   selection: [],
   activeLevelId: null,
   levelDisplay: 'active',
@@ -79,9 +124,10 @@ export const useTransientStore = create<Transient>((set) => ({
   notify: (message) => set({ message }),
 }));
 export function reconcile(doc: ProjectDocument, reset: boolean) {
+  current = doc;
   const { selection, hoverId, dragPreview } = useTransientStore.getState();
   const level = useTransientStore.getState().activeLevelId;
-  if (reset || !level || !doc.levels[level])
+  if (reset || !level || !Object.hasOwn(doc.levels, level))
     useTransientStore.setState({
       activeLevelId: Object.values(doc.levels).sort((a, b) => a.order - b.order)[0]?.id ?? null,
     });

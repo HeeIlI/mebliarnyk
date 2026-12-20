@@ -64,12 +64,42 @@ export function execute(
   recipe: (draft: Draft<ProjectDocument>) => void,
   options: CommandOptions = {},
 ): CommandResult {
-  const [doc, patches, inversePatches] = produceWithPatches(getDocument(), recipe);
+  return transaction(label, (run) => run(recipe), options);
+}
+
+type Recipe = (draft: Draft<ProjectDocument>) => CommandResult | void;
+let editing = false;
+function assertOutsideRecipe() {
+  if (editing) throw new Error('Use a draft recipe instead of a nested command');
+}
+
+// Each recipe sees earlier edits. A rejection discards the entire draft.
+export function transaction(
+  label: string,
+  batch: (run: (recipe: Recipe) => undefined) => undefined,
+  options: CommandOptions = {},
+): CommandResult {
+  assertOutsideRecipe();
+  let failure: CommandResult | undefined;
+  const [doc, patches, inversePatches] = produceWithPatches(getDocument(), (draft) => {
+    editing = true;
+    try {
+      batch((recipe) => {
+        if (failure) return;
+        const result = recipe(draft);
+        if (result && result.ok === false) failure = result;
+      });
+    } finally {
+      editing = false;
+    }
+  });
+  if (failure) return failure;
   if (!patches.length) return { ok: true, id: doc.id };
   record({ label, patches, inversePatches, time: Date.now(), mergeKey: options.mergeKey });
   return publish('execute', label, doc);
 }
 function apply(direction: 'undo' | 'redo') {
+  assertOutsideRecipe();
   const entry = step(direction);
   if (!entry) return fail('empty');
   return publish(direction, entry.label, applyPatches(getDocument(), entry.patches));
@@ -77,6 +107,7 @@ function apply(direction: 'undo' | 'redo') {
 export const undo = () => apply('undo');
 export const redo = () => apply('redo');
 export function replaceDocument(input: ProjectDocument): CommandResult {
+  assertOutsideRecipe();
   const parsed = parseProjectDocument(input);
   if (!parsed.ok) return fail('invalid');
   clear();
