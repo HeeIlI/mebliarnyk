@@ -1,5 +1,6 @@
 import { createEmptyProject, type ProjectDocument } from '@/domain';
-import { replaceDocument } from '@/state';
+import { useContext } from 'react';
+import { Projects } from './projects';
 import { Button, Dialog } from '@/ui';
 import { shortcuts, report } from './hotkeys/hotkeys';
 import { CommandPalette } from './CommandPalette';
@@ -20,9 +21,12 @@ export function Dialogs({
   recent?: string[];
   remember?: (label: string) => void;
 }) {
+  const workspace = useContext(Projects);
   function replace(doc: ProjectDocument) {
-    report(replaceDocument(doc));
-    close();
+    void workspace?.tabs.importDocument(doc).then((result) => {
+      if (result.ok) close();
+      else report(result);
+    });
   }
   function start() {
     replace(createEmptyProject('Новий проєкт'));
@@ -55,7 +59,7 @@ export function Dialogs({
       )}
       {dialog === 'new' && (
         <Dialog title="Новий проєкт" close={close}>
-          <p>Поточний проєкт буде замінено. Спершу експортувати?</p>
+          <p>Створити проєкт у новій вкладці?</p>
           <footer>
             <Button onClick={close}>Скасувати</Button>
             <Button onClick={start}>Створити</Button>
@@ -76,9 +80,7 @@ export function Dialogs({
       )}
       {typeof dialog === 'object' && (
         <Dialog title="Імпорт проєкту" close={close}>
-          <p>
-            Замінити поточний проєкт на «{dialog.name}»? Незбережені у файлі зміни буде втрачено.
-          </p>
+          <p>Відкрити «{dialog.name}» у вкладці?</p>
           <footer>
             <Button onClick={close}>Скасувати</Button>
             <Button className="primary" onClick={() => replace(dialog)}>

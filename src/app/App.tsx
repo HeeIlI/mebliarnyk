@@ -34,6 +34,7 @@ import {
   modeShortcuts,
   shortcuts,
 } from './hotkeys/hotkeys';
+import { Projects, openWorkspace } from './projects';
 import { Toolbar } from './Toolbar';
 import { StatusBar } from './StatusBar';
 import { LevelControls } from './LevelControls';
@@ -252,7 +253,9 @@ export function Shell({
   left,
   right,
   total,
+  children,
 }: {
+  children?: ReactNode;
   plan?: ReactNode;
   scene?: ReactNode;
   left?: ReactNode;
@@ -261,7 +264,7 @@ export function Shell({
 }) {
   const [inspectorWidth, setInspectorWidth] = useState(280);
   const resizeInspector = (width: number) => setInspectorWidth(Math.max(240, Math.min(420, width)));
-  const [ready, setReady] = useState(false);
+  const [workspace, setWorkspace] = useState<Awaited<ReturnType<typeof openWorkspace>>>();
   const [failedToLoad, fail] = useState(false);
   const [conflict, warn] = useState(false);
   const message = useTransientStore((s) => s.message);
@@ -277,6 +280,7 @@ export function Shell({
   }, [feedback]);
   useEffect(() => {
     let current = true;
+    let stop: (() => void) | undefined;
     let db: ReturnType<typeof initPersistence> | undefined;
     const loading = import('@/persistence').then(({ initPersistence }) => {
       if (!current) return;
@@ -288,11 +292,15 @@ export function Shell({
         notify: ui().notify,
         onConflict: () => warn(true),
       });
-      return db.ready;
+      return openWorkspace(db);
     });
     void loading.then(
-      () => {
-        if (current) setReady(true);
+      (result) => {
+        if (!current) result?.stop();
+        else {
+          stop = result?.stop;
+          setWorkspace(result);
+        }
       },
       () => {
         if (current) fail(true);
@@ -309,6 +317,7 @@ export function Shell({
     window.addEventListener('keydown', handleKey);
     return () => {
       current = false;
+      stop?.();
       db?.dispose();
       detach();
       window.removeEventListener('error', failed);
@@ -323,10 +332,13 @@ export function Shell({
         Не вдалося відкрити проєкт.<Button onClick={() => location.reload()}>Повторити</Button>
       </div>
     );
-  if (!ready) return <div className="problem">Відкриваю проєкт…</div>;
+  if (!workspace) return <div className="problem">Відкриваю проєкт…</div>;
   return (
     <div className="app">
-      <Toolbar />
+      <Projects value={workspace}>
+        <Toolbar />
+        {children}
+      </Projects>
       <p className="narrow-notice">
         Для зручного редагування розширте вікно до 1280 пікселів або зменште масштаб браузера.
       </p>
@@ -416,12 +428,13 @@ export function App() {
             <Viewport3D />
           </Suspense>
         }
-      />
-      {example && (
-        <Suspense>
-          <ExampleDialog dialog={example} close={() => setExample(undefined)} />
-        </Suspense>
-      )}
+      >
+        {example && (
+          <Suspense>
+            <ExampleDialog dialog={example} close={() => setExample(undefined)} />
+          </Suspense>
+        )}
+      </Shell>
     </>
   );
 }
