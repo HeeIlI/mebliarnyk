@@ -5,7 +5,7 @@ $folder = Join-Path ([IO.Path]::GetTempPath()) "Mebliarnyk\$run"
 $log = Join-Path $folder 'check.log'
 $exe = (Resolve-Path $Executable).Path
 foreach ($mode in @('--verify-write', '--verify-read')) {
-  $process = Start-Process -FilePath $exe -ArgumentList $mode,$run -PassThru
+  $process = Start-Process -FilePath $exe -ArgumentList $mode,$run -WindowStyle Hidden -PassThru
   if (!$process.WaitForExit(90000)) {
     $process.Kill()
     throw "Window timed out during $mode"
@@ -21,4 +21,7 @@ if ($project.format -ne 'mebliarnyk' -or $rooms.Count -ne 1 -or $items.Count -ne
   throw 'Export did not contain one room and one measured sofa'
 }
 Copy-Item (Join-Path $folder 'window.png') (Join-Path (Split-Path $exe) 'window.png')
+if (Test-Path (Join-Path $folder 'render.png')) {
+  Copy-Item (Join-Path $folder 'render.png') (Join-Path (Split-Path $exe) 'render.png')
+}
 Get-FileHash $exe -Algorithm SHA256 | Format-List

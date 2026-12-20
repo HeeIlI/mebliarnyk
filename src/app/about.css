@@ -1,0 +1,15 @@
+.about-credits {
+  overflow: auto;
+  max-height: min(180px, 20vh);
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: var(--small);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.about-credits li + li {
+  margin-top: 6px;
+}
