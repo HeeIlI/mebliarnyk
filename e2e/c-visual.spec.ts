@@ -27,10 +27,9 @@ for (const width of [1280, 1920]) {
       ).toBeVisible();
       const shot = async (name: string) => {
         await page.mouse.move(1, 1);
-        // At 1280 px the wall view exceeds the shared tolerance because text metrics
+        // At 1280 px the editor snapshots exceed the shared tolerance because text metrics
         // differ between Windows and Linux. Keep both baselines at the same tolerance.
-        const platform =
-          process.platform === 'linux' && width === 1280 && name === 'wall' ? '-linux' : '';
+        const platform = process.platform === 'linux' && width === 1280 ? '-linux' : '';
         await expect(page).toHaveScreenshot(`${name}-${width}-${colorScheme}${platform}.png`, {
           maxDiffPixelRatio: 0.01,
           animations: 'disabled',
