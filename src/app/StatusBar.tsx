@@ -3,6 +3,7 @@ import { formatAreaM2 } from '@/domain';
 import { roomAreaMm2, selectWarnings } from '@/geometry';
 import { getDocument, useTransientStore, useDocumentStore } from '@/state';
 import { Icon } from '@/ui';
+import { appVersion } from './aboutVersion';
 const saves = {
   saved: 'Збережено',
   saving: 'Зберігаю…',
@@ -50,7 +51,9 @@ export function StatusBar({ total }: { total: ReactNode }) {
       </span>
       {total}
       <span className="scale">Масштаб {Math.round((scale / 0.1) * 100)}%</span>
-      <span className="version">Білд 2B · {__APP_VERSION__}</span>
+      <span className="version">
+        v{appVersion} · {__APP_VERSION__}
+      </span>
     </footer>
   );
 }

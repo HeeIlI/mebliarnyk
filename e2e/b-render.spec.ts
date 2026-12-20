@@ -39,6 +39,8 @@ test('renders the apartment offscreen with a cancellable PNG export', async ({ p
     if (msg.type() === 'error') errors.push(msg.text());
   });
   await page.goto('/');
+  // Keep the 3D reference framing independent of the editor rail and inspector width.
+  await page.addStyleTag({ content: '.workspace { width: 853px; height: 795px; }' });
   await page.locator('input[accept*="json"]').setInputFiles({
     name: 'apartment.json',
     mimeType: 'application/json',

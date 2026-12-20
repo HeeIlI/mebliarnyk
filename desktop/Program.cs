@@ -107,7 +107,7 @@ internal sealed partial class EditorWindow : Form
             ready = true;
             if (!checking) return;
             var check = new WindowsCheck(web, log);
-            await check.Run(restore);
+            await check.Run(restore, example: restore && !verifyUpdateRead);
             if (verifyUpdateRead) await check.ExportAfterUpdate();
             if (!restore || verifyUpdateRead) await export.Task.WaitAsync(TimeSpan.FromSeconds(10));
             if (verifyUpdate)

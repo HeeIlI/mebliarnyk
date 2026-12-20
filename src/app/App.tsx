@@ -26,7 +26,14 @@ import {
   useTransientStore,
 } from '@/state';
 import { Boundary, Button, Toast } from '@/ui';
-import { activateMode, activateTool, handleKey, modeShortcuts } from './hotkeys/hotkeys';
+import {
+  activateMode,
+  activateTool,
+  guardSelection,
+  handleKey,
+  modeShortcuts,
+  shortcuts,
+} from './hotkeys/hotkeys';
 import { Toolbar } from './Toolbar';
 import { StatusBar } from './StatusBar';
 import { LevelControls } from './LevelControls';
@@ -40,6 +47,13 @@ const CanvasContext = lazy(() =>
   import('./CanvasContext').then((module) => ({ default: module.CanvasContext })),
 );
 const dismiss = () => ui().notify('');
+const modeTools = {
+  build: ['select', 'wall', 'room', 'door', 'window', 'passage', 'measure'],
+  furnish: ['select', 'measure'],
+  ceiling: ['select', 'ceiling-zone', 'measure'],
+} as const;
+const toolIcons = { passage: 'opening', measure: 'ruler', 'ceiling-zone': 'zone' } as const;
+
 function Tools() {
   const mode = useTransientStore((s) => s.mode);
   const tool = useTransientStore((s) => s.tool);
@@ -49,30 +63,37 @@ function Tools() {
         {modeShortcuts.map(([value, key, label]) => (
           <Button
             key={value}
+            icon={value}
+            aria-label={label}
             aria-pressed={mode === value}
             aria-keyshortcuts={key}
-            title={`${label} (${key})`}
             onClick={() => activateMode(value)}
           >
-            {label}
+            <span data-key={key}>{label}</span>
           </Button>
         ))}
       </div>
       <div className="tools" role="group" aria-label="Інструменти режиму">
-        <Button
-          icon="select"
-          aria-pressed={tool === 'select'}
-          aria-keyshortcuts="V"
-          title="Вибір (V)"
-          onClick={() => activateTool('select')}
-        >
-          Вибір
-        </Button>
-        {mode === 'build' && (
-          <Button icon="room" aria-pressed={tool === 'room'} onClick={() => activateTool('room')}>
-            Кімната
-          </Button>
-        )}
+        {modeTools[mode].map((value) => {
+          const entry = shortcuts.find(([id]) => id === (value === 'room' ? 'rotate' : value));
+          const label = value === 'room' ? 'Кімната' : entry?.[2];
+          return (
+            <Button
+              key={value}
+              icon={
+                value === 'passage' || value === 'measure' || value === 'ceiling-zone'
+                  ? toolIcons[value]
+                  : value
+              }
+              aria-label={label}
+              aria-pressed={tool === value}
+              aria-keyshortcuts={entry?.[1]}
+              onClick={() => activateTool(value !== 'room' && tool === value ? 'select' : value)}
+            >
+              <span data-key={entry?.[1]}>{label}</span>
+            </Button>
+          );
+        })}
       </div>
     </>
   );
@@ -90,12 +111,25 @@ function Workspace({
   const [ratio, setRatio] = useState(50);
   const [context, setContext] = useState<CanvasContextTarget & { view: '2d' | '3d' }>();
   const closeContext = useCallback(() => setContext(undefined), []);
+  useEffect(
+    () =>
+      useTransientStore.subscribe((next, prev) => {
+        if (
+          next.activeLevelId !== prev.activeLevelId ||
+          next.selection !== prev.selection ||
+          next.viewMode !== prev.viewMode
+        )
+          closeContext();
+      }),
+    [closeContext],
+  );
   const resize = (n: number) => setRatio(Math.min(80, Math.max(20, n)));
   const split = mode === 'split';
   async function openCanvasMenu(event: ReactMouseEvent, view: '2d' | '3d') {
     const canvas = event.target;
     if (!(canvas instanceof HTMLCanvasElement)) return;
     event.preventDefault();
+    const level = ui().activeLevelId;
     const screen = { x: event.clientX, y: event.clientY };
     const hit =
       view === '3d'
@@ -104,7 +138,7 @@ function Workspace({
             const target = pickAt(screen.x, screen.y);
             if (target) return { ...target, point: clientToWorld(screen.x, screen.y) };
           });
-    if (!canvas.isConnected) return;
+    if (!canvas.isConnected || ui().activeLevelId !== level) return;
     if (hit?.type === 'furniture' || hit?.type === 'wall' || hit?.type === 'room') {
       ui().select([hit.id]);
       setContext({ id: hit.id, type: hit.type, point: hit.point, screen, view });
@@ -116,6 +150,7 @@ function Workspace({
       !(event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))
     )
       return;
+    if (ui().selection.length !== 1) return;
     const id = ui().selection[0];
     if (!id) return;
     const doc = getDocument();
@@ -224,6 +259,8 @@ export function Shell({
   right?: ReactNode;
   total?: ReactNode;
 }) {
+  const [inspectorWidth, setInspectorWidth] = useState(280);
+  const resizeInspector = (width: number) => setInspectorWidth(Math.max(240, Math.min(420, width)));
   const [ready, setReady] = useState(false);
   const [failedToLoad, fail] = useState(false);
   const [conflict, warn] = useState(false);
@@ -268,6 +305,7 @@ export function Shell({
     });
     window.addEventListener('error', failed);
     window.addEventListener('unhandledrejection', failed);
+    window.addEventListener('keydown', guardSelection, true);
     window.addEventListener('keydown', handleKey);
     return () => {
       current = false;
@@ -275,6 +313,7 @@ export function Shell({
       detach();
       window.removeEventListener('error', failed);
       window.removeEventListener('unhandledrejection', failed);
+      window.removeEventListener('keydown', guardSelection, true);
       window.removeEventListener('keydown', handleKey);
     };
   }, []);
@@ -288,6 +327,9 @@ export function Shell({
   return (
     <div className="app">
       <Toolbar />
+      <p className="narrow-notice">
+        Для зручного редагування розширте вікно до 1280 пікселів або зменште масштаб браузера.
+      </p>
       <UpdateNotice />
       {conflict && (
         <div className="conflict">
@@ -301,7 +343,37 @@ export function Shell({
           {left}
         </aside>
         <Workspace plan={plan} scene={scene} feedback={feedback} />
-        <aside aria-label="Панелі проєкту">{right}</aside>
+        <div
+          role="separator"
+          aria-label="Ширина інспектора"
+          aria-orientation="vertical"
+          aria-valuenow={inspectorWidth}
+          aria-valuemin={240}
+          aria-valuemax={420}
+          tabIndex={0}
+          onKeyDown={(event) => {
+            const widths: Record<string, number> = {
+              ArrowLeft: inspectorWidth + 10,
+              ArrowRight: inspectorWidth - 10,
+              Home: 240,
+              End: 420,
+            };
+            const next = widths[event.key];
+            if (next === undefined) return;
+            event.preventDefault();
+            resizeInspector(next);
+          }}
+          onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
+          onPointerMove={(event) => {
+            const grip = event.currentTarget;
+            if (!grip.hasPointerCapture(event.pointerId)) return;
+            const box = grip.parentElement?.getBoundingClientRect();
+            if (box) resizeInspector(Math.round(box.right - event.clientX - grip.offsetWidth / 2));
+          }}
+        />
+        <aside aria-label="Панелі проєкту" style={{ width: inspectorWidth }}>
+          {right}
+        </aside>
       </div>
       <StatusBar total={total} />
       <Toast message={feedback ? '' : message} close={dismiss} />

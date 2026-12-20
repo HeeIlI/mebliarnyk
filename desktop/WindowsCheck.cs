@@ -6,9 +6,9 @@ namespace Mebliarnyk;
 // Exercises the actual release window. No development hooks or alternate build.
 internal sealed class WindowsCheck(CoreWebView2 web, string log)
 {
-    async Task Wait(string expression, string step)
+    async Task Wait(string expression, string step, int attempts = 150)
     {
-        for (int i = 0; i < 150; ++i)
+        for (int i = 0; i < attempts; ++i)
         {
             if (await web.ExecuteScriptAsync("Boolean(" + expression + ")") == "true")
             {
@@ -48,7 +48,29 @@ internal sealed class WindowsCheck(CoreWebView2 web, string log)
 
     public async Task ExportAfterUpdate() => await Click("Експорт");
 
-    public async Task Run(bool restore)
+    async Task OpenExample()
+    {
+        async Task Press(string label)
+        {
+            string button = $"Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === '{label}')";
+            await Wait(button, label);
+            await web.ExecuteScriptAsync(button + ".click()");
+        }
+
+        // Only the isolated read-back profile may replace its throwaway project.
+        await Click("2D");
+        await Click("Будівництво");
+        await Click("Новий проєкт");
+        await Press("Створити");
+        await Press("Відкрити приклад");
+        await Press("Імпортувати");
+        await Wait("""document.querySelector('[aria-label="Активний поверх"]')?.options.length === 2""", "Two-level example");
+        await Click("2D + 3D");
+        await web.ExecuteScriptAsync("void document.fonts.load('550 13px Inter').then(f => window.interReady = f.length > 0)");
+        await Wait("window.interReady", "Embedded Inter");
+    }
+
+    public async Task Run(bool restore, bool example)
     {
         await Wait("document.querySelector('[data-testid=editor2d] canvas')?.width > 100", "2D");
         await Wait("document.querySelector('[role=status]')?.textContent.includes('Збережено')", "IndexedDB");
@@ -58,8 +80,10 @@ internal sealed class WindowsCheck(CoreWebView2 web, string log)
             await Wait("document.querySelector('.status')?.innerText.includes('1 предмет') && document.body.innerText.includes('Кімната 1')", "Room and sofa restored after process exit");
             await Click("2D + 3D");
             await Wait("document.querySelector('[data-testid=scene3d] canvas')?.width || document.body.innerText.includes('3D недоступне')", "3D slot");
-            await web.ExecuteScriptAsync("document.querySelector('.tabs button:last-child').click()");
+            await Click("Каталог");
             await Wait("document.querySelector('.catalog article')?.innerText.includes('BILLY')", "Embedded catalog");
+            await Click("Каталог");
+            if (example) await OpenExample();
             await Wait("document.querySelector('[data-testid=scene3d] canvas[data-engine]') || document.querySelector('.scene-error')", "Renderer or fallback");
             var scene = await web.ExecuteScriptAsync("document.querySelector('[data-testid=scene3d] canvas')?.dataset.engine ?? 'fallback'");
             File.AppendAllText(log, scene + Environment.NewLine);
@@ -97,16 +121,16 @@ internal sealed class WindowsCheck(CoreWebView2 web, string log)
                 await Wait("document.querySelector('.still-dialog[open]')", "Render dialog");
                 await web.ExecuteScriptAsync("""
                     const size = document.querySelector('.still-dialog select');
-                    size.value = '1280';
+                    size.value = '1920';
                     size.dispatchEvent(new Event('change', { bubbles: true }));
                     """);
                 await web.ExecuteScriptAsync("document.querySelector('.still-dialog button.primary').click()");
-                await Wait("!document.querySelector('.still-dialog')", "PNG export");
+                await Wait("!document.querySelector('.still-dialog')", "PNG export", 450);
                 var image = Path.Combine(Path.GetDirectoryName(log)!, "render.png");
                 for (int i = 0; i < 100 && !File.Exists(image); i++) await Task.Delay(100);
                 using var png = System.Drawing.Image.FromFile(image);
-                if (png.Width != 1280 || png.Height != 720) throw new IOException("Wrong PNG dimensions");
-                File.AppendAllText(log, "PNG 1280x720 verified" + Environment.NewLine);
+                if (png.Width != 1920 || png.Height != 1080) throw new IOException("Wrong PNG dimensions");
+                File.AppendAllText(log, "PNG 1920x1080 verified" + Environment.NewLine);
             }
             await Task.Delay(500);
             using var capture = File.Create(Path.Combine(Path.GetDirectoryName(log)!, "window.png"));

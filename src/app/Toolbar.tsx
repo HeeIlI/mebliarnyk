@@ -19,7 +19,7 @@ export function Toolbar() {
   const view = useTransientStore((s) => s.viewMode);
   const change = useTransientStore((s) => s.setViewMode);
   const notify = useTransientStore((s) => s.notify);
-  const [dialog, open] = useState<'keys' | 'new' | 'palette' | ProjectDocument>();
+  const [dialog, open] = useState<'keys' | 'new' | 'palette' | 'about' | ProjectDocument>();
   const [recent, setRecent] = useState<string[]>([]);
   const file = useRef<HTMLInputElement>(null);
   const close = () => open(undefined);
@@ -107,6 +107,7 @@ export function Toolbar() {
           >
             <span>Експорт</span>
           </Button>
+          <Button onClick={() => open('about')}>Про програму</Button>
           <IconButton label="Гарячі клавіші" icon="keys" onClick={() => open('keys')} />
         </div>
       </header>

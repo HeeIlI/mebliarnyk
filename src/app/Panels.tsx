@@ -1,25 +1,19 @@
-import { lazy, Suspense, memo, useEffect, useMemo, useState } from 'react';
-import { formatAreaM2, formatLengthM, mmToCm, type Furniture } from '@/domain';
-import { roomAreaMm2, roomBounds, selectWarnings } from '@/geometry';
-import {
-  addFurniture,
-  commandMessages,
-  deleteFurniture,
-  deleteRoom,
-  duplicateFurniture,
-  getDocument,
-  renameRoom,
-  setFurnitureHidden,
-  setFurnitureLocked,
-  updateFurniture,
-  useDocumentStore,
-  useTransientStore,
-  type CommandResult,
-} from '@/state';
-import { Boundary, Button, Field, Icon, NumberField, Panel } from '@/ui';
+import { MultiInspector } from './inspector/MultiInspector';
+import { UnderlayInspector } from './inspector/UnderlayInspector';
+import { FurnitureEditor } from './inspector/FurnitureEditor';
+import { RoomInspector } from './inspector/RoomInspector';
+import { ZoneRows, ZoneInspector } from './inspector/ZoneInspector';
+import { ProjectInspector } from './inspector/ProjectInspector';
+import { WallInspector } from './inspector/WallInspector';
+import { OpeningInspector } from './inspector/OpeningInspector';
+import { lazy, Suspense, memo, useRef, useEffect, useMemo, useState } from 'react';
+import { formatLengthM, mmToCm, type Point, type Furniture } from '@/domain';
+import { roomBounds, selectWarnings } from '@/geometry';
+import { addFurniture, getDocument, useDocumentStore, useTransientStore } from '@/state';
+import { Boundary, Button, Icon, type IconName, Panel } from '@/ui';
 import { FurnitureArt } from './FurnitureArt';
-import { activateMode, matchKey, report } from './hotkeys/hotkeys';
-import { parseAngle, parseCm, presets } from './inputs';
+import { type CatalogBounds, activateMode, openCatalog, matchKey, report } from './hotkeys/hotkeys';
+import { presets } from './inputs';
 import './panels.css';
 
 const Catalog = lazy(async () => ({ default: (await import('./catalog')).Catalog }));
@@ -28,6 +22,7 @@ const Total = lazy(() => import('./Budget').then((m) => ({ default: m.BudgetTota
 const ui = useTransientStore.getState;
 function add(
   input: Omit<Furniture, 'id' | 'position' | 'rotationDeg' | 'levelId' | 'mount' | 'elevationMm'>,
+  position?: Point,
 ) {
   const { selection, viewCenter } = ui(),
     [active] = selection;
@@ -40,9 +35,13 @@ function add(
       ? active
       : Object.values(doc.rooms).find((r) => r.levelId === levelId)?.id;
   const box = roomId ? roomBounds(doc, roomId) : null;
-  const { x, y } = box
-    ? { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 }
-    : viewCenter;
+  const { x, y } =
+    position ??
+    (input.product
+      ? viewCenter
+      : box
+        ? { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 }
+        : viewCenter);
   const result = addFurniture({
     ...input,
     levelId,
@@ -53,6 +52,7 @@ function add(
   });
   if (result.ok) ui().setTool('select');
   report(result);
+  return result.ok;
 }
 const dimensions = (item: Pick<Furniture, 'widthMm' | 'depthMm' | 'heightMm'>) =>
   [item.widthMm, item.depthMm, item.heightMm]
@@ -60,53 +60,139 @@ const dimensions = (item: Pick<Furniture, 'widthMm' | 'depthMm' | 'heightMm'>) =
     .join('×') + ' см';
 
 function Library() {
-  const [catalog, setCatalog] = useState(false);
+  const [drawer, show] = useState<'catalog' | 'library'>();
+  const [bounds, filter] = useState<CatalogBounds>();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const library = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  function close() {
+    show(undefined);
+    (drawer === 'catalog' ? trigger : library).current?.focus();
+  }
   useEffect(() => {
-    function key(event: KeyboardEvent) {
-      if (matchKey(event) !== 'catalog') return;
-      event.preventDefault();
-      activateMode('furnish');
-      setCatalog(true);
+    function open(e?: Event) {
+      const limit =
+        e instanceof CustomEvent ? (e as CustomEvent<CatalogBounds | undefined>).detail : undefined;
+      filter(limit);
+      if (!limit) activateMode('furnish');
+      show('catalog');
+    }
+    function key(e: KeyboardEvent) {
+      if (matchKey(e) === 'catalog') {
+        e.preventDefault();
+        open();
+      }
     }
     window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
+    window.addEventListener('open-catalog', open);
+    const stop = useTransientStore.subscribe((current, last) => {
+      if (
+        current.mode !== last.mode ||
+        current.tool !== last.tool ||
+        current.activeLevelId !== last.activeLevelId
+      )
+        show(undefined);
+    });
+    return () => {
+      stop();
+      window.removeEventListener('keydown', key);
+      window.removeEventListener('open-catalog', open);
+    };
   }, []);
+  useEffect(() => {
+    if (!drawer) return;
+    panel.current?.focus();
+    function outside(e: PointerEvent) {
+      if (e.target instanceof Element && !e.target.closest('.library,.library-tools,dialog'))
+        show(undefined);
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      show(undefined);
+      (drawer === 'catalog' ? trigger : library).current?.focus();
+    }
+    document.addEventListener('pointerdown', outside, true);
+    window.addEventListener('keydown', escape, true);
+    return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      window.removeEventListener('keydown', escape, true);
+    };
+  }, [drawer]);
+  const expanded = drawer === 'library';
+  const choices = (
+    <div data-selection="" className={expanded ? 'presets' : 'quick-presets'}>
+      {presets.map((p) => (
+        <Button
+          key={p.categoryId}
+          aria-label={p.name}
+          title={p.name + ' · ' + dimensions(p)}
+          onClick={() => {
+            add(p);
+            if (expanded) close();
+          }}
+        >
+          {expanded ? (
+            <>
+              <FurnitureArt kind={p.categoryId} />
+              <strong>{p.name}</strong>
+              <small>{dimensions(p)}</small>
+            </>
+          ) : (
+            <Icon name={p.categoryId as IconName} />
+          )}
+        </Button>
+      ))}
+    </div>
+  );
   return (
-    <section className="panel library" aria-label="Меблі">
-      <div className="tabs">
-        <Button aria-pressed={!catalog} onClick={() => setCatalog(false)}>
-          Бібліотека
-        </Button>
-        <Button aria-pressed={catalog} onClick={() => setCatalog(true)}>
-          Каталог
-        </Button>
+    <>
+      <div className="tools library-tools">
+        <Button
+          ref={library}
+          icon="furniture"
+          title="Бібліотека"
+          aria-label="Бібліотека"
+          aria-expanded={expanded}
+          aria-pressed={expanded}
+          onClick={() => show(expanded ? undefined : 'library')}
+        />
+        <Button
+          ref={trigger}
+          icon="catalog"
+          title="Каталог (C)"
+          aria-label="Каталог"
+          aria-keyshortcuts="C"
+          aria-expanded={drawer === 'catalog'}
+          aria-pressed={drawer === 'catalog'}
+          onClick={() => (drawer === 'catalog' ? close() : openCatalog())}
+        />
       </div>
-      <div data-selection="">
-        {catalog ? (
-          <Suspense fallback="Відкриваю каталог…">
-            <Catalog add={add} />
-          </Suspense>
-        ) : (
-          <div className="presets">
-            {presets.map((p) => (
-              <Button
-                key={p.categoryId}
-                aria-label={p.name}
-                title={dimensions(p)}
-                onClick={() => add(p)}
-              >
-                <FurnitureArt kind={p.categoryId} />
-                <strong>{p.name}</strong>
-                <small>{dimensions(p)}</small>
-              </Button>
-            ))}
+      {!expanded && choices}
+      {drawer && (
+        <section ref={panel} tabIndex={-1} className="panel library" aria-label="Меблі">
+          <div className="pair">
+            <h2>{expanded ? 'Бібліотека' : 'Каталог'}</h2>
+            <Button icon="close" aria-label="Закрити панель меблів" onClick={close} />
           </div>
-        )}
-      </div>
-    </section>
+          {expanded ? (
+            choices
+          ) : (
+            <Suspense fallback="Відкриваю каталог…">
+              <Catalog
+                bounds={bounds}
+                add={(input, point) => {
+                  if (add(input, point)) close();
+                }}
+              />
+            </Suspense>
+          )}
+        </section>
+      )}
+    </>
   );
 }
-
 const ObjectRow = memo(function ObjectRow({
   id,
   name,
@@ -122,7 +208,7 @@ const ObjectRow = memo(function ObjectRow({
   hidden?: boolean;
   locked?: boolean;
 }) {
-  const selected = useTransientStore((s) => s.selection[0] === id);
+  const selected = useTransientStore((s) => s.selection.includes(id));
   const warning = useDocumentStore((s) => {
     const w = selectWarnings(s.doc);
     return w.collisions.has(id) ? 'Перетин' : w.outside.has(id) ? 'Поза кімнатою' : '';
@@ -132,8 +218,9 @@ const ObjectRow = memo(function ObjectRow({
       className="object"
       icon={room ? 'room' : 'cube'}
       aria-pressed={selected}
-      onClick={() => {
-        ui().select([id]);
+      onClick={(e) => {
+        if (e.shiftKey) ui().toggleSelect(id);
+        else ui().select([id]);
         ui().setTool('select');
       }}
     >
@@ -178,14 +265,25 @@ function Objects() {
         }),
     [rooms, level, nodes],
   );
+  const underlays = useDocumentStore((s) => s.doc.underlays);
+  const images = Object.values(underlays).filter((u) => u.levelId === level);
   const items = Object.values(furniture).filter((f) => !level || f.levelId === level);
   return (
     <Panel title="Об’єкти на плані" icon="list">
-      {!rows.length && !items.length ? (
+      {!images.length && !rows.length && !items.length ? (
         <p className="hint">Тут з’являться кімнати й меблі.</p>
       ) : (
         <div data-selection="">
           {rows}
+          <ZoneRows />
+          {images.map((u) => (
+            <ObjectRow
+              key={u.id}
+              id={u.id}
+              name={'Підкладка · ' + u.name}
+              size={u.widthPx + '×' + u.heightPx + ' пкс'}
+            />
+          ))}
           {items.map((f) => (
             <ObjectRow
               key={f.id}
@@ -202,115 +300,36 @@ function Objects() {
   );
 }
 
-const error = (r: CommandResult) => (r.ok ? undefined : commandMessages[r.reason]);
-const fields = [
-  ['widthMm', 'Ширина, см'],
-  ['depthMm', 'Глибина, см'],
-  ['heightMm', 'Висота, см'],
-  ['rotationDeg', 'Поворот, °'],
-] as const;
-function FurnitureEditor({ item }: { item: Furniture }) {
-  const { id, product } = item;
-  const warnings = useDocumentStore((s) => selectWarnings(s.doc));
-  return (
-    <>
-      <Field
-        label="Назва предмета"
-        value={item.name}
-        key={item.name}
-        commit={(name) => error(updateFurniture(id, { name }, { mergeKey: 'name:' + id }))}
-      />
-      <fieldset className="measurements" disabled={item.locked}>
-        {fields.map(([key, label]) => {
-          const angle = key === 'rotationDeg';
-          const value = angle ? item.rotationDeg : mmToCm(item[key]);
-          return (
-            <NumberField
-              key={key + value}
-              unit={angle ? '°' : 'см'}
-              label={label}
-              value={String(value).replace('.', ',')}
-              commit={(text, mergeKey) => {
-                const n = angle ? parseAngle(text) : parseCm(text, 'mm');
-                if (n === undefined)
-                  return angle
-                    ? 'Введіть кут у градусах.'
-                    : 'Від 1 до 2 000 см із точністю до 1 мм.';
-                return error(updateFurniture(id, { [key]: n }, { mergeKey }));
-              }}
-            />
-          );
-        })}
-      </fieldset>
-      {product?.sourceUrl && (
-        <a href={product.sourceUrl} target="_blank" rel="noopener noreferrer">
-          {product.name} ↗
-        </a>
-      )}
-      {warnings.collisions.has(id) && <p className="overlap">Перетин з меблями або стіною</p>}
-      {warnings.outside.has(id) && <p className="warning">Поза кімнатою</p>}
-      <div className="item-actions">
-        <Button onClick={() => report(setFurnitureLocked(id, !item.locked))}>
-          {item.locked ? 'Розблокувати предмет' : 'Заблокувати предмет'}
-        </Button>
-        <Button onClick={() => report(setFurnitureHidden(id, !item.hidden))}>
-          {item.hidden ? 'Показати предмет' : 'Приховати предмет'}
-        </Button>
-        <Button icon="copy" onClick={() => report(duplicateFurniture(id))}>
-          Дублювати
-        </Button>
-        <Button
-          disabled={item.locked}
-          className="remove"
-          icon="trash"
-          onClick={() => report(deleteFurniture(id))}
-        >
-          Видалити
-        </Button>
-      </div>
-    </>
-  );
-}
 function Properties() {
-  const id = useTransientStore((s) => s.selection[0]);
+  const selection = useTransientStore((s) => s.selection);
+  const id = selection.length === 1 ? selection[0] : undefined;
+  const key = useDocumentStore((s) => [s.epoch, s.doc.id, id].join(':'));
+  const wall = useDocumentStore((s) => !!id && !!s.doc.walls[id]);
+  const opening = useDocumentStore((s) => !!id && !!s.doc.openings[id]);
   const item = useDocumentStore((s) => (id ? s.doc.furniture[id] : undefined));
   const room = useDocumentStore((s) => (id ? s.doc.rooms[id] : undefined));
-  const epoch = useDocumentStore((s) => s.epoch);
-  const areasChanged = useDocumentStore((s) => s.doc.nodes);
-  const thicknessChanged = useDocumentStore((s) => s.doc.walls);
-  const area = useMemo(
-    () =>
-      room
-        ? formatAreaM2(
-            roomAreaMm2(
-              { ...getDocument(), nodes: areasChanged, walls: thicknessChanged },
-              room.id,
-            ),
-          )
-        : null,
-    [room, areasChanged, thicknessChanged],
-  );
+  const image = useDocumentStore((s) => !!id && !!s.doc.underlays[id]);
+  const zone = useDocumentStore((s) => !!id && !!s.doc.ceilingZones[id]);
   return (
     <Panel title="Властивості" icon="edit">
-      {item ? (
-        <FurnitureEditor key={epoch + ':' + item.id} item={item} />
+      {selection.length > 1 ? (
+        <MultiInspector ids={selection} key={key + JSON.stringify(selection)} />
+      ) : image && id ? (
+        <UnderlayInspector key={key} id={id} />
+      ) : wall && id ? (
+        <WallInspector key={key} id={id} />
+      ) : opening && id ? (
+        <OpeningInspector key={key} id={id} />
+      ) : item ? (
+        <FurnitureEditor key={key} item={item} />
       ) : room ? (
-        <>
-          <Field
-            key={epoch + ':' + room.id + ':' + room.name}
-            label="Назва кімнати"
-            value={room.name}
-            commit={(name) => error(renameRoom(room.id, name))}
-          />
-          <div className="pair">
-            Площа підлоги <strong>{area}</strong>
-          </div>
-          <Button icon="trash" className="remove" onClick={() => report(deleteRoom(room.id))}>
-            Видалити кімнату
-          </Button>
-        </>
+        <RoomInspector key={key} id={room.id} />
+      ) : zone && id ? (
+        <ZoneInspector key={key} id={id} />
+      ) : selection.length ? (
+        <p className="hint">Вибрано об’єктів — {selection.length}</p>
       ) : (
-        <p className="hint">Виберіть кімнату або предмет на плані чи у списку об’єктів.</p>
+        <ProjectInspector key={key} />
       )}
     </Panel>
   );
@@ -336,9 +355,6 @@ export function LeftPanels() {
       <Boundary>
         <Library />
       </Boundary>
-      <Boundary>
-        <Objects />
-      </Boundary>
     </>
   );
 }
@@ -347,6 +363,9 @@ export function RightPanels() {
     <>
       <Boundary>
         <Properties />
+      </Boundary>
+      <Boundary>
+        <Objects />
       </Boundary>
       <Boundary>
         {useHasItems() ? (

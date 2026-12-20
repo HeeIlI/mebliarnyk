@@ -3,6 +3,7 @@ import { replaceDocument } from '@/state';
 import { Button, Dialog } from '@/ui';
 import { shortcuts, report } from './hotkeys/hotkeys';
 import { CommandPalette } from './CommandPalette';
+import { About } from './About';
 
 export function Dialogs({
   dialog,
@@ -12,7 +13,7 @@ export function Dialogs({
   recent,
   remember,
 }: {
-  dialog: 'keys' | 'new' | 'palette' | ProjectDocument;
+  dialog: 'keys' | 'new' | 'palette' | 'about' | ProjectDocument;
   close: () => void;
   showKeys?: () => void;
   showPalette?: () => void;
@@ -28,6 +29,7 @@ export function Dialogs({
   }
   return (
     <>
+      {dialog === 'about' && <About close={close} />}
       {dialog === 'palette' && (
         <CommandPalette
           close={close}
