@@ -193,3 +193,12 @@ it('hydrates ordered documents, keeps the active document and starts with clean 
   expect(state().canUndo).toBe(false);
   expect(tabs.document(tabs.getState().activeTabId)).toEqual(first);
 });
+
+it('validates variant names and restores them with undo', () => {
+  const tabs = createTabs(saved);
+  expect(tabs.renameVariant('   ').ok).toBe(false);
+  expect(tabs.renameVariant('  Перший  ').ok).toBe(true);
+  expect(getDocument().variantName).toBe('Перший');
+  undo();
+  expect(getDocument().variantName).toBeUndefined();
+});

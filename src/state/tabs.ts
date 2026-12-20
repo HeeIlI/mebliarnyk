@@ -1,9 +1,16 @@
 import { createStore } from 'zustand/vanilla';
 import { freeze } from 'immer';
 import { createHistory } from './history';
-import { createEmptyProject, newId, parseProjectDocument, type ProjectDocument } from '@/domain';
+import {
+  createEmptyProject,
+  Name,
+  newId,
+  parseProjectDocument,
+  type ProjectDocument,
+} from '@/domain';
 import {
   captureTab,
+  execute,
   fail,
   getDocument,
   replaceDocument,
@@ -172,6 +179,13 @@ export function createTabs(
     },
     newTab: () => openDocument(createEmptyProject('Новий проєкт')),
     openProject,
+    renameVariant: (value: string) => {
+      const parsed = Name.safeParse(value);
+      if (!parsed.success) return fail('invalid');
+      return execute('renameVariant', (doc) => {
+        doc.variantName = parsed.data;
+      });
+    },
     duplicateAsVariant,
     switchTab,
     closeTab,
