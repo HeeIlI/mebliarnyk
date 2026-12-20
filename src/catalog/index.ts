@@ -83,3 +83,4 @@ export async function loadMaterials() {
   if (!res.ok) throw Error('Materials unavailable');
   return z.array(material).parse(await res.json());
 }
+export { searchCatalog, fits } from './search';
