@@ -21,3 +21,4 @@ export * from './commands/structure/walls';
 export * from './commands/structure/selection';
 export * from './commands/structure/underlay';
 export * from './commands/structure/levels';
+export * from './commands/groups';
