@@ -25,7 +25,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.evaluate(async () => {
         await document.fonts.ready;
       });
-      await expect.soft(target).toHaveScreenshot(name + '-' + colorScheme + '.png', {
+      // Linux native form controls have different metrics. The empty canvas is shared.
+      const platform = process.platform === 'linux' && target === props ? '-linux' : '';
+      await expect.soft(target).toHaveScreenshot(name + '-' + colorScheme + platform + '.png', {
         animations: 'disabled',
         maxDiffPixelRatio: 0.01,
       });
