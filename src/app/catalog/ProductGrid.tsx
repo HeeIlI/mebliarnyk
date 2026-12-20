@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { CatalogProduct } from '@/catalog';
 import { formatMoney, mmToCm, type Point } from '@/domain';
 import { useDocumentStore, useTransientStore } from '@/state';
-import { Button, Icon } from '@/ui';
+import { Button, Icon, type IconName } from '@/ui';
 import { FurnitureArt } from '../FurnitureArt';
 import { presets } from '../inputs';
 
@@ -121,7 +121,7 @@ export function ProductGrid({
               {presets.some((p) => p.categoryId === item.categoryId) ? (
                 <FurnitureArt kind={item.categoryId} />
               ) : (
-                <Icon name="cube" />
+                <Icon name={item.kind === 'generic' ? (item.categoryId as IconName) : 'cube'} />
               )}
               <h3 title={item.name}>{item.name}</h3>
               <p>
@@ -130,7 +130,7 @@ export function ProductGrid({
                   .join('×')}{' '}
                 см
               </p>
-              <p>Умовна 3D-модель</p>
+              <p>{item.kind === 'generic' ? 'Типова модель' : 'Умовна 3D-модель'}</p>
               <strong>
                 {item.unitPriceMinor !== undefined && item.currency
                   ? formatMoney(item.unitPriceMinor, item.currency)

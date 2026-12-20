@@ -34,6 +34,9 @@ function placement(item: CatalogProduct, data?: FormData) {
       categoryId: item.categoryId,
       name: item.name,
       product: snapshot(item),
+      materials: item.materials,
+      params: item.params,
+      modelId: item.modelId,
     };
 }
 
@@ -87,7 +90,11 @@ function Measurements({ item, add, close }: Props & { item: CatalogProduct; clos
   );
 }
 
-export function Catalog({ add, bounds }: Props & { bounds?: CatalogBounds }) {
+export function Catalog({
+  add,
+  bounds,
+  surface,
+}: Props & { bounds?: CatalogBounds; surface?: string }) {
   const [attempt, retry] = useState(0);
   const [result, setResult] = useState<Result | null>();
   const [pending, setPending] = useState<CatalogProduct>();
@@ -105,7 +112,7 @@ export function Catalog({ add, bounds }: Props & { bounds?: CatalogBounds }) {
   }, [attempt]);
   return (
     <div className="catalog">
-      <p>Тестовий каталог · Ціни для прикладу</p>
+      <p>Ціни у зразках наведено для прикладу</p>
       {result === undefined ? (
         <p>Завантажую каталог…</p>
       ) : result === null ? (
@@ -130,6 +137,7 @@ export function Catalog({ add, bounds }: Props & { bounds?: CatalogBounds }) {
             <Browser
               key={JSON.stringify(bounds)}
               bounds={bounds}
+              surface={surface}
               items={result.items}
               choose={(item, position) => {
                 const input = placement(item);

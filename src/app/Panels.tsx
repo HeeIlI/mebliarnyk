@@ -7,7 +7,13 @@ import { ProjectInspector } from './inspector/ProjectInspector';
 import { WallInspector } from './inspector/WallInspector';
 import { OpeningInspector } from './inspector/OpeningInspector';
 import { lazy, Suspense, memo, useRef, useEffect, useMemo, useState } from 'react';
-import { formatLengthM, mmToCm, type Point, type Furniture } from '@/domain';
+import {
+  getParametricGenerator,
+  formatLengthM,
+  mmToCm,
+  type Point,
+  type Furniture,
+} from '@/domain';
 import { roomBounds, selectWarnings } from '@/geometry';
 import { addFurniture, getDocument, useDocumentStore, useTransientStore } from '@/state';
 import { Boundary, Button, Icon, type IconName, Panel } from '@/ui';
@@ -45,7 +51,7 @@ function add(
   const result = addFurniture({
     ...input,
     levelId,
-    mount: 'floor',
+    mount: getParametricGenerator(input.categoryId)?.mount ?? 'floor',
     elevationMm: 0,
     rotationDeg: 0,
     position: { x: Math.round(x), y: Math.round(y) },
@@ -62,6 +68,7 @@ const dimensions = (item: Pick<Furniture, 'widthMm' | 'depthMm' | 'heightMm'>) =
 function Library() {
   const [drawer, show] = useState<'catalog' | 'library'>();
   const [bounds, filter] = useState<CatalogBounds>();
+  const [surface, rememberSurface] = useState<string>();
   const trigger = useRef<HTMLButtonElement>(null);
   const library = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
@@ -74,6 +81,7 @@ function Library() {
       const limit =
         e instanceof CustomEvent ? (e as CustomEvent<CatalogBounds | undefined>).detail : undefined;
       filter(limit);
+      rememberSurface(ui().selection.length === 1 ? ui().selection[0] : undefined);
       if (!limit) activateMode('furnish');
       show('catalog');
     }
@@ -182,6 +190,7 @@ function Library() {
             <Suspense fallback="Відкриваю каталог…">
               <Catalog
                 bounds={bounds}
+                surface={surface}
                 add={(input, point) => {
                   if (add(input, point)) close();
                 }}

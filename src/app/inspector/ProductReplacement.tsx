@@ -15,9 +15,9 @@ export function ProductReplacement({ item, close }: { item: Furniture; close?: (
     setLoading(true);
     setError(undefined);
     try {
-      const { loadCatalog, snapshot } = await import('@/catalog');
+      const { loadCatalog, loadCatalogIndex, snapshot } = await import('@/catalog');
       const { items } = await loadCatalog();
-      const options = items.filter(
+      const options = [...items, ...loadCatalogIndex().items].filter(
         (p) =>
           p.categoryId === item.categoryId &&
           p.id !== item.product?.productId &&
@@ -43,6 +43,9 @@ export function ProductReplacement({ item, close }: { item: Furniture; close?: (
       item.id,
       {
         categoryId: product.categoryId,
+        materials: product.materials,
+        modelId: product.modelId,
+        params: product.params,
         name: product.name,
         product: { ...products.snapshot(product), quantity: item.product?.quantity ?? 1 },
         widthMm: product.widthMm,

@@ -1,12 +1,11 @@
+import { Materials } from './Materials';
 import type { CatalogBounds } from '../hotkeys/hotkeys';
 import { Fragment, useState, type ChangeEvent } from 'react';
 import { mmToCm, minorToMajor, type Point } from '@/domain';
 import { Button, Select } from '@/ui';
-import type { CatalogProduct } from '@/catalog';
-import { presets } from '../inputs';
+import { loadCatalogIndex, searchCatalog, fits, type CatalogProduct } from '@/catalog';
+
 import { ProductGrid } from './ProductGrid';
-const normalize = (text: string) =>
-  text.normalize('NFC').toLocaleLowerCase('uk-UA').replaceAll(/[’'ʼ]/g, '').trim();
 const ranges = [
   ['widthMm', 'Ширина'],
   ['depthMm', 'Глибина'],
@@ -17,8 +16,10 @@ export function Browser({
   items,
   choose,
   bounds,
+  surface,
 }: {
   bounds?: CatalogBounds;
+  surface?: string;
   items: CatalogProduct[];
   choose: (item: CatalogProduct, position?: Point) => void;
 }) {
@@ -38,8 +39,23 @@ export function Browser({
   });
   const distinct = (k: 'retailer' | 'categoryId' | 'currency') =>
     Array.from(new Set(items.map((i) => i[k]).filter((x): x is string => !!x)));
-  const tokens = normalize(values.search ?? '').split(/\s+/);
-  const filtered = items.filter((item) => {
+  if (values.source === 'materials') return <Materials target={surface} back={() => set({})} />;
+  const index = loadCatalogIndex();
+  const query = values.search ?? '';
+  const manual = searchCatalog(query, {}, items);
+  const generic =
+    values.source === 'models' ||
+    values.style ||
+    values.category ||
+    bounds ||
+    (!manual.length && query);
+  const candidates = generic
+    ? searchCatalog(query, { styleId: values.style, categoryId: values.category })
+    : [];
+  const filtered = [
+    ...(values.source === 'models' || values.style ? [] : manual),
+    ...candidates,
+  ].filter((item) => {
     if (
       (values.category && item.categoryId !== values.category) ||
       (values.retailer && item.retailer !== values.retailer) ||
@@ -47,22 +63,17 @@ export function Browser({
       (values.currency && item.currency !== values.currency)
     )
       return false;
-    const text = normalize(
-      [
-        item.name,
-        item.retailer,
-        item.categoryId,
-        ...[item.widthMm, item.depthMm, item.heightMm].map((n) =>
-          n === undefined ? '' : mmToCm(n),
-        ),
-      ].join(' '),
-    );
-    if (!tokens.every((word) => text.includes(word))) return false;
+    const rotated =
+      bounds &&
+      values.widthMmmax === String(mmToCm(bounds.widthMm)) &&
+      values.depthMmmax === String(mmToCm(bounds.depthMm)) &&
+      fits(item, { w: bounds.widthMm, d: bounds.depthMm, h: bounds.heightMm });
     return ranges.every(([key]) => {
       const value = item[key],
         lo = values[key + 'min'],
         hi = values[key + 'max'];
       if (!lo && !hi) return true;
+      if (rotated && !lo && (key === 'widthMm' || key === 'depthMm')) return true;
       if (value === undefined) return false;
       const n = key === 'unitPriceMinor' ? minorToMajor(value) : mmToCm(value);
       return (!lo || n >= Number(lo)) && (!hi || n <= Number(hi));
@@ -87,6 +98,21 @@ export function Browser({
   }
   return (
     <>
+      <div className="measurements">
+        <Select label="Джерело моделей" {...field('source')}>
+          <option value="">Зразки й пошук</option>
+          <option value="models">Типові · {index.items.length}</option>
+          <option value="materials">Матеріали</option>
+        </Select>
+        <Select label="Стиль меблів" {...field('style')}>
+          <option value="">Усі стилі</option>
+          {index.styles.map((style) => (
+            <option value={style.id} key={style.id}>
+              {style.name}
+            </option>
+          ))}
+        </Select>
+      </div>
       <input
         type="search"
         placeholder="Пошук за назвою чи розміром"
@@ -96,11 +122,24 @@ export function Browser({
       <div className="measurements">
         <Select label="Категорія" {...field('category')}>
           <option value="">Усі категорії</option>
-          {distinct('categoryId').map((c) => (
-            <option key={c} value={c}>
-              {presets.find((p) => p.categoryId === c)?.name ?? c}
-            </option>
+          {Array.from(new Set(index.categories.map((c) => c.group))).map((group) => (
+            <optgroup key={group} label={group}>
+              {index.categories
+                .filter((c) => c.group === group)
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+            </optgroup>
           ))}
+          {distinct('categoryId')
+            .filter((id) => !index.categories.some((c) => c.id === id))
+            .map((id) => (
+              <option key={id} value={id}>
+                {id}
+              </option>
+            ))}
         </Select>
         <Select label="Магазин" {...field('retailer')}>
           <option value="">Усі магазини</option>
