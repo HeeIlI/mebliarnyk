@@ -136,15 +136,19 @@ export function ProductGrid({
                   ? formatMoney(item.unitPriceMinor, item.currency)
                   : 'Ціна невідома'}
               </strong>
-              <p>{new Date(item.observedAt).toLocaleDateString('uk-UA', { timeZone: 'UTC' })}</p>
-              <a
-                href={item.productUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={item.name + ' на сайті ' + item.retailer}
-              >
-                {item.retailer} ↗
-              </a>
+              {item.observedAt && (
+                <p>{new Date(item.observedAt).toLocaleDateString('uk-UA', { timeZone: 'UTC' })}</p>
+              )}
+              {item.productUrl && (
+                <a
+                  href={item.productUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={item.name + ' на сайті ' + item.retailer}
+                >
+                  {item.retailer} ↗
+                </a>
+              )}
               <Button
                 className="primary"
                 icon="plus"

@@ -1,0 +1,15 @@
+[
+  {
+    "id": "own-work",
+    "name": "Меблярник · типові моделі",
+    "basis": "own-work",
+    "retrievedAt": "2026-12-20"
+  },
+  {
+    "id": "asset-manifest",
+    "name": "Текстури з public/assets/manifest.json",
+    "basis": "open-license",
+    "license": "CC0-1.0 / CC-BY-4.0",
+    "retrievedAt": "2026-12-20"
+  }
+]

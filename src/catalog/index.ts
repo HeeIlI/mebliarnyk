@@ -1,21 +1,36 @@
 import * as z from 'zod';
-import { EntityId, Furniture, Name, MAX_LINE_MINOR, ProductSnapshot } from '@/domain';
+import { Slug, EntityId, Furniture, Name, MAX_LINE_MINOR, ProductSnapshot } from '@/domain';
 
 export const CatalogProduct = z
   .strictObject({
     id: EntityId,
-    sourceId: z.literal('manual-test'),
+    sourceId: z.enum(['manual-test', 'own-work']),
+    kind: z.enum(['generic', 'product']).optional(),
+    styleIds: z.array(Slug).optional(),
+    materials: Furniture.shape.materials,
+    params: Furniture.shape.params,
+    modelId: Furniture.shape.modelId,
     name: Name,
     categoryId: Furniture.shape.categoryId,
-    retailer: ProductSnapshot.shape.retailer.unwrap(),
-    productUrl: ProductSnapshot.shape.sourceUrl.unwrap(),
+    retailer: ProductSnapshot.shape.retailer,
+    productUrl: ProductSnapshot.shape.sourceUrl,
     widthMm: Furniture.shape.widthMm.optional(),
     depthMm: Furniture.shape.depthMm.optional(),
     heightMm: Furniture.shape.heightMm.optional(),
     unitPriceMinor: ProductSnapshot.shape.unitPriceMinor.unwrap().max(MAX_LINE_MINOR).optional(),
     currency: ProductSnapshot.shape.currency,
-    observedAt: ProductSnapshot.shape.observedAt.unwrap(),
+    observedAt: ProductSnapshot.shape.observedAt,
   })
+  .refine((p) =>
+    p.sourceId === 'own-work'
+      ? p.kind === 'generic' &&
+        !p.retailer &&
+        !p.productUrl &&
+        !p.observedAt &&
+        p.unitPriceMinor === undefined &&
+        !p.currency
+      : !!p.retailer && !!p.productUrl && !!p.observedAt && p.kind !== 'generic',
+  )
   .refine((product) => product.unitPriceMinor === undefined || product.currency !== undefined, {
     path: ['currency'],
   });
@@ -47,4 +62,24 @@ export async function loadCatalog(signal?: AbortSignal) {
     items.push(row.data);
   }
   return { items, skipped: records.length - items.length };
+}
+export { loadCatalogIndex, loadProduct, getCategory, toFurnitureInput } from './families';
+const path = z.string().regex(/^textures\/[a-z0-9-]+\/(base|normal|orm)\.webp$/);
+const material = z.strictObject({
+  id: Slug,
+  name: Name,
+  kind: Slug,
+  sourceId: Slug,
+  colorHex: z
+    .string()
+    .regex(/^#[0-9a-f]{6}$/i)
+    .optional(),
+  maps: z.strictObject({ base: path, normal: path, orm: path }).optional(),
+  roughness: z.number().min(0).max(1),
+  metalness: z.number().min(0).max(1),
+});
+export async function loadMaterials() {
+  const res = await fetch(import.meta.env.BASE_URL + 'catalog/materials.json');
+  if (!res.ok) throw Error('Materials unavailable');
+  return z.array(material).parse(await res.json());
 }

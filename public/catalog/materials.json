@@ -1,0 +1,714 @@
+[
+  {
+    "id": "american-walnut-veneer",
+    "name": "Американський горіх",
+    "kind": "wood",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/american-walnut-veneer/base.webp",
+      "normal": "textures/american-walnut-veneer/normal.webp",
+      "orm": "textures/american-walnut-veneer/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "ash-veneer",
+    "name": "Ясен",
+    "kind": "wood",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/ash-veneer/base.webp",
+      "normal": "textures/ash-veneer/normal.webp",
+      "orm": "textures/ash-veneer/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "black-oak-veneer",
+    "name": "Чорний дуб",
+    "kind": "wood",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/black-oak-veneer/base.webp",
+      "normal": "textures/black-oak-veneer/normal.webp",
+      "orm": "textures/black-oak-veneer/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "blue-floor-tiles-01",
+    "name": "Блакитна плитка",
+    "kind": "floor",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/blue-floor-tiles-01/base.webp",
+      "normal": "textures/blue-floor-tiles-01/normal.webp",
+      "orm": "textures/blue-floor-tiles-01/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "blue-metal-plate",
+    "name": "Синя сталь",
+    "kind": "metal",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/blue-metal-plate/base.webp",
+      "normal": "textures/blue-metal-plate/normal.webp",
+      "orm": "textures/blue-metal-plate/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 1
+  },
+  {
+    "id": "brown-floor-tiles",
+    "name": "Коричнева плитка",
+    "kind": "floor",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/brown-floor-tiles/base.webp",
+      "normal": "textures/brown-floor-tiles/normal.webp",
+      "orm": "textures/brown-floor-tiles/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "brushed-concrete",
+    "name": "Шліфований бетон",
+    "kind": "ceiling",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/brushed-concrete/base.webp",
+      "normal": "textures/brushed-concrete/normal.webp",
+      "orm": "textures/brushed-concrete/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "clay-plaster",
+    "name": "Глиняна штукатурка",
+    "kind": "wall",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/clay-plaster/base.webp",
+      "normal": "textures/clay-plaster/normal.webp",
+      "orm": "textures/clay-plaster/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "concrete",
+    "name": "Бетон",
+    "kind": "ceiling",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/concrete/base.webp",
+      "normal": "textures/concrete/normal.webp",
+      "orm": "textures/concrete/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "denim-fabric",
+    "name": "Джинс",
+    "kind": "fabric",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/denim-fabric/base.webp",
+      "normal": "textures/denim-fabric/normal.webp",
+      "orm": "textures/denim-fabric/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "diagonal-parquet",
+    "name": "Діагональний паркет",
+    "kind": "floor",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/diagonal-parquet/base.webp",
+      "normal": "textures/diagonal-parquet/normal.webp",
+      "orm": "textures/diagonal-parquet/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "floor-tiles-02",
+    "name": "Плитка пісочна",
+    "kind": "floor",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/floor-tiles-02/base.webp",
+      "normal": "textures/floor-tiles-02/normal.webp",
+      "orm": "textures/floor-tiles-02/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "floor-tiles-04",
+    "name": "Плитка матова",
+    "kind": "floor",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/floor-tiles-04/base.webp",
+      "normal": "textures/floor-tiles-04/normal.webp",
+      "orm": "textures/floor-tiles-04/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "floor-tiles-06",
+    "name": "Плитка світла",
+    "kind": "floor",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/floor-tiles-06/base.webp",
+      "normal": "textures/floor-tiles-06/normal.webp",
+      "orm": "textures/floor-tiles-06/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "floor-tiles-08",
+    "name": "Плитка графітова",
+    "kind": "floor",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/floor-tiles-08/base.webp",
+      "normal": "textures/floor-tiles-08/normal.webp",
+      "orm": "textures/floor-tiles-08/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "granite-tile",
+    "name": "Граніт",
+    "kind": "stone",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/granite-tile/base.webp",
+      "normal": "textures/granite-tile/normal.webp",
+      "orm": "textures/granite-tile/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "granite-tile-02",
+    "name": "Граніт дрібний",
+    "kind": "stone",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/granite-tile-02/base.webp",
+      "normal": "textures/granite-tile-02/normal.webp",
+      "orm": "textures/granite-tile-02/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "grey-tiles",
+    "name": "Сіра плитка",
+    "kind": "floor",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/grey-tiles/base.webp",
+      "normal": "textures/grey-tiles/normal.webp",
+      "orm": "textures/grey-tiles/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "herringbone-parquet",
+    "name": "Паркет ялинкою",
+    "kind": "floor",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/herringbone-parquet/base.webp",
+      "normal": "textures/herringbone-parquet/normal.webp",
+      "orm": "textures/herringbone-parquet/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "hinoki-planks",
+    "name": "Хінокі",
+    "kind": "wood",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/hinoki-planks/base.webp",
+      "normal": "textures/hinoki-planks/normal.webp",
+      "orm": "textures/hinoki-planks/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "interior-tiles",
+    "name": "Інтер’єрна плитка",
+    "kind": "wall",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/interior-tiles/base.webp",
+      "normal": "textures/interior-tiles/normal.webp",
+      "orm": "textures/interior-tiles/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "japanese-cedar-planks",
+    "name": "Японський кедр",
+    "kind": "wood",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/japanese-cedar-planks/base.webp",
+      "normal": "textures/japanese-cedar-planks/normal.webp",
+      "orm": "textures/japanese-cedar-planks/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "leather-white",
+    "name": "Біла шкіра",
+    "kind": "fabric",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/leather-white/base.webp",
+      "normal": "textures/leather-white/normal.webp",
+      "orm": "textures/leather-white/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "long-white-tiles",
+    "name": "Біла плитка",
+    "kind": "floor",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/long-white-tiles/base.webp",
+      "normal": "textures/long-white-tiles/normal.webp",
+      "orm": "textures/long-white-tiles/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "marble-01",
+    "name": "Мармур",
+    "kind": "stone",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/marble-01/base.webp",
+      "normal": "textures/marble-01/normal.webp",
+      "orm": "textures/marble-01/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "marble-tiles",
+    "name": "Мармурова плитка",
+    "kind": "stone",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/marble-tiles/base.webp",
+      "normal": "textures/marble-tiles/normal.webp",
+      "orm": "textures/marble-tiles/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "metal-plate",
+    "name": "Металева плита",
+    "kind": "metal",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/metal-plate/base.webp",
+      "normal": "textures/metal-plate/normal.webp",
+      "orm": "textures/metal-plate/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 1
+  },
+  {
+    "id": "metal-plate-02",
+    "name": "Листова сталь",
+    "kind": "metal",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/metal-plate-02/base.webp",
+      "normal": "textures/metal-plate-02/normal.webp",
+      "orm": "textures/metal-plate-02/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 1
+  },
+  {
+    "id": "oak-wood-planks",
+    "name": "Дубові дошки",
+    "kind": "wood",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/oak-wood-planks/base.webp",
+      "normal": "textures/oak-wood-planks/normal.webp",
+      "orm": "textures/oak-wood-planks/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "poly-wool-herringbone",
+    "name": "Вовна ялинкою",
+    "kind": "fabric",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/poly-wool-herringbone/base.webp",
+      "normal": "textures/poly-wool-herringbone/normal.webp",
+      "orm": "textures/poly-wool-herringbone/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "rectangular-parquet",
+    "name": "Прямий паркет",
+    "kind": "floor",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/rectangular-parquet/base.webp",
+      "normal": "textures/rectangular-parquet/normal.webp",
+      "orm": "textures/rectangular-parquet/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "rough-linen",
+    "name": "Льон",
+    "kind": "fabric",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/rough-linen/base.webp",
+      "normal": "textures/rough-linen/normal.webp",
+      "orm": "textures/rough-linen/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "square-tiles",
+    "name": "Квадратна плитка",
+    "kind": "floor",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/square-tiles/base.webp",
+      "normal": "textures/square-tiles/normal.webp",
+      "orm": "textures/square-tiles/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "stone-tiles",
+    "name": "Кам’яна плитка",
+    "kind": "stone",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/stone-tiles/base.webp",
+      "normal": "textures/stone-tiles/normal.webp",
+      "orm": "textures/stone-tiles/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "terrazzo-tiles",
+    "name": "Терацо",
+    "kind": "stone",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/terrazzo-tiles/base.webp",
+      "normal": "textures/terrazzo-tiles/normal.webp",
+      "orm": "textures/terrazzo-tiles/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "velour-velvet",
+    "name": "Велюр",
+    "kind": "fabric",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/velour-velvet/base.webp",
+      "normal": "textures/velour-velvet/normal.webp",
+      "orm": "textures/velour-velvet/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "walnut-veneer",
+    "name": "Горіх",
+    "kind": "wood",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/walnut-veneer/base.webp",
+      "normal": "textures/walnut-veneer/normal.webp",
+      "orm": "textures/walnut-veneer/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "white-oak-veneer",
+    "name": "Білений дуб",
+    "kind": "wood",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/white-oak-veneer/base.webp",
+      "normal": "textures/white-oak-veneer/normal.webp",
+      "orm": "textures/white-oak-veneer/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "white-plaster-02",
+    "name": "Біла штукатурка",
+    "kind": "wall",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/white-plaster-02/base.webp",
+      "normal": "textures/white-plaster-02/normal.webp",
+      "orm": "textures/white-plaster-02/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "wood-floor",
+    "name": "Дерев’яна підлога",
+    "kind": "floor",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/wood-floor/base.webp",
+      "normal": "textures/wood-floor/normal.webp",
+      "orm": "textures/wood-floor/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "wooden-floor-01",
+    "name": "Дошка натуральна",
+    "kind": "floor",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/wooden-floor-01/base.webp",
+      "normal": "textures/wooden-floor-01/normal.webp",
+      "orm": "textures/wooden-floor-01/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "wooden-floor-02",
+    "name": "Дошка рустикальна",
+    "kind": "floor",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/wooden-floor-02/base.webp",
+      "normal": "textures/wooden-floor-02/normal.webp",
+      "orm": "textures/wooden-floor-02/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "wool-boucle",
+    "name": "Букле",
+    "kind": "fabric",
+    "sourceId": "asset-manifest",
+    "maps": {
+      "base": "textures/wool-boucle/base.webp",
+      "normal": "textures/wool-boucle/normal.webp",
+      "orm": "textures/wool-boucle/orm.webp"
+    },
+    "roughness": 0.6,
+    "metalness": 0
+  },
+  {
+    "id": "wood-oak",
+    "name": "Дуб",
+    "kind": "wood",
+    "colorHex": "#c99765",
+    "roughness": 0.78,
+    "metalness": 0,
+    "sourceId": "own-work"
+  },
+  {
+    "id": "metal-black",
+    "name": "Чорний метал",
+    "kind": "metal",
+    "colorHex": "#423f39",
+    "roughness": 0.78,
+    "metalness": 0.78,
+    "sourceId": "own-work"
+  },
+  {
+    "id": "metal-white",
+    "name": "Білий метал",
+    "kind": "metal",
+    "colorHex": "#f3f1ea",
+    "roughness": 0.78,
+    "metalness": 0.78,
+    "sourceId": "own-work"
+  },
+  {
+    "id": "stone-light",
+    "name": "Світлий камінь",
+    "kind": "stone",
+    "colorHex": "#dfd8ce",
+    "roughness": 0.78,
+    "metalness": 0,
+    "sourceId": "own-work"
+  },
+  {
+    "id": "fabric-neutral",
+    "name": "Шавлія",
+    "kind": "fabric",
+    "colorHex": "#88a69b",
+    "roughness": 0.78,
+    "metalness": 0,
+    "sourceId": "own-work"
+  },
+  {
+    "id": "fabric-white",
+    "name": "Кремова тканина",
+    "kind": "fabric",
+    "colorHex": "#faf2e4",
+    "roughness": 0.78,
+    "metalness": 0,
+    "sourceId": "own-work"
+  },
+  {
+    "id": "glass-clear",
+    "name": "Прозоре скло",
+    "kind": "glass",
+    "colorHex": "#9bbfc9",
+    "roughness": 0.15,
+    "metalness": 0,
+    "sourceId": "own-work"
+  },
+  {
+    "id": "plastic-white",
+    "name": "Білий пластик",
+    "kind": "plastic",
+    "colorHex": "#fffaf3",
+    "roughness": 0.78,
+    "metalness": 0,
+    "sourceId": "own-work"
+  },
+  {
+    "id": "ceramic-white",
+    "name": "Біла кераміка",
+    "kind": "stone",
+    "colorHex": "#f8f6ef",
+    "roughness": 0.78,
+    "metalness": 0,
+    "sourceId": "own-work"
+  },
+  {
+    "id": "ceramic-shadow",
+    "name": "Сіра кераміка",
+    "kind": "stone",
+    "colorHex": "#a7c3cb",
+    "roughness": 0.78,
+    "metalness": 0,
+    "sourceId": "own-work"
+  },
+  {
+    "id": "leaf-green",
+    "name": "Хвоя",
+    "kind": "fabric",
+    "colorHex": "#45704c",
+    "roughness": 0.78,
+    "metalness": 0,
+    "sourceId": "own-work"
+  },
+  {
+    "id": "leaf-sage",
+    "name": "Олива",
+    "kind": "fabric",
+    "colorHex": "#92aa78",
+    "roughness": 0.78,
+    "metalness": 0,
+    "sourceId": "own-work"
+  },
+  {
+    "id": "light-warm",
+    "name": "Тепле світло",
+    "kind": "plastic",
+    "colorHex": "#fff2dd",
+    "roughness": 0.78,
+    "metalness": 0,
+    "sourceId": "own-work"
+  },
+  {
+    "id": "glass-high",
+    "name": "Кришталь",
+    "kind": "glass",
+    "colorHex": "#cadddf",
+    "roughness": 0.15,
+    "metalness": 0,
+    "sourceId": "own-work"
+  },
+  {
+    "id": "floor",
+    "name": "Пісочна підлога",
+    "kind": "floor",
+    "colorHex": "#e3c398",
+    "roughness": 0.78,
+    "metalness": 0,
+    "sourceId": "own-work"
+  },
+  {
+    "id": "wall",
+    "name": "Сіра стіна",
+    "kind": "wall",
+    "colorHex": "#d7d4ce",
+    "roughness": 0.78,
+    "metalness": 0,
+    "sourceId": "own-work"
+  },
+  {
+    "id": "slab",
+    "name": "Теплий беж",
+    "kind": "ceiling",
+    "colorHex": "#c8bca9",
+    "roughness": 0.78,
+    "metalness": 0,
+    "sourceId": "own-work"
+  }
+]
