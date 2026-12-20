@@ -9,6 +9,7 @@ import {
   useTransientStore,
 } from '@/state';
 import { Button, Field, IconButton, Segmented } from '@/ui';
+import { TabStrip } from './TabStrip';
 import { matchKey } from './hotkeys/hotkeys';
 const Dialogs = lazy(() => import('./Dialogs').then((m) => ({ default: m.Dialogs })));
 const modes = ['2d', 'split', '3d'] as const;
@@ -60,6 +61,7 @@ export function Toolbar() {
             return r.ok ? undefined : commandMessages[r.reason];
           }}
         />
+        <TabStrip />
         <div className="actions">
           <IconButton label="Скасувати дію" icon="undo" disabled={!canUndo} onClick={undo} />
           <IconButton label="Повторити дію" icon="redo" disabled={!canRedo} onClick={redo} />
