@@ -1,17 +1,28 @@
-import { useContext, useEffect, useRef, useSyncExternalStore, type ContextType } from 'react';
+import {
+  lazy,
+  Suspense,
+  useState,
+  useContext,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type ContextType,
+} from 'react';
 import { useDocumentStore, useTransientStore } from '@/state';
 import { Button, IconButton } from '@/ui';
 import { Projects } from './projects';
 import { report } from './hotkeys/hotkeys';
 import './tabs.css';
 
+const Manager = lazy(() => import('./ProjectManager').then((m) => ({ default: m.ProjectManager })));
 export function TabStrip() {
   const workspace = useContext(Projects);
   return workspace && <Strip {...workspace} />;
 }
 
-function Strip({ tabs }: NonNullable<ContextType<typeof Projects>>) {
+function Strip({ tabs, db }: NonNullable<ContextType<typeof Projects>>) {
   const { tabs: rows, activeTabId } = useSyncExternalStore(tabs.subscribe, tabs.getState);
+  const [dialog, open] = useState<'projects' | 'actions' | 'rename'>();
   const active = useRef<HTMLButtonElement>(null);
   const status = useTransientStore((s) => s.saveStatus);
   const name = useDocumentStore((s) => s.doc.name);
@@ -33,7 +44,8 @@ function Strip({ tabs }: NonNullable<ContextType<typeof Projects>>) {
           : /^Digit[1-9]$/.test(e.code)
             ? rows[e.code === 'Digit9' ? rows.length - 1 : Number(e.code.slice(5)) - 1]
             : undefined;
-      if (target) void tabs.switchTab(target.tabId).then(report);
+      if (e.code === 'KeyO') open('projects');
+      else if (target) void tabs.switchTab(target.tabId).then(report);
       else if (e.code === 'KeyT') void tabs.newTab().then(report);
       else if (e.code === 'KeyW') void tabs.closeTab(activeTabId).then(report);
       else return;
@@ -71,6 +83,11 @@ function Strip({ tabs }: NonNullable<ContextType<typeof Projects>>) {
               <button
                 ref={selected ? active : undefined}
                 role="tab"
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  void tabs.switchTab(tabId).then((r) => (r.ok ? open('actions') : report(r)));
+                }}
+                onDoubleClick={() => open('rename')}
                 title={title}
                 aria-selected={selected}
                 data-status={selected ? status : undefined}
@@ -89,6 +106,18 @@ function Strip({ tabs }: NonNullable<ContextType<typeof Projects>>) {
           );
         })}
       </div>
+      <IconButton
+        label="Відкрити проєкт"
+        title="Відкрити проєкт (Ctrl+O)"
+        icon="list"
+        onClick={() => open('projects')}
+      />
+      <IconButton label="Дії вкладки" icon="copy" onClick={() => open('actions')} />
+      {dialog && (
+        <Suspense>
+          <Manager tabs={tabs} db={db} mode={dialog} close={() => open(undefined)} />
+        </Suspense>
+      )}
       <IconButton
         label="Нова вкладка"
         title="Нова вкладка (Ctrl+T)"
