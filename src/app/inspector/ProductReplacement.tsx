@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import type { Furniture } from '@/domain';
 import type { CatalogProduct, snapshot as makeSnapshot } from '@/catalog';
-import { commandMessages, updateFurniture } from '@/state';
+import { commandMessages, setFurnitureProduct } from '@/state';
 import { Button, Select } from '@/ui';
 
 export function ProductReplacement({ item, close }: { item: Furniture; close?: () => void }) {
@@ -39,13 +39,18 @@ export function ProductReplacement({ item, close }: { item: Furniture; close?: (
     if (!products) return;
     const product = products.options.find((p) => p.id === id);
     if (!product) return;
-    const result = updateFurniture(item.id, {
-      name: product.name,
-      product: { ...products.snapshot(product), quantity: item.product?.quantity ?? 1 },
-      widthMm: product.widthMm,
-      depthMm: product.depthMm,
-      heightMm: product.heightMm,
-    });
+    const result = setFurnitureProduct(
+      item.id,
+      {
+        categoryId: product.categoryId,
+        name: product.name,
+        product: { ...products.snapshot(product), quantity: item.product?.quantity ?? 1 },
+        widthMm: product.widthMm,
+        depthMm: product.depthMm,
+        heightMm: product.heightMm,
+      },
+      new FormData(event.currentTarget).has('keep') ? 'keep-current' : 'take-product',
+    );
     if (!result.ok) return setError(commandMessages[result.reason]);
     setProducts(undefined);
     setError(undefined);
@@ -68,6 +73,10 @@ export function ProductReplacement({ item, close }: { item: Furniture; close?: (
                 </option>
               ))}
             </Select>
+          </label>
+          <label className="pair">
+            Залишити габарити
+            <input type="checkbox" name="keep" />
           </label>
           <Button className="primary" type="submit" disabled={item.locked}>
             Замінити

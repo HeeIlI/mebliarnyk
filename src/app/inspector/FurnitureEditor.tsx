@@ -15,6 +15,7 @@ import {
 import { Button, Field, NumberField } from '@/ui';
 import { openCatalog } from '../hotkeys/hotkeys';
 import { parseAngle, parseCm, presets } from '../inputs';
+import { FurnitureDetails } from './FurnitureDetails';
 import { ProductReplacement } from './ProductReplacement';
 
 const error = (r: CommandResult) => (r.ok ? undefined : commandMessages[r.reason]);
@@ -178,6 +179,7 @@ export function FurnitureEditor({ item }: { item: Furniture }) {
           />
         </>
       )}
+      <FurnitureDetails item={item} error={setFailure} />
       <ProductReplacement key={product?.productId} item={item} />
       <Button icon="search" onClick={() => openCatalog({ widthMm, depthMm, heightMm })}>
         Знайти схожі за розміром

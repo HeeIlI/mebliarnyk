@@ -6,6 +6,9 @@ import {
   deleteUnderlay,
   deleteRoom,
   duplicateFurniture,
+  duplicateSelection,
+  moveSelection,
+  deleteSelection,
   getDocument,
   moveFurniture,
   redo,
@@ -92,6 +95,25 @@ export function guardSelection(e: KeyboardEvent) {
   const { selection, activeLevelId, mode, tool } = useTransientStore.getState();
   if (selection.length < 2 || tool !== 'select') return;
   const action = matchKey(e);
+  if (action === 'duplicate' || action === 'move' || action === 'delete') {
+    const doc = getDocument();
+    if (selection.every((id) => doc.furniture[id]?.levelId === activeLevelId)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (action === 'duplicate') report(duplicateSelection());
+      else if (action === 'delete') report(deleteSelection());
+      else {
+        const step = e.shiftKey ? 100 : 10;
+        report(
+          moveSelection({
+            x: e.code === 'ArrowLeft' ? -step : e.code === 'ArrowRight' ? step : 0,
+            y: e.code === 'ArrowUp' ? -step : e.code === 'ArrowDown' ? step : 0,
+          }),
+        );
+      }
+      return;
+    }
+  }
   if (action !== 'rotate' && action !== 'delete') return;
   const doc = getDocument();
   if (

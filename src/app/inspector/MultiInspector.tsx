@@ -3,6 +3,9 @@ import { useShallow } from 'zustand/react/shallow';
 import { mmToCm, type Furniture, type ProjectDocument } from '@/domain';
 import {
   alignSelection,
+  duplicateSelection,
+  deleteSelection,
+  rotateSelection,
   commandMessages,
   distributeSelection,
   useDocumentStore,
@@ -99,6 +102,17 @@ export function MultiInspector({ ids }: { ids: string[] }) {
           </Button>
         ))}
       </fieldset>
+      <div className="item-actions">
+        <Button disabled={!!blocked} icon="copy" onClick={() => finish(duplicateSelection())}>
+          Дублювати групу
+        </Button>
+        <Button disabled={!!blocked} onClick={() => finish(rotateSelection(90))}>
+          Повернути групу на 90°
+        </Button>
+        <Button icon="trash" onClick={() => finish(deleteSelection())}>
+          Видалити вибране
+        </Button>
+      </div>
       {error && <p role="alert">{error}</p>}
     </>
   );
