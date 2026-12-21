@@ -13,6 +13,7 @@ import {
   mmToCm,
   type Point,
   type Furniture,
+  type Underlay,
 } from '@/domain';
 import { roomBounds, selectWarnings } from '@/geometry';
 import { addFurniture, getDocument, useDocumentStore, useTransientStore } from '@/state';
@@ -251,7 +252,11 @@ const ObjectRow = memo(function ObjectRow({
   );
 });
 
+const Recognition = lazy(() => import('./Recognition').then((m) => ({ default: m.Recognition })));
+
 function Objects() {
+  const [target, recognize] = useState<Underlay>();
+  const calibrating = useTransientStore((s) => s.tool === 'calibrate');
   const rooms = useDocumentStore((s) => s.doc.rooms);
   const furniture = useDocumentStore((s) => s.doc.furniture);
   const level = useTransientStore((s) => s.activeLevelId);
@@ -286,12 +291,21 @@ function Objects() {
           {rows}
           <ZoneRows />
           {images.map((u) => (
-            <ObjectRow
-              key={u.id}
-              id={u.id}
-              name={'Підкладка · ' + u.name}
-              size={u.widthPx + '×' + u.heightPx + ' пкс'}
-            />
+            <div key={u.id}>
+              <ObjectRow
+                id={u.id}
+                name={'Підкладка · ' + u.name}
+                size={u.widthPx + '×' + u.heightPx + ' пкс'}
+              />
+              <Button disabled={calibrating} onClick={() => recognize(u)} title={u.name}>
+                Розпізнати план
+              </Button>
+              {target === u && (
+                <Suspense fallback={<span>Завантаження…</span>}>
+                  <Recognition image={u} close={() => recognize(undefined)} />
+                </Suspense>
+              )}
+            </div>
           ))}
           {items.map((f) => (
             <ObjectRow
