@@ -42,3 +42,31 @@ test('applies a material to the selected room and undoes it', async ({ page }) =
   await button('Скасувати дію').click();
   expect(await read()).toBe(before);
 });
+
+test('finds a retailer bed by sleeping size and places its actual dimensions', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Каталог', exact: true }).click();
+  await page.getByLabel('Пошук товарів').fill('ліжко 160');
+  await page.getByLabel('Магазин').selectOption('Епіцентр');
+  await page
+    .getByRole('button', { name: 'Додати Ліжко Меблі Прогрес Лілі 160×200 см', exact: true })
+    .click();
+  const items = () =>
+    page.evaluate(() =>
+      Object.values((window.__mebliarnyk.getDocument() as unknown as ProjectDocument).furniture),
+    );
+  await expect.poll(items).toMatchObject([
+    {
+      categoryId: 'bed',
+      widthMm: 1775,
+      depthMm: 2155,
+      heightMm: 1110,
+      product: {
+        productId: 'epicentr-80783262',
+        retailer: 'Епіцентр',
+        unitPriceMinor: 2227800,
+        currency: 'UAH',
+      },
+    },
+  ]);
+});

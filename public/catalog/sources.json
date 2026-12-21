@@ -11,5 +11,11 @@
     "basis": "open-license",
     "license": "CC0-1.0 / CC-BY-4.0",
     "retrievedAt": "2026-12-20"
+  },
+  {
+    "id": "epicentr-manual",
+    "name": "Епіцентр",
+    "basis": "manual-product-facts",
+    "retrievedAt": "2026-12-21"
   }
 ]

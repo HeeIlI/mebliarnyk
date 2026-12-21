@@ -1,5 +1,8 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
+import products from '../public/catalog/catalog.json' with { type: 'json' };
+
+const sampleIds = new Set(['00263850', '30449908', '30263844']);
 
 test.use({ deviceScaleFactor: 1, reducedMotion: 'reduce' });
 for (const width of [1280, 1920]) {
@@ -10,6 +13,10 @@ for (const width of [1280, 1920]) {
       info.snapshotSuffix = '';
       await page.setViewportSize({ width, height: (width * 9) / 16 });
       await page.emulateMedia({ colorScheme });
+      // The screenshot uses a fixed set of sample cards as the retail catalog grows.
+      await page.route('**/catalog/catalog.json', (route) =>
+        route.fulfill({ json: products.filter((product) => sampleIds.has(product.id)) }),
+      );
       await page.goto('/');
       const button = (name: string) => page.getByRole('button', { name, exact: true });
       await button('Відкрити приклад').click();

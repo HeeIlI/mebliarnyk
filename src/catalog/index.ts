@@ -4,7 +4,7 @@ import { Slug, EntityId, Furniture, Name, MAX_LINE_MINOR, ProductSnapshot } from
 export const CatalogProduct = z
   .strictObject({
     id: EntityId,
-    sourceId: z.enum(['manual-test', 'own-work']),
+    sourceId: z.enum(['manual-test', 'own-work', 'epicentr-manual']),
     kind: z.enum(['generic', 'product']).optional(),
     styleIds: z.array(Slug).optional(),
     materials: Furniture.shape.materials,
@@ -30,6 +30,13 @@ export const CatalogProduct = z
         p.unitPriceMinor === undefined &&
         !p.currency
       : !!p.retailer && !!p.productUrl && !!p.observedAt && p.kind !== 'generic',
+  )
+  .refine(
+    (product) =>
+      product.sourceId !== 'epicentr-manual' ||
+      (product.retailer === 'Епіцентр' &&
+        product.productUrl?.startsWith('https://epicentrk.ua/ua/shop/')),
+    { path: ['productUrl'] },
   )
   .refine((product) => product.unitPriceMinor === undefined || product.currency !== undefined, {
     path: ['currency'],
