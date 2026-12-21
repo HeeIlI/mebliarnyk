@@ -81,7 +81,18 @@ internal sealed class WindowsCheck(CoreWebView2 web, string log)
             await Click("2D + 3D");
             await Wait("document.querySelector('[data-testid=scene3d] canvas')?.width || document.body.innerText.includes('3D недоступне')", "3D slot");
             await Click("Каталог");
-            await Wait("document.querySelector('.catalog article')?.innerText.includes('BILLY')", "Embedded catalog");
+            await Wait("""
+                Array.from(document.querySelectorAll('.catalog article')).some(card => {
+                    const title = card.querySelector('h3');
+                    const add = card.querySelector('button:enabled[aria-label^="Додати "]');
+                    const visible = element => element?.checkVisibility({
+                        checkOpacity: true,
+                        checkVisibilityCSS: true
+                    });
+                    return visible(card) && visible(title) && title.textContent.trim() &&
+                        visible(add) && add.textContent.trim() === 'Додати';
+                })
+                """, "Embedded catalog product with enabled Add button");
             await Click("Каталог");
             if (example) await OpenExample();
             await Wait("document.querySelector('[data-testid=scene3d] canvas[data-engine]') || document.querySelector('.scene-error')", "Renderer or fallback");
