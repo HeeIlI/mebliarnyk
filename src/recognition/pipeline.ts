@@ -5,7 +5,13 @@ import { scan, join } from './segments';
 function median(values: number[]) {
   return values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
 }
-export function detectPlan(mask: Uint8Array, width: number, height: number, given?: number) {
+export function detectPlan(
+  mask: Uint8Array,
+  width: number,
+  height: number,
+  given?: number,
+  onRooms?: () => void,
+) {
   if (
     mask.length !== width * height ||
     width > 2048 ||
@@ -76,6 +82,7 @@ export function detectPlan(mask: Uint8Array, width: number, height: number, give
       confidence: g.kind === 'passage' ? 0.45 : 0.85,
     })),
   );
+  onRooms?.();
   const rooms = findFaces({ nodes, edges }).flatMap((face) => {
     const polygon = face.flatMap((id) => nodes[id] ?? []);
     const twice = polygon.reduce((sum, p, i) => {
