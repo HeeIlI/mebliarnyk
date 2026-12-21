@@ -1,3 +1,4 @@
+import { routeSampleCatalog } from './fixtures/routeSampleCatalog';
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import type { ProjectDocument } from '../src/domain';
@@ -14,11 +15,12 @@ async function exportProject(page: Page) {
   return { path, data: JSON.parse(text) as unknown };
 }
 
-test('recognizes a plan, prices a bundled product and restores a portable design variant', async ({
+test('recognizes a plan, prices a sample product and restores a portable design variant', async ({
   page,
   browser,
   baseURL,
 }) => {
+  await routeSampleCatalog(page);
   await page.goto('/');
   await button(page, 'Завантажити план з картинки').click();
   const png = await page.evaluate(() => {

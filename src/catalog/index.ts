@@ -1,10 +1,32 @@
 import * as z from 'zod';
 import { Slug, EntityId, Furniture, Name, MAX_LINE_MINOR, ProductSnapshot } from '@/domain';
 
+const retailerSources = {
+  'epicentr-manual': { retailer: 'Епіцентр', origin: 'https://epicentrk.ua', path: '/ua/shop/' },
+  'epicentr-ua': { retailer: 'Епіцентр', origin: 'https://epicentrk.ua', path: '/ua/shop/' },
+  'brwmania-ua': { retailer: 'BRWMania', origin: 'https://brwmania.com.ua', path: '/ua/' },
+  'jysk-ua': { retailer: 'JYSK', origin: 'https://jysk.ua', path: '/' },
+  'mebelok-ua': { retailer: 'МебельОК', origin: 'https://www.mebelok.com', path: '/uk-ua/' },
+  'svit-matrasiv-ua': {
+    retailer: 'Світ Матраців',
+    origin: 'https://svit-matrasiv.com.ua',
+    path: '/ua/',
+  },
+};
+
 export const CatalogProduct = z
   .strictObject({
     id: EntityId,
-    sourceId: z.enum(['manual-test', 'own-work', 'epicentr-manual']),
+    sourceId: z.enum([
+      'manual-test',
+      'own-work',
+      'epicentr-manual',
+      'epicentr-ua',
+      'brwmania-ua',
+      'jysk-ua',
+      'mebelok-ua',
+      'svit-matrasiv-ua',
+    ]),
     kind: z.enum(['generic', 'product']).optional(),
     styleIds: z.array(Slug).optional(),
     materials: Furniture.shape.materials,
@@ -32,10 +54,20 @@ export const CatalogProduct = z
       : !!p.retailer && !!p.productUrl && !!p.observedAt && p.kind !== 'generic',
   )
   .refine(
-    (product) =>
-      product.sourceId !== 'epicentr-manual' ||
-      (product.retailer === 'Епіцентр' &&
-        product.productUrl?.startsWith('https://epicentrk.ua/ua/shop/')),
+    (product) => {
+      if (product.sourceId === 'manual-test' || product.sourceId === 'own-work') return true;
+      const source = retailerSources[product.sourceId];
+      if (product.retailer !== source.retailer || !product.productUrl) return false;
+      const url = URL.parse(product.productUrl);
+      return (
+        url !== null &&
+        url.origin === source.origin &&
+        url.pathname.startsWith(source.path) &&
+        url.pathname.length > source.path.length &&
+        !url.username &&
+        !url.password
+      );
+    },
     { path: ['productUrl'] },
   )
   .refine((product) => product.unitPriceMinor === undefined || product.currency !== undefined, {

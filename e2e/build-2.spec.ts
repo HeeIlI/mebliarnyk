@@ -1,3 +1,4 @@
+import { routeSampleCatalog } from './fixtures/routeSampleCatalog';
 import { expect, test } from '@playwright/test';
 import type { ProjectDocument } from '../src/domain';
 
@@ -14,6 +15,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     test.setTimeout(120000);
     info.snapshotSuffix = '';
     await page.emulateMedia({ colorScheme });
+    await routeSampleCatalog(page);
     await page.goto('/');
     const button = (name: string) => page.getByRole('button', { name, exact: true });
     await button('Новий проєкт').click();

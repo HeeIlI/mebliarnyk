@@ -46,8 +46,14 @@ test('applies a material to the selected room and undoes it', async ({ page }) =
 test('finds a retailer bed by sleeping size and places its actual dimensions', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Каталог', exact: true }).click();
+  await expect(page.getByText('Знайдено 400', { exact: true })).toBeVisible();
+  const stores = page.getByLabel('Магазин');
+  for (const retailer of ['BRWMania', 'JYSK', 'Епіцентр', 'МебельОК', 'Світ Матраців']) {
+    await stores.selectOption(retailer);
+    await expect(page.getByText('Знайдено 80', { exact: true })).toBeVisible();
+  }
+  await stores.selectOption('Епіцентр');
   await page.getByLabel('Пошук товарів').fill('ліжко 160');
-  await page.getByLabel('Магазин').selectOption('Епіцентр');
   await page
     .getByRole('button', { name: 'Додати Ліжко Меблі Прогрес Лілі 160×200 см', exact: true })
     .click();

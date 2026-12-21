@@ -1,3 +1,4 @@
+import { routeSampleCatalog } from './fixtures/routeSampleCatalog';
 import { expect, test } from '@playwright/test';
 import type { Point, ProjectDocument } from '../src/domain';
 import { mmToMeters } from '../src/domain';
@@ -115,6 +116,7 @@ test('opens furniture actions at the pointer and rotates the picked item with un
 test('changes a room finish and replaces a table with a compatible catalog product', async ({
   page,
 }) => {
+  await routeSampleCatalog(page);
   await page.goto('/');
   await page.waitForFunction(() => '__mebliarnyk' in window);
   const screen = (point: Point) =>

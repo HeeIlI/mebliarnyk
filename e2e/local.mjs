@@ -94,13 +94,12 @@ async function run(browser) {
   assert.deepEqual((await download()).doc.furniture, moved.furniture);
 
   await button('Каталог').click();
-  await page
-    .getByRole('button', { name: /Додати .+/ })
-    .first()
-    .click();
+  await page.getByLabel('Пошук товарів').fill('ліжко 160');
+  await page.getByLabel('Магазин').selectOption('Епіцентр');
+  await button('Додати Ліжко Меблі Прогрес Лілі 160×200 см').click();
   await expect(page.getByText(/Сума неповна/)).toBeVisible();
   await expect(page.getByText(/Ціна невідома/i).first()).toBeVisible();
-  await expect(page.getByText(/2\s?499(?:[,.]00)?\s*(?:грн|₴)/).first()).toBeVisible();
+  await expect(page.getByText(/22\s?278(?:[,.]00)?\s*(?:грн|₴)/).first()).toBeVisible();
   assert(
     catalog.some(
       ([url, status]) => url === new URL('catalog/catalog.json', base).href && status === 200,

@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
+import { routeSampleCatalog } from './fixtures/routeSampleCatalog';
 import { test, expect } from '@playwright/test';
-import sample from '../public/catalog/catalog.json' with { type: 'json' };
+import sample from './fixtures/sampleCatalog.json' with { type: 'json' };
 
 test('opens the catalog from the palette and returns focus to the rail', async ({ page }) => {
   await page.goto('/');
@@ -73,6 +74,7 @@ test('filters 1500 products, reaches the last row by keyboard and drops a snapsh
 test('uses the visible centre and asks for the missing measurement before adding a product', async ({
   page,
 }) => {
+  await routeSampleCatalog(page);
   await page.goto('/');
   await page.getByTestId('editor2d').waitFor();
   const button = (name: string) => page.getByRole('button', { name, exact: true });

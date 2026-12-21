@@ -112,7 +112,11 @@ export function Catalog({
   }, [attempt]);
   return (
     <div className="catalog">
-      <p>Ціни у зразках наведено для прикладу</p>
+      <p>
+        {result?.items.some((item) => item.sourceId !== 'manual-test')
+          ? 'Ціни наведено на дату перевірки'
+          : 'Ціни у зразках наведено для прикладу'}
+      </p>
       {result === undefined ? (
         <p>Завантажую каталог…</p>
       ) : result === null ? (

@@ -13,9 +13,63 @@
     "retrievedAt": "2026-12-20"
   },
   {
-    "id": "epicentr-manual",
+    "id": "brwmania-ua",
+    "name": "BRWMania",
+    "basis": "public-retailer-listings",
+    "retrievedAt": "2026-12-21",
+    "categoryUrls": [
+      "https://brwmania.com.ua/ua/krovati/",
+      "https://brwmania.com.ua/ua/komody-main/",
+      "https://brwmania.com.ua/ua/tumby/tumby-prikrovatnye/",
+      "https://brwmania.com.ua/ua/stoly/",
+      "https://brwmania.com.ua/ua/shkafy/"
+    ]
+  },
+  {
+    "id": "jysk-ua",
+    "name": "JYSK",
+    "basis": "public-retailer-listings",
+    "retrievedAt": "2026-12-21",
+    "categoryUrls": [
+      "https://jysk.ua/vitalnya/divani",
+      "https://jysk.ua/vitalnya/zhurnalni-ta-kavovi-stoliki",
+      "https://jysk.ua/spalnya/lizhka-ta-komplektuyuchi/lizhka-ta-lameli-dlya-lizhok/lizhka-bez-matraca"
+    ]
+  },
+  {
+    "id": "epicentr-ua",
     "name": "Епіцентр",
-    "basis": "manual-product-facts",
-    "retrievedAt": "2026-12-21"
+    "basis": "public-retailer-listings",
+    "retrievedAt": "2026-12-21",
+    "categoryUrls": [
+      "https://epicentrk.ua/ua/shop/divany/",
+      "https://epicentrk.ua/ua/shop/krovati/",
+      "https://epicentrk.ua/ua/shop/obedennye-stoly/",
+      "https://epicentrk.ua/ua/shop/komody/"
+    ]
+  },
+  {
+    "id": "mebelok-ua",
+    "name": "МебельОК",
+    "basis": "public-retailer-listings",
+    "retrievedAt": "2026-12-21",
+    "categoryUrls": [
+      "https://www.mebelok.com/uk-ua/divani/",
+      "https://www.mebelok.com/uk-ua/lizhka/",
+      "https://www.mebelok.com/uk-ua/stoli/",
+      "https://www.mebelok.com/uk-ua/shafy/"
+    ]
+  },
+  {
+    "id": "svit-matrasiv-ua",
+    "name": "Світ Матраців",
+    "basis": "public-retailer-listings",
+    "retrievedAt": "2026-12-21",
+    "categoryUrls": [
+      "https://svit-matrasiv.com.ua/ua/krovati/",
+      "https://svit-matrasiv.com.ua/ua/divany/",
+      "https://svit-matrasiv.com.ua/ua/stoly/",
+      "https://svit-matrasiv.com.ua/ua/komody/"
+    ]
   }
 ]

@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from '@playwright/test';
-import sample from '../public/catalog/catalog.json' with { type: 'json' };
+import sample from './fixtures/sampleCatalog.json' with { type: 'json' };
 
 const items = (page: Page) =>
   page.evaluate(() => Object.values(window.__mebliarnyk.getDocument().furniture));

@@ -1,4 +1,5 @@
 /// <reference lib="dom" />
+import { routeSampleCatalog } from './fixtures/routeSampleCatalog';
 import { test as base, expect, type Page } from '@playwright/test';
 
 type XY = { x: number; y: number };
@@ -119,6 +120,7 @@ async function moveAndUndo(page: Page) {
 }
 
 async function addProduct(page: Page) {
+  await routeSampleCatalog(page);
   await button(page, 'Каталог').click();
   await page
     .locator('.catalog')
