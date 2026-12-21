@@ -1,0 +1,31 @@
+dialog:has(.plan-review) {
+  max-width: min(720px, 95vw);
+}
+.plan-review {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+.plan-review svg {
+  width: 100%;
+  height: min(45vh, 420px);
+  background: white;
+  border-radius: 4px;
+}
+.plan-types,
+.plan-types label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.plan-types label {
+  gap: 4px;
+}
+.plan-review input[type='range'] {
+  flex: 1;
+  min-width: 80px;
+}
+dialog progress {
+  width: 100%;
+}
