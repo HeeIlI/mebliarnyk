@@ -194,9 +194,12 @@ test('completes the Build 2 workflow in section 7', async ({ browser, baseURL },
       .toBeGreaterThan(0);
     await button(page, 'Рендер').click();
     await page.getByRole('dialog').getByRole('combobox').selectOption('1920');
-    const download = page.waitForEvent('download');
-    await button(page, 'Зберегти PNG').click();
-    const render = await readFile(await (await download).path());
+    // Full HD software rendering on CI can exceed the timeout for ordinary UI actions.
+    const [download] = await Promise.all([
+      page.waitForEvent('download', { timeout: 45000 }),
+      button(page, 'Зберегти PNG').click(),
+    ]);
+    const render = await readFile(await download.path());
     expect(render.subarray(1, 4).toString()).toBe('PNG');
     expect([render.readUInt32BE(16), render.readUInt32BE(20)]).toEqual([1920, 1080]);
     await writeFile(info.outputPath('render.png'), render);
