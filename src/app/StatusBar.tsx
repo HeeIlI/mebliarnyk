@@ -1,9 +1,10 @@
-import { type ReactNode, useMemo } from 'react';
+import { lazy, Suspense, type ReactNode, useMemo, useState } from 'react';
 import { formatAreaM2 } from '@/domain';
 import { roomAreaMm2, selectWarnings } from '@/geometry';
 import { getDocument, useTransientStore, useDocumentStore } from '@/state';
-import { Icon } from '@/ui';
+import { Button, Icon } from '@/ui';
 import { appVersion } from './aboutVersion';
+const Settings = lazy(() => import('./Settings').then((m) => ({ default: m.Settings })));
 const saves = {
   saved: 'Збережено',
   saving: 'Зберігаю…',
@@ -12,6 +13,7 @@ const saves = {
 };
 const forms = new Intl.PluralRules('uk-UA');
 export function StatusBar({ total }: { total: ReactNode }) {
+  const [settings, open] = useState(false);
   const save = useTransientStore((s) => s.saveStatus);
   const scale = useTransientStore((s) => s.scale);
   const levelId = useTransientStore((s) => s.activeLevelId);
@@ -54,6 +56,14 @@ export function StatusBar({ total }: { total: ReactNode }) {
       <span className="version">
         v{appVersion} · {__APP_VERSION__}
       </span>
+      <Button aria-haspopup="dialog" onClick={() => open(true)}>
+        Налаштування
+      </Button>
+      {settings && (
+        <Suspense>
+          <Settings close={() => open(false)} />
+        </Suspense>
+      )}
     </footer>
   );
 }

@@ -1,0 +1,14 @@
+.settings {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+.settings label {
+  display: grid;
+  grid-template-columns: 1fr 42%;
+  gap: 12px;
+  align-items: center;
+}
+.settings footer {
+  margin-top: 8px;
+}

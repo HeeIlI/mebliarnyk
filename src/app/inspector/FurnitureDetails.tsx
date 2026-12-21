@@ -1,3 +1,4 @@
+import { LengthField } from './LengthField';
 import {
   getParametricGenerator,
   mmToCm,
@@ -83,7 +84,7 @@ export function FurnitureDetails({
             <option value="ceiling">Стеля</option>
           </Select>
         </label>
-        <NumberField
+        <LengthField
           key={item.elevationMm}
           label="Над підлогою, см"
           value={String(mmToCm(item.elevationMm))}

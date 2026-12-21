@@ -1,3 +1,4 @@
+import { LengthField } from './LengthField';
 import { useState } from 'react';
 import { formatAreaM2, formatLengthM, Room } from '@/domain';
 import { distanceMm, roomAreaMm2, roomCeilingHeightMm, roomFloorPolygon } from '@/geometry';
@@ -8,7 +9,7 @@ import {
   useDocumentStore,
   type CommandResult,
 } from '@/state';
-import { Button, Field, NumberField, Select } from '@/ui';
+import { Button, Field, Select } from '@/ui';
 import { report } from '../hotkeys/hotkeys';
 import { dimension } from './dimension';
 import { FinishField } from './FinishField';
@@ -95,7 +96,7 @@ export function RoomInspector({ id }: { id: string }) {
         />
       ))}
       {failure && <p role="alert">{failure}</p>}
-      <NumberField
+      <LengthField
         label="Висота стелі, см"
         key={room.ceilingHeightMm ?? 'auto'}
         {...dimension(height, (ceilingHeightMm) => updateRoom(id, { ceilingHeightMm }))}
