@@ -1,5 +1,5 @@
 import type { RootState } from '@react-three/fiber';
-import { Mesh, Material, Vector3 } from 'three';
+import { DirectionalLight, Mesh, Material, SpotLight, Vector3 } from 'three';
 import { getDocument, useTransientStore } from '@/state';
 import { ready } from './model/ready';
 import { renderStill } from './renderStill';
@@ -38,10 +38,12 @@ export function attachReview(get: () => RootState) {
     },
     inspect: () => {
       const hinges: number[] = [];
+      const doorAngles: number[] = [];
       let ghosts = 0,
         ghostShadows = 0,
         ceilings = 0,
-        levels = 0;
+        levels = 0,
+        shadowMaps = 0;
       scene.traverseVisible((node) => {
         if (node.userData.ghost)
           node.traverseVisible((child) => {
@@ -53,7 +55,17 @@ export function attachReview(get: () => RootState) {
               ghosts++;
             if (child.castShadow || child.receiveShadow) ghostShadows++;
           });
-        if (node.name.startsWith('hinge:')) hinges.push(node.position.x);
+        if (node.name.startsWith('hinge:')) {
+          hinges.push(node.position.x);
+          doorAngles.push(node.rotation.y);
+        }
+        if (
+          (node instanceof DirectionalLight || node instanceof SpotLight) &&
+          node.castShadow &&
+          node.shadow.map
+        ) {
+          shadowMaps++;
+        }
         if (node.name === 'ceiling') ceilings++;
         if (node.name.startsWith('level:')) levels++;
       });
@@ -62,6 +74,8 @@ export function attachReview(get: () => RootState) {
         ghosts,
         ghostShadows,
         hinges,
+        doorAngles,
+        shadowMaps,
         ceilings,
         levels,
         selection: useTransientStore.getState().selection,
