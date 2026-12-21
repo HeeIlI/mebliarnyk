@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
+import type { MeasuredProposal } from './fixtures/recognitionMetrics';
 
 declare global {
   interface Window {
@@ -9,14 +10,9 @@ declare global {
       options: {
         mmPerPx?: number;
         signal?: AbortSignal;
-        onProgress: (stage: string, ratio: number) => void;
+        onProgress?: (stage: string, ratio: number) => void;
       },
-    ): Promise<{
-      mmPerPx: number;
-      rooms: unknown[];
-      walls: unknown[];
-      openings: { kind: string; widthMm: number }[];
-    }>;
+    ): Promise<MeasuredProposal>;
   }
 }
 
