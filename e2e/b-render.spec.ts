@@ -17,6 +17,8 @@ declare global {
       inspect: () => {
         ready: boolean;
         hinges: number[];
+        doorAngles: number[];
+        shadowMaps: number;
         ceilings: number;
         levels: number;
         ghosts: number;
