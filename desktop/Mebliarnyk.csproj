@@ -12,7 +12,7 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <SelfContained>true</SelfContained>
-    <Version>0.3.0</Version>
+    <Version>0.4.0</Version>
     <Product>Меблярник</Product>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <DebugType>none</DebugType>
