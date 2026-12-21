@@ -76,6 +76,10 @@ function Strip({ tabs, db }: NonNullable<ContextType<typeof Projects>>) {
                 e.preventDefault();
                 report(tabs.moveTab(e.dataTransfer.getData('application/x-design'), index));
               }}
+              onMouseDown={(e) => {
+                // Chromium can start autoscroll on middle-button down before auxclick.
+                if (e.button === 1) e.preventDefault();
+              }}
               onAuxClick={(e) => {
                 if (e.button === 1) close();
               }}
