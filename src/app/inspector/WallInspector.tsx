@@ -1,3 +1,4 @@
+import { LengthField } from './LengthField';
 import { useState } from 'react';
 import { mmToCm, Wall } from '@/domain';
 import { MIN_WALL_MM, resolvedWallHeightMm, wallAxis, wallLengthMm } from '@/geometry';
@@ -8,7 +9,7 @@ import {
   useDocumentStore,
   type CommandResult,
 } from '@/state';
-import { NumberField, Select } from '@/ui';
+import { Select } from '@/ui';
 import { dimension } from './dimension';
 import { FinishField } from './FinishField';
 import { wallFinishes } from './finishes';
@@ -53,7 +54,7 @@ export function WallInspector({ id }: { id: string }) {
     <>
       <h3>{wall.kind === 'wall' ? 'Стіна' : 'Межа'}</h3>
       <div className="measurements">
-        <NumberField
+        <LengthField
           label="Довжина, см"
           {...dimension(length, (mm) => setWallLength(id, mm, anchor), message)}
         />
@@ -91,12 +92,12 @@ export function WallInspector({ id }: { id: string }) {
       {wall.kind === 'wall' && (
         <>
           <div className="measurements">
-            <NumberField
+            <LengthField
               label="Товщина, см"
               {...dimension(wall.thicknessMm, (thicknessMm) => updateWall(id, { thicknessMm }))}
             />
             <fieldset className="measurements" style={{ display: 'block' }} disabled={followsLevel}>
-              <NumberField
+              <LengthField
                 key={String(followsLevel)}
                 label="Висота, см"
                 {...dimension(height, (heightMm) => updateWall(id, { heightMm }))}

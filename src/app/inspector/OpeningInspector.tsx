@@ -1,3 +1,4 @@
+import { LengthField } from './LengthField';
 import { useState } from 'react';
 import { cmToMm, isMm, mmToCm, type Opening } from '@/domain';
 import { clampOpening, wallLengthMm } from '@/geometry';
@@ -10,7 +11,7 @@ import {
   useDocumentStore,
   type CommandResult,
 } from '@/state';
-import { NumberField, Select } from '@/ui';
+import { Select } from '@/ui';
 
 const kinds = { door: 'Двері', window: 'Вікно', passage: 'Проріз' };
 const leaves = {
@@ -71,7 +72,7 @@ export function OpeningInspector({ id }: { id: string }) {
     field: 'widthMm' | 'heightMm' | 'sillMm' | 'start' | 'end',
   ) {
     return (
-      <NumberField
+      <LengthField
         label={label}
         key={field + mm}
         value={String(mmToCm(mm)).replace('.', ',')}

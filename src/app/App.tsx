@@ -22,6 +22,8 @@ import {
   commandMessages,
   getDocument,
   onCommit,
+  preferences,
+  usePreferences,
   replaceDocument,
   useTransientStore,
 } from '@/state';
@@ -262,8 +264,29 @@ export function Shell({
   right?: ReactNode;
   total?: ReactNode;
 }) {
-  const [inspectorWidth, setInspectorWidth] = useState(280);
-  const resizeInspector = (width: number) => setInspectorWidth(Math.max(240, Math.min(420, width)));
+  const savedWidth = usePreferences((s) => s.inspectorWidth);
+  const [dragWidth, setDragWidth] = useState<number>();
+  const inspectorWidth = dragWidth ?? savedWidth;
+  function resizeInspector(width: number) {
+    const theme =
+      document.documentElement.dataset.theme ??
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    preferences.update({
+      inspectorWidth: Math.max(240, Math.min(420, width)),
+      theme: theme === 'dark' ? 'dark' : 'light',
+    });
+  }
+  useEffect(() => {
+    function applyTheme() {
+      document.documentElement.dataset.theme = preferences.getState().theme;
+    }
+    try {
+      if (localStorage.getItem('mebliarnyk.prefs.v1')) applyTheme();
+    } catch {
+      // Follow the system colour scheme until a preference is chosen.
+    }
+    return preferences.subscribe(applyTheme);
+  }, []);
   const [workspace, setWorkspace] = useState<Awaited<ReturnType<typeof openWorkspace>>>();
   const [failedToLoad, fail] = useState(false);
   const [conflict, warn] = useState(false);
@@ -380,7 +403,17 @@ export function Shell({
             const grip = event.currentTarget;
             if (!grip.hasPointerCapture(event.pointerId)) return;
             const box = grip.parentElement?.getBoundingClientRect();
-            if (box) resizeInspector(Math.round(box.right - event.clientX - grip.offsetWidth / 2));
+            if (box)
+              setDragWidth(
+                Math.max(
+                  240,
+                  Math.min(420, Math.round(box.right - event.clientX - grip.offsetWidth / 2)),
+                ),
+              );
+          }}
+          onLostPointerCapture={() => {
+            if (dragWidth !== undefined) resizeInspector(dragWidth);
+            setDragWidth(undefined);
           }}
         />
         <aside aria-label="Панелі проєкту" style={{ width: inspectorWidth }}>

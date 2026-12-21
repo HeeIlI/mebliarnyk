@@ -1,3 +1,4 @@
+import { LengthField } from './LengthField';
 import { useState } from 'react';
 import { cmToMm, formatMoney, isMm, mmToCm, MAX_FURNITURE_SIZE_MM, type Furniture } from '@/domain';
 import { selectWarnings } from '@/geometry';
@@ -12,7 +13,7 @@ import {
   useDocumentStore,
   type CommandResult,
 } from '@/state';
-import { Button, Field, NumberField } from '@/ui';
+import { Button, Field } from '@/ui';
 import { openCatalog } from '../hotkeys/hotkeys';
 import { parseAngle, parseCm, presets } from '../inputs';
 import { FurnitureDetails } from './FurnitureDetails';
@@ -53,7 +54,7 @@ export function FurnitureEditor({ item }: { item: Furniture }) {
           const angle = key === 'rotationDeg';
           const value = angle ? String(item.rotationDeg).replace('.', ',') : cm(item[key]);
           return (
-            <NumberField
+            <LengthField
               key={key + value}
               label={label}
               unit={angle ? '°' : 'см'}
@@ -83,7 +84,7 @@ export function FurnitureEditor({ item }: { item: Furniture }) {
           );
         })}
         {(['x', 'y'] as const).map((axis) => (
-          <NumberField
+          <LengthField
             key={axis + item.position[axis]}
             label={axis.toUpperCase() + ', см'}
             value={cm(item.position[axis])}

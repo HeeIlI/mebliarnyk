@@ -1,7 +1,8 @@
+import { LengthField } from './LengthField';
 import { useState } from 'react';
 import { formatLengthM } from '@/domain';
 import { commandMessages, updateCeilingZone, useDocumentStore, useTransientStore } from '@/state';
-import { Button, NumberField } from '@/ui';
+import { Button } from '@/ui';
 import { dimension } from './dimension';
 import { FinishField } from './FinishField';
 import { ceilingFinishes } from './finishes';
@@ -46,7 +47,7 @@ export function ZoneInspector({ id }: { id: string }) {
   return (
     <>
       <h3>Зона стелі</h3>
-      <NumberField
+      <LengthField
         label="Опускання, см"
         key={zone.dropMm}
         {...dimension(
